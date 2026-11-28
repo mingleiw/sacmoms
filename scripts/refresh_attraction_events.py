@@ -21,6 +21,12 @@ A source that fails (unreachable page, changed layout, lost weekly signal)
 leaves its file untouched and the script exits nonzero, so the nightly
 refresh stops the push instead of shipping a thinner calendar.
 
+Exception: MOSAC is NON-GATING (approved 2026-11-28). Its Sucuri bot
+challenge fires intermittently and used to abort the whole nightly refresh;
+a challenge page or fetch failure now keeps the last known-good MOSAC data
+and lets the refresh continue to build and push. A real MOSAC page that
+loads but no longer lists homeschool days / the K-Pop show still fails.
+
 Deliberately NOT covered (inaccessible to the curl-based refresh; reported
 rather than worked around):
   - City of Sacramento YPCE community calendar (JS-rendered, no dated data
@@ -59,8 +65,10 @@ def fetch(url, retries=5):
     # a ~200-byte meta-refresh to /.well-known/sgcaptcha/. Documented
     # 2026-09-18: the challenge aborted the nightly run twice even though the
     # page loaded fine seconds earlier/later. Retrying with a pause usually
-    # clears it; a persistent block still fails the caller's content checks,
-    # so the gating semantics (no silent thinner calendar) are unchanged.
+    # clears it. A persistent block is handled by the MOSAC caller, which is
+    # non-gating (keeps last known-good data, logs a warning, continues);
+    # other callers still fail their content checks, so their gating
+    # semantics (no silent thinner calendar) are unchanged.
     body = ""
     for _ in range(retries):
         r = subprocess.run(["curl", "-sL", "--max-time", "40", "-A", UA, url],
@@ -381,7 +389,17 @@ MOSAC_VENUE = "Museum of Science and Curiosity"
 
 
 def refresh_mosac(today):
-    text = page_text(fetch(MOSAC_HOME))
+    # NON-GATING (approved 2026-11-28): a Sucuri challenge page or any
+    # fetch failure keeps the last known-good dated_events_mosac.json (and
+    # the existing K-Pop entry below) and lets the refresh continue. A real
+    # page that loads but no longer lists homeschool days / the K-Pop show
+    # still raises below.
+    raw = fetch(MOSAC_HOME)
+    if "sgcaptcha" in raw or len(raw) < 500:
+        print("  mosac: bot challenge / fetch failure at %s; keeping last "
+              "known-good data" % MOSAC_HOME)
+        return
+    text = page_text(raw)
     if "Homeschool Days" not in text:
         raise RuntimeError("homeschool page unreachable or redesigned")
     entries = []
@@ -424,7 +442,12 @@ def refresh_mosac(today):
     write_source("mosac", entries)
 
     # weekly K-Pop Demon Hunters laser show ("Saturdays at 4 pm")
-    aa = page_text(fetch(MOSAC_ALLAGES))
+    aa_raw = fetch(MOSAC_ALLAGES)
+    if "sgcaptcha" in aa_raw or len(aa_raw) < 500:
+        print("  mosac: bot challenge / fetch failure at %s; keeping last "
+              "known-good K-Pop entry" % MOSAC_ALLAGES)
+        return
+    aa = page_text(aa_raw)
     if "K-Pop Demon Hunters" not in aa:
         raise RuntimeError("all-ages page no longer lists K-Pop Demon Hunters")
     m = re.search(r"K-Pop Demon Hunters.*?Saturdays?\s+at\s+(\d{1,2})\s*(am|pm)",
