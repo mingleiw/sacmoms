@@ -1,137 +1,5 @@
 [
  {
-  "date": "2026-12-01",
-  "time": "10:00",
-  "title": "Family Storytime",
-  "venue": "Walnut Grove Library",
-  "city": "Walnut Grove",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children.",
-  "source": "https://engage.saclibrary.org/event/17265596",
-  "until": "11:00"
- },
- {
-  "date": "2026-12-01",
-  "time": "10:30",
-  "title": "Family Storytime",
-  "venue": "Arcade Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children.",
-  "source": "https://engage.saclibrary.org/event/15868890",
-  "until": "11:30"
- },
- {
-  "date": "2026-12-01",
-  "time": "10:30",
-  "title": "Family Storytime",
-  "venue": "Central Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children.",
-  "source": "https://engage.saclibrary.org/event/16639546",
-  "until": "11:00"
- },
- {
-  "date": "2026-12-01",
-  "time": "10:30",
-  "title": "Family Storytime",
-  "venue": "Colonial Heights Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children.",
-  "source": "https://engage.saclibrary.org/event/16053392",
-  "until": "11:00"
- },
- {
-  "date": "2026-12-01",
-  "time": "10:30",
-  "title": "Family Storytime",
-  "venue": "Fair Oaks Library",
-  "city": "Fair Oaks",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children.",
-  "source": "https://engage.saclibrary.org/event/17981586",
-  "until": "11:00"
- },
- {
-  "date": "2026-12-01",
-  "time": "10:30",
-  "title": "Hora de Cuentos Bilingüe / Bilingual Storytime",
-  "venue": "Rancho Cordova Library",
-  "city": "Rancho Cordova",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children. Bilingual Spanish/English.",
-  "source": "https://engage.saclibrary.org/event/13865017",
-  "until": "11:30"
- },
- {
-  "date": "2026-12-01",
-  "time": "11:00",
-  "title": "Explore and Learn Playgroup",
-  "venue": "Orangevale Library",
-  "city": "Orangevale",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Join us for Explore and Learn, a program with fun learning activities for young children and their caregivers to meet others and play together.",
-  "source": "https://engage.saclibrary.org/event/17411154",
-  "until": "12:00"
- },
- {
-  "date": "2026-12-01",
-  "time": "11:30",
-  "title": "Family Storytime",
-  "venue": "Del Paso Heights Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children.",
-  "source": "https://engage.saclibrary.org/event/17339076",
-  "until": "12:00"
- },
- {
-  "date": "2026-12-01",
-  "time": "12:00",
-  "title": "Explore and Learn Playgroup",
-  "venue": "Ella K. McClatchy Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Join us for Explore and Learn, a program with fun learning activities for young children and their caregivers to meet others and play together.",
-  "source": "https://engage.saclibrary.org/event/15249809",
-  "until": "13:00"
- },
- {
-  "date": "2026-12-01",
-  "time": "13:00",
-  "title": "Explore and Learn Playgroup",
-  "venue": "North Natomas Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Join us for Explore and Learn Playgroup, a program with fun learning activities for young children and their caregivers to meet others and play together.",
-  "source": "https://engage.saclibrary.org/event/15781605",
-  "until": "14:00"
- },
- {
-  "date": "2026-12-01",
-  "time": "15:45",
-  "title": "Homework Zone",
-  "venue": "Franklin Library",
-  "city": "Elk Grove",
-  "region": "sac",
-  "ages": "Ages 5+",
-  "blurb": "Students in kindergarten through eighth grade can get help on their homework.",
-  "source": "https://engage.saclibrary.org/event/16812420",
-  "until": "17:00"
- },
- {
   "date": "2026-12-02",
   "time": "10:00",
   "title": "Explore and Learn Playgroup",
@@ -310,6 +178,18 @@
   "blurb": "Gentle songs, rhymes and book-sharing for babies and caregivers.",
   "source": "https://engage.saclibrary.org/event/16499955",
   "until": "11:00"
+ },
+ {
+  "date": "2026-12-03",
+  "time": "10:30",
+  "title": "Family Storytime",
+  "venue": "Orangevale Library",
+  "city": "Orangevale",
+  "region": "sac",
+  "ages": "Ages 0–5",
+  "blurb": "Songs, rhymes, movement and stories for young children.",
+  "source": "https://engage.saclibrary.org/event/17124721",
+  "until": "11:30"
  },
  {
   "date": "2026-12-03",
@@ -781,18 +661,6 @@
  },
  {
   "date": "2026-12-09",
-  "time": "15:00",
-  "title": "Teen Space",
-  "venue": "Elk Grove Library",
-  "city": "Elk Grove",
-  "region": "sac",
-  "ages": "Ages 5+",
-  "blurb": "Meet other teens, do fun activities, and socialize and hang out in a space dedicated to you.",
-  "source": "https://engage.saclibrary.org/event/17400963",
-  "until": "17:00"
- },
- {
-  "date": "2026-12-09",
   "time": "15:30",
   "title": "Pit Stop",
   "venue": "Franklin Library",
@@ -874,6 +742,18 @@
   "blurb": "Gentle songs, rhymes and book-sharing for babies and caregivers.",
   "source": "https://engage.saclibrary.org/event/16499956",
   "until": "11:00"
+ },
+ {
+  "date": "2026-12-10",
+  "time": "10:30",
+  "title": "Family Storytime",
+  "venue": "Orangevale Library",
+  "city": "Orangevale",
+  "region": "sac",
+  "ages": "Ages 0–5",
+  "blurb": "Songs, rhymes, movement and stories for young children.",
+  "source": "https://engage.saclibrary.org/event/17124722",
+  "until": "11:30"
  },
  {
   "date": "2026-12-10",
@@ -1357,18 +1237,6 @@
  },
  {
   "date": "2026-12-16",
-  "time": "15:00",
-  "title": "Teen Space",
-  "venue": "Elk Grove Library",
-  "city": "Elk Grove",
-  "region": "sac",
-  "ages": "Ages 5+",
-  "blurb": "Meet other teens, do fun activities, and socialize and hang out in a space dedicated to you.",
-  "source": "https://engage.saclibrary.org/event/17400964",
-  "until": "17:00"
- },
- {
-  "date": "2026-12-16",
   "time": "16:00",
   "title": "Explore and Learn Playgroup",
   "venue": "North Highlands - Antelope Library",
@@ -1426,6 +1294,18 @@
   "blurb": "Gentle songs, rhymes and book-sharing for babies and caregivers.",
   "source": "https://engage.saclibrary.org/event/16499957",
   "until": "11:00"
+ },
+ {
+  "date": "2026-12-17",
+  "time": "10:30",
+  "title": "Family Storytime",
+  "venue": "Orangevale Library",
+  "city": "Orangevale",
+  "region": "sac",
+  "ages": "Ages 0–5",
+  "blurb": "Songs, rhymes, movement and stories for young children.",
+  "source": "https://engage.saclibrary.org/event/17124723",
+  "until": "11:30"
  },
  {
   "date": "2026-12-18",
@@ -2206,5 +2086,53 @@
   "blurb": "Join us for Explore and Learn, a program with fun learning activities for young children and their caregivers to meet others and play together.",
   "source": "https://engage.saclibrary.org/event/15296140",
   "until": "17:00"
+ },
+ {
+  "date": "2026-12-31",
+  "time": "10:00",
+  "title": "Explore and Learn Playgroup",
+  "venue": "Robbie Waters Pocket - Greenhaven Library",
+  "city": "Sacramento",
+  "region": "sac",
+  "ages": "Ages 0–5",
+  "blurb": "Join us for Explore and Learn, a program with fun learning activities for young children and their caregivers to meet others and play together.",
+  "source": "https://engage.saclibrary.org/event/14546273",
+  "until": "11:30"
+ },
+ {
+  "date": "2026-12-31",
+  "time": "10:30",
+  "title": "Family Storytime",
+  "venue": "Elk Grove Library",
+  "city": "Elk Grove",
+  "region": "sac",
+  "ages": "Ages 0–5",
+  "blurb": "Songs, rhymes, movement and stories for young children.",
+  "source": "https://engage.saclibrary.org/event/17400933",
+  "until": "11:30"
+ },
+ {
+  "date": "2026-12-31",
+  "time": "10:30",
+  "title": "Baby Storytime",
+  "venue": "Fair Oaks Library",
+  "city": "Fair Oaks",
+  "region": "sac",
+  "ages": "Babies 0–18 mo",
+  "blurb": "Gentle songs, rhymes and book-sharing for babies and caregivers.",
+  "source": "https://engage.saclibrary.org/event/16499958",
+  "until": "11:00"
+ },
+ {
+  "date": "2026-12-31",
+  "time": "10:30",
+  "title": "Family Storytime",
+  "venue": "Orangevale Library",
+  "city": "Orangevale",
+  "region": "sac",
+  "ages": "Ages 0–5",
+  "blurb": "Songs, rhymes, movement and stories for young children.",
+  "source": "https://engage.saclibrary.org/event/17124724",
+  "until": "11:30"
  }
 ]

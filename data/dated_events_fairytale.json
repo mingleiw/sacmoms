@@ -1,29 +1,5 @@
 [
  {
-  "date": "2026-11-30",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-4/",
-  "until": "16:00"
- },
- {
-  "date": "2026-12-01",
-  "time": "00:00",
-  "title": "Giving Tuesday",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Tis the season for giving! More than 250,000 children and their families enjoy Fairytale Town each year, and kids gain invaluable skills in imagination, creativity, and early literacy. Amid the crisis, Fairytale Town has",
-  "source": "https://www.fairytaletown.org/calendar/giving-tuesday/",
-  "until": "23:59"
- },
- {
   "date": "2026-12-03",
   "time": "11:00",
   "title": "Story Time in the Story Center",
