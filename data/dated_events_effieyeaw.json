@@ -24,6 +24,18 @@
   "until": "11:00"
  },
  {
+  "date": "2026-12-13",
+  "time": "13:00",
+  "title": "Story Time with Janice Kelley",
+  "venue": "Effie Yeaw Nature Center",
+  "city": "Carmichael",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Join Janice Kelley for a story hour followed by story-inspired card making.",
+  "source": "https://www.effieyeawnature.org/event-details/story-time-with-janice-kelley",
+  "until": "14:00"
+ },
+ {
   "date": "2026-12-19",
   "time": "09:00",
   "title": "Family Birding at Effie Yeaw Nature Center",
