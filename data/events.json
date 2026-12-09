@@ -111,22 +111,6 @@
   }
  },
  {
-  "time": "16:00",
-  "day": 6,
-  "title": "K-Pop Demon Hunters Laser Show",
-  "venue": "Museum of Science and Curiosity",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Every Saturday, a sing-along laser concert under the planetarium dome. General admission required; shows sell out.",
-  "source": "https://visitmosac.org/all-ages-shows/",
-  "origin": "mosac",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
   "time": "11:00",
   "title": "All Aboard for Story Time",
   "venue": "California State Railroad Museum",

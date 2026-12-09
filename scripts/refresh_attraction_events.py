@@ -21,11 +21,19 @@ A source that fails (unreachable page, changed layout, lost weekly signal)
 leaves its file untouched and the script exits nonzero, so the nightly
 refresh stops the push instead of shipping a thinner calendar.
 
-Exception: MOSAC is NON-GATING (approved 2026-11-28). Its Sucuri bot
-challenge fires intermittently and used to abort the whole nightly refresh;
-a challenge page or fetch failure now keeps the last known-good MOSAC data
-and lets the refresh continue to build and push. A real MOSAC page that
-loads but no longer lists homeschool days / the K-Pop show still fails.
+Exceptions (approved 2026-12-09): a source event that disappears from its
+official page is dropped (with a warning) instead of failing the run, and
+a source that is unreachable keeps its last known-good data instead of
+blocking the run. MOSAC is NON-GATING (approved 2026-11-28): its Sucuri
+bot challenge fires intermittently and used to abort the whole nightly
+refresh; a challenge page or fetch failure now keeps the last known-good
+MOSAC data and lets the refresh continue to build and push. A real MOSAC
+page that loads but no longer lists the K-Pop show now drops the stale
+weekly entry from events.json and continues; a real page that no longer
+lists homeschool days still fails. Cosumnes is likewise non-gating when a
+page is unreachable, behind its sign-in wall, or no longer confirms its
+event, and when nothing in its curated list is upcoming it keeps the last
+known-good file.
 
 Deliberately NOT covered (inaccessible to the curl-based refresh; reported
 rather than worked around):
@@ -388,12 +396,34 @@ MOSAC_ALLAGES = "https://visitmosac.org/all-ages-shows/"
 MOSAC_VENUE = "Museum of Science and Curiosity"
 
 
+def _drop_kpop_entry(why):
+    """Remove the stale weekly K-Pop entry from events.json, if present.
+
+    Called when the real all-ages page loads but no longer lists the show
+    (or no longer lists it as a weekly Saturday show): the event has
+    disappeared from its source, so drop it with a warning instead of
+    failing the whole refresh.
+    """
+    events = json.load(open(EVENTS_JSON))
+    kept = [e for e in events
+            if not (e.get("origin") == "mosac"
+                    and e.get("title") == "K-Pop Demon Hunters Laser Show")]
+    if len(kept) != len(events):
+        json.dump(kept, open(EVENTS_JSON, "w"), indent=1, ensure_ascii=False)
+        open(EVENTS_JSON, "a").write("\n")
+        print("  mosac: dropped stale weekly K-Pop entry from events.json (%s)"
+              % why)
+    else:
+        print("  mosac: no weekly K-Pop entry in events.json (%s)" % why)
+
+
 def refresh_mosac(today):
     # NON-GATING (approved 2026-11-28): a Sucuri challenge page or any
-    # fetch failure keeps the last known-good dated_events_mosac.json (and
-    # the existing K-Pop entry below) and lets the refresh continue. A real
-    # page that loads but no longer lists homeschool days / the K-Pop show
-    # still raises below.
+    # fetch failure keeps the last known-good dated_events_mosac.json and
+    # lets the refresh continue. A real page that loads but no longer lists
+    # homeschool days still raises below; a real page that no longer lists
+    # the K-Pop show drops the stale weekly entry (see _drop_kpop_entry)
+    # instead of failing the run.
     raw = fetch(MOSAC_HOME)
     if "sgcaptcha" in raw or len(raw) < 500:
         print("  mosac: bot challenge / fetch failure at %s; keeping last "
@@ -449,11 +479,13 @@ def refresh_mosac(today):
         return
     aa = page_text(aa_raw)
     if "K-Pop Demon Hunters" not in aa:
-        raise RuntimeError("all-ages page no longer lists K-Pop Demon Hunters")
+        _drop_kpop_entry("all-ages page no longer lists K-Pop Demon Hunters")
+        return
     m = re.search(r"K-Pop Demon Hunters.*?Saturdays?\s+at\s+(\d{1,2})\s*(am|pm)",
                   aa, re.I | re.S)
     if not m:
-        raise RuntimeError("K-Pop show no longer weekly Saturdays; check page")
+        _drop_kpop_entry("K-Pop show no longer weekly Saturdays; check page")
+        return
     hour = int(m.group(1)) % 12 + (12 if m.group(2).lower() == "pm" else 0)
     want = {"time": "%02d:00" % hour, "day": 6,
             "title": "K-Pop Demon Hunters Laser Show",
@@ -484,8 +516,9 @@ def refresh_mosac(today):
 # -------------------------------------------------------------- cosumnes
 # Curated upcoming family events from cosumnescsd.gov (dates re-verified on
 # the official pages each run). Refresh this list when the current events pass:
-# the scraper raises "all cosumnes events are in the past" when nothing here
-# is upcoming, which gates the whole nightly push on purpose.
+# when nothing here is upcoming (all passed or disappeared), the scraper
+# keeps the last known-good file and lets the refresh continue instead of
+# failing the run (approved 2026-12-09).
 # Refreshed 2026-11-13 (previous entries Pool of Pumpkins Oct 17 and Veterans
 # Day Parade Nov 11 both passed). Dickens Street Faire (Nov 28) and the
 # Illumination Festival (Dec 5) are NOT on the Cosumnes calendar — verified
@@ -523,6 +556,10 @@ COSUMNES = [
 
 
 def refresh_cosumnes(today):
+    # NON-GATING (approved 2026-12-09): a page that is unreachable, behind
+    # the sign-in wall, or no longer confirms its event keeps that event's
+    # last known-good data and the refresh continues; when nothing in the
+    # curated list is upcoming, the last known-good file is kept as-is.
     entries = []
     for spec in COSUMNES:
         text = page_text(fetch(spec["url"]))
@@ -532,18 +569,19 @@ def refresh_cosumnes(today):
             # official page is not publicly reachable right now. Keep
             # the last known-good dated_events_cosumnes.json and let
             # the refresh continue; verification resumes automatically
-            # once Cosumnes restores the public pages. A real page that
-            # loads but no longer confirms its date/time still raises
-            # below, and a total network failure still raises too.
+            # once Cosumnes restores the public pages.
             print("  cosumnes: sign-in wall at %s; keeping last "
                   "known-good data" % spec["url"])
-            return
+            continue
         if len(text) < 2000:
-            raise RuntimeError("%s unreachable" % spec["url"])
-        for needle in spec["must"]:
-            if needle not in text:
-                raise RuntimeError("%s no longer confirms %r" %
-                                   (spec["url"], needle))
+            print("  cosumnes: %s unreachable; keeping last known-good data"
+                  % spec["url"])
+            continue
+        missing = [n for n in spec["must"] if n not in text]
+        if missing:
+            print("  cosumnes: %s no longer confirms %r; dropping entry"
+                  % (spec["url"], missing[0]))
+            continue
         for d in spec["dates"]:
             if dt.date.fromisoformat(d) < today:
                 continue
@@ -551,7 +589,9 @@ def refresh_cosumnes(today):
                 d, spec["title"], spec["venue"], "Elk Grove", spec["url"],
                 spec["blurb"], spec["time"], spec["until"], spec["ages"]))
     if not entries:
-        raise RuntimeError("all cosumnes events are in the past?!")
+        print("  cosumnes: no upcoming events in curated list; keeping last "
+              "known-good data")
+        return
     write_source("cosumnes", entries)
 
 

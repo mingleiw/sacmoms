@@ -1,19 +1,5 @@
 [
   {
-    "name": "Youth Soccer League",
-    "sport": "soccer",
-    "provider": "Cosumnes CSD",
-    "venue": "Elk Grove Regional Park",
-    "city": "Elk Grove",
-    "region": "sac",
-    "ages": "5–7",
-    "schedule": "Saturdays, 9:00 am – 10:30 am",
-    "session": "Oct 4 – Dec 6, 2026",
-    "price": "$95",
-    "registration_url": "https://www.cosumnescsd.gov/activities",
-    "source": "https://www.cosumnescsd.gov/activities"
-  },
-  {
     "name": "Tiny Tots Gymnastics",
     "sport": "gymnastics",
     "provider": "Tricks Gym",
