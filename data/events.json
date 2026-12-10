@@ -352,23 +352,6 @@
   }
  },
  {
-  "time": "12:00",
-  "title": "Fairmont Winter Rooftop Faire",
-  "venue": "Fairmont San Francisco",
-  "city": "San Francisco",
-  "region": "marin",
-  "ages": "All ages",
-  "blurb": "This winter, local artisans will be part of a brand-new holiday experience: the Fairmont Holiday",
-  "source": "https://www.marinmommies.com/calendar/fairmont-winter-rooftop-faire",
-  "day": 5,
-  "origin": "marin-mommies",
-  "until": "17:00",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
   "time": "09:30",
   "title": "Family Storytime at Corte Madera Library",
   "venue": "Corte Madera Library",
@@ -420,6 +403,19 @@
   }
  },
  {
+  "time": "15:30",
+  "title": "French Storytime",
+  "venue": "Belvedere Tiburon Library",
+  "city": "Tiburon",
+  "region": "marin",
+  "ages": "Under 6",
+  "blurb": "Come say bonjour and enjoy a special storytime in French! Children will delight in stories, songs,",
+  "source": "https://www.marinmommies.com/calendar/french-storytime-2",
+  "day": 4,
+  "origin": "marin-mommies",
+  "until": "16:00"
+ },
+ {
   "time": "09:00",
   "title": "Frosty Mountain Tree Farm, Sebastopol",
   "venue": "Frosty Mountain Tree Farm",
@@ -465,6 +461,18 @@
    "verdict": "ERROR",
    "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
   }
+ },
+ {
+  "time": "11:00",
+  "title": "Holiday Teas with Crown & Crumpet at Marin Art & Garden Center",
+  "venue": "Marin Art and Garden Center",
+  "city": "Ross",
+  "region": "marin",
+  "ages": "All ages",
+  "blurb": "Celebrate the season with a festive holiday tea at Marin Art and Garden Center in Ross! Crown",
+  "source": "https://www.marinmommies.com/calendar/holiday-teas-crown-crumpet-marin-art-garden-center",
+  "day": 0,
+  "origin": "marin-mommies"
  },
  {
   "time": "15:00",
@@ -577,23 +585,6 @@
   }
  },
  {
-  "time": "09:30",
-  "title": "Preschool & Family Storytime",
-  "venue": "Civic Center Library",
-  "city": "San Rafael",
-  "region": "marin",
-  "ages": "Under 6",
-  "blurb": "Join us for stories, movement, songs and rhymes for children ages 0-5.",
-  "source": "https://marinlibrary.org/locations/mc/",
-  "day": 4,
-  "until": "10:00",
-  "origin": "marin-mommies",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
   "time": "11:00",
   "title": "Reindeer Ridge Christmas Tree Farm",
   "venue": "Reindeer Ridge Christmas Tree Farm",
@@ -630,36 +621,6 @@
   "day": 6,
   "origin": "marin-mommies",
   "until": "13:00"
- },
- {
-  "time": "12:30",
-  "title": "Santa Afternoon Tea at the Palace Hotel's Garden Court",
-  "venue": "Palace Hotel",
-  "city": "San Francisco",
-  "region": "marin",
-  "ages": "All ages",
-  "blurb": "Delight in the festive spirit with our Santa Afternoon Tea at the Garden Court—a magical experience",
-  "source": "https://www.marinmommies.com/calendar/santa-claus-tea-garden-court-palace-hotel",
-  "day": 6,
-  "origin": "marin-mommies",
-  "until": "16:00"
- },
- {
-  "time": "13:00",
-  "title": "Santa Photos at Santa Rosa Plaza",
-  "venue": "Santa Rosa Plaza",
-  "city": "Santa Rosa",
-  "region": "marin",
-  "ages": "All ages",
-  "blurb": "Celebrate the holiday season with a visit to Santa at Santa Rosa Plaza! Families can meet Santa",
-  "source": "https://www.marinmommies.com/calendar/santa-photos-santa-rosa-plaza",
-  "day": 6,
-  "origin": "marin-mommies",
-  "until": "16:15",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
  },
  {
   "time": "12:00",
@@ -771,23 +732,6 @@
   }
  },
  {
-  "time": "11:00",
-  "title": "StoryTUNES: Music & Movement Storytime at Belvedere Tiburon Library",
-  "venue": "Belvedere Tiburon Library",
-  "city": "Tiburon",
-  "region": "marin",
-  "ages": "Under 6",
-  "blurb": "Get ready to sing, dance, and move at StoryTUNES at the Belvedere Tiburon Library! Bring the family",
-  "source": "https://www.marinmommies.com/calendar/storytunes-music-movement-storytime-belvedere-tiburon-library",
-  "day": 6,
-  "origin": "marin-mommies",
-  "until": "11:30",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
   "time": "08:00",
   "title": "Sunday Marin Farmers' Market",
   "venue": "Marin Civic Center Parking Lot",
@@ -883,23 +827,6 @@
   "day": 4,
   "origin": "marin-mommies",
   "until": "11:45",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
-  "time": "10:15",
-  "title": "Wiggles and Wonder Storytime",
-  "venue": "Marin City Library",
-  "city": "Marin City",
-  "region": "marin",
-  "ages": "Under 6",
-  "blurb": "Join Ms. Amanda every Wednesday morning for a wiggly, giggly, all-ages, multilingual storytime! We'",
-  "source": "https://www.marinmommies.com/calendar/wiggles-and-wonder-storytime-0",
-  "day": 3,
-  "origin": "marin-mommies",
-  "until": "10:45",
   "_jev": {
    "verdict": "ERROR",
    "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
