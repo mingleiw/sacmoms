@@ -1,29 +1,5 @@
 [
  {
-  "date": "2026-12-12",
-  "time": "13:00",
-  "title": "Winter Wonderland",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Saturday & Sunday, December 5-6 & 12-13 Special Park & Event Hours: 1 PM – 7 PM (last admission at 6 PM) Weather permitting Click Here for Tickets! Celebrate the holidays together at Fairytale Town’s annual Winter Wonder",
-  "source": "https://www.fairytaletown.org/calendar/winter-wonderland/",
-  "until": "19:00"
- },
- {
-  "date": "2026-12-12",
-  "time": "14:00",
-  "title": "Author Visit: Crystel Patterson",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Come meet Crystel Patterson on Saturday, December 12th, from 2 PM – 4 PM!",
-  "source": "https://www.fairytaletown.org/calendar/author-visit-crystel-patterson/",
-  "until": "16:00"
- },
- {
   "date": "2026-12-13",
   "time": "13:00",
   "title": "Winter Wonderland",

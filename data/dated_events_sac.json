@@ -1,89 +1,5 @@
 [
  {
-  "date": "2026-12-12",
-  "time": "10:00",
-  "title": "Family Storytime",
-  "venue": "Franklin Library",
-  "city": "Elk Grove",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children.",
-  "source": "https://engage.saclibrary.org/event/16811825",
-  "until": "11:00"
- },
- {
-  "date": "2026-12-12",
-  "time": "10:00",
-  "title": "Family Storytime",
-  "venue": "Robbie Waters Pocket - Greenhaven Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children.",
-  "source": "https://engage.saclibrary.org/event/13689865",
-  "until": "12:00"
- },
- {
-  "date": "2026-12-12",
-  "time": "10:30",
-  "title": "Baby Storytime",
-  "venue": "Central Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Babies 0–18 mo",
-  "blurb": "Gentle songs, rhymes and book-sharing for babies and caregivers.",
-  "source": "https://engage.saclibrary.org/event/16639475",
-  "until": "11:00"
- },
- {
-  "date": "2026-12-12",
-  "time": "10:30",
-  "title": "Hora de Cuentos Bilingüe - Bilingual Storytime",
-  "venue": "Colonial Heights Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children. Bilingual Spanish/English.",
-  "source": "https://engage.saclibrary.org/event/16053354",
-  "until": "11:00"
- },
- {
-  "date": "2026-12-12",
-  "time": "10:30",
-  "title": "Family Storytime",
-  "venue": "North Natomas Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children.",
-  "source": "https://engage.saclibrary.org/event/15790928",
-  "until": "11:30"
- },
- {
-  "date": "2026-12-12",
-  "time": "14:00",
-  "title": "Sweet Tamale Making Workshop",
-  "venue": "Elk Grove Library",
-  "city": "Elk Grove",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Join us for a hands-on cultural cooking workshop from the Health Education Council where we will learn how to make sweet tamales.",
-  "source": "https://engage.saclibrary.org/event/17963092",
-  "until": "16:00"
- },
- {
-  "date": "2026-12-12",
-  "time": "15:30",
-  "title": "Hora de Cuentos Bilingüe - Bilingual Storytime",
-  "venue": "Central Library",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "Ages 0–5",
-  "blurb": "Songs, rhymes, movement and stories for young children. Bilingual Spanish/English.",
-  "source": "https://engage.saclibrary.org/event/16903236",
-  "until": "16:00"
- },
- {
   "date": "2026-12-15",
   "time": "10:00",
   "title": "Family Storytime",
@@ -1389,6 +1305,18 @@
   "ages": "Ages 0–5",
   "blurb": "Join us for Explore and Learn, a program with fun learning activities for young children and their caregivers to meet others and play together.",
   "source": "https://engage.saclibrary.org/event/17411159",
+  "until": "12:00"
+ },
+ {
+  "date": "2027-01-05",
+  "time": "11:30",
+  "title": "Family Storytime",
+  "venue": "Del Paso Heights Library",
+  "city": "Sacramento",
+  "region": "sac",
+  "ages": "Ages 0–5",
+  "blurb": "Songs, rhymes, movement and stories for young children.",
+  "source": "https://engage.saclibrary.org/event/18179020",
   "until": "12:00"
  },
  {
