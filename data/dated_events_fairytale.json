@@ -1,29 +1,5 @@
 [
  {
-  "date": "2026-12-13",
-  "time": "13:00",
-  "title": "Winter Wonderland",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Saturday & Sunday, December 5-6 & 12-13 Special Park & Event Hours: 1 PM – 7 PM (last admission at 6 PM) Weather permitting Click Here for Tickets! Celebrate the holidays together at Fairytale Town’s annual Winter Wonder",
-  "source": "https://www.fairytaletown.org/calendar/winter-wonderland-2/",
-  "until": "19:00"
- },
- {
-  "date": "2026-12-14",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-6/",
-  "until": "16:00"
- },
- {
   "date": "2026-12-17",
   "time": "11:00",
   "title": "Story Time in the Story Center",
