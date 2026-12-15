@@ -178,5 +178,65 @@
   "blurb": "This camp is all about bird migration and is for children ages 8-11.",
   "source": "https://www.effieyeawnature.org/event-details/winter-wanderers-ages-8-11",
   "until": "15:00"
+ },
+ {
+  "date": "2027-01-09",
+  "time": "15:30",
+  "title": "Owling Adventure!",
+  "venue": "Effie Yeaw Nature Center",
+  "city": "Carmichael",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Come and enjoy an evening out finding wild owls at Effie Yeaw Nature Center. Your guide will be naturalist/wildlife photographer Erik Johnson. He will teach you how to find Great Horned Owls on the American River Parkway",
+  "source": "https://www.effieyeawnature.org/event-details/owling-adventure-2",
+  "until": "17:30"
+ },
+ {
+  "date": "2027-01-10",
+  "time": "11:00",
+  "title": "Meet the Cranes!",
+  "venue": "Effie Yeaw Nature Center",
+  "city": "Carmichael",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Join Jane Adams for a one-hour presentation on the fascinating life of Sandhill Cranes.",
+  "source": "https://www.effieyeawnature.org/event-details/meet-the-cranes",
+  "until": "12:00"
+ },
+ {
+  "date": "2027-01-16",
+  "time": "16:30",
+  "title": "Things That Glow in the Dark at Effie Yeaw Nature Center",
+  "venue": "Effie Yeaw Nature Center",
+  "city": "Carmichael",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Come find out what glows at Effie Yeaw Nature Center.",
+  "source": "https://www.effieyeawnature.org/event-details/things-that-glow-in-the-dark-at-effie-yeaw-nature-center",
+  "until": "18:30"
+ },
+ {
+  "date": "2027-02-09",
+  "time": "09:30",
+  "title": "Mighty Acorns",
+  "venue": "Effie Yeaw Nature Center",
+  "city": "Carmichael",
+  "region": "sac",
+  "ages": "Ages 2–5",
+  "blurb": "Discover the joy of learning through nature at the Effie Yeaw Nature Center! Designed for ages 2 - 5. Click on a date below to register.",
+  "source": "https://www.effieyeawnature.org/event-details/mighty-acorns-1-1",
+  "until": "11:00"
+ },
+ {
+  "date": "2027-02-13",
+  "time": "10:00",
+  "title": "Nature of Reading",
+  "venue": "Effie Yeaw Nature Center",
+  "city": "Carmichael",
+  "region": "sac",
+  "ages": "Ages 5–8",
+  "blurb": "Spark a love of reading—and nature—with our Nature of Reading Program! Designed for ages 5 - 8.",
+  "source": "https://www.effieyeawnature.org/event-details/nature-of-reading-1",
+  "until": "11:30"
  }
 ]

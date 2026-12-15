@@ -166,12 +166,18 @@ ZOO_KNOWN = {
 }
 
 
-def zoo_dates(line):
-    """Parse 'Mon. D' / 'Mon. D & D2' / 'Mon. D, Mon2. D2' lists from a zoo line."""
+def zoo_dates(line, year):
+    """Parse 'Mon. D' / 'Mon. D & D2' / 'Mon. D, Mon2. D2' lists from a zoo line.
+
+    The lines carry no year; the page heading does ("2026 Dates to Note"),
+    and the caller passes that year in. Do NOT roll past month/days into
+    next year: while the page still shows the old year's schedule, a
+    January date is last January, not next January.
+    """
     dates = []
     for m in re.finditer(r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?\s*(\d{1,2})",
                          line):
-        dates.append((2026, ABBR[m.group(1).lower()[:3]], int(m.group(2))))
+        dates.append((year, ABBR[m.group(1).lower()[:3]], int(m.group(2))))
     # "Jul. 3 & 4" style: second day inherits the month
     return dates
 
@@ -180,6 +186,12 @@ def refresh_zoo(today):
     html_doc = fetch(ZOO_URL)
     if len(html_doc) < 5000:
         raise RuntimeError("special-events page unreachable")
+    # The schedule lines have no year; the heading does ("2026 Dates to
+    # Note" / "What's Happening in 2026"). Use it so the January flip to
+    # next year's schedule parses correctly instead of reading as past.
+    ym = (re.search(r"(20\d\d)\s+Dates to Note", html_doc)
+          or re.search(r"What's Happening in\s+(20\d\d)", html_doc))
+    zoo_year = int(ym.group(1)) if ym else today.year
     # work from <br>-separated lines to keep title/date pairs together
     body = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html_doc, flags=re.S)
     body = re.sub(r"<br\s*/?>", "\n", body, flags=re.I)
@@ -201,7 +213,7 @@ def refresh_zoo(today):
         if not matched:
             continue
         key, (title, blurb, ages, t0, t1) = matched
-        for y, mo, d in zoo_dates(line):
+        for y, mo, d in zoo_dates(line, zoo_year):
             try:
                 dt.date(y, mo, d)
             except ValueError:
@@ -338,7 +350,7 @@ def refresh_effieyeaw(today):
         raise RuntimeError("events-list page unreachable")
     entries, skipped = [], []
     seen = set()
-    for m in re.finditer(r'"startDate":"(2026[^"]+)"', html_doc):
+    for m in re.finditer(r'"startDate":"(\d{4}[^"]+)"', html_doc):
         win = html_doc[m.start():m.start() + 4000]
         tm = re.search(r'"title":"((?:[^"\\]|\\.){1,120})"', win)
         sm = re.search(r'"slug":"([^"]+)"', win)
