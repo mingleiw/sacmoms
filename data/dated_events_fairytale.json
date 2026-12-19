@@ -1,17 +1,5 @@
 [
  {
-  "date": "2026-12-18",
-  "time": "11:00",
-  "title": "Story Time in the Story Center",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Join us in the Story Center every Thur – Sun in December for Story Time at 11am! Story time is free with park admission. Admission is $10 for adults and children ages 2 and older. Members and children ages 1 and under ar",
-  "source": "https://www.fairytaletown.org/calendar/story-time-in-the-story-center-7/2026-12-18/",
-  "until": "11:30"
- },
- {
   "date": "2026-12-19",
   "time": "11:00",
   "title": "Story Time in the Story Center",
@@ -336,6 +324,30 @@
   "until": "16:00"
  },
  {
+  "date": "2027-02-13",
+  "time": "10:15",
+  "title": "Kinder Ready Club – Shape Builders",
+  "venue": "Fairytale Town",
+  "city": "Sacramento",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Introducing Kinder Ready Club at Fairytale Town! Get ready for kindergarten with Kinder Ready Club, a new program designed to help upcoming kindergartners build the confidence and skills they need for a successful start ",
+  "source": "https://www.fairytaletown.org/calendar/kinder-ready-club-shape-builders/2027-02-13/1/",
+  "until": "11:45"
+ },
+ {
+  "date": "2027-02-13",
+  "time": "12:30",
+  "title": "Kinder Ready Club – Shape Builders",
+  "venue": "Fairytale Town",
+  "city": "Sacramento",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Introducing Kinder Ready Club at Fairytale Town! Get ready for kindergarten with Kinder Ready Club, a new program designed to help upcoming kindergartners build the confidence and skills they need for a successful start ",
+  "source": "https://www.fairytaletown.org/calendar/kinder-ready-club-shape-builders/2027-02-13/2/",
+  "until": "14:00"
+ },
+ {
   "date": "2027-02-15",
   "time": "10:00",
   "title": "Closed for Winter Hours",
@@ -358,6 +370,30 @@
   "blurb": "Register Now! Looking for engaging learning experiences to add to your homeschool routine? Homeschool Clubhouse brings families together at Fairytale Town for hands-on, educator-led workshops designed to inspire curiosit",
   "source": "https://www.fairytaletown.org/calendar/homeschool-clubhouse-fairytale-science/2027-02-19/",
   "until": "11:45"
+ },
+ {
+  "date": "2027-02-20",
+  "time": "10:15",
+  "title": "Kinder Ready Club – Number Explorers",
+  "venue": "Fairytale Town",
+  "city": "Sacramento",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Introducing Kinder Ready Club at Fairytale Town! Get ready for kindergarten with Kinder Ready Club, a new program designed to help upcoming kindergartners build the confidence and skills they need for a successful start ",
+  "source": "https://www.fairytaletown.org/calendar/kinder-ready-club-number-explorers/2027-02-20/1/",
+  "until": "11:45"
+ },
+ {
+  "date": "2027-02-20",
+  "time": "12:30",
+  "title": "Kinder Ready Club – Number Explorers",
+  "venue": "Fairytale Town",
+  "city": "Sacramento",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Introducing Kinder Ready Club at Fairytale Town! Get ready for kindergarten with Kinder Ready Club, a new program designed to help upcoming kindergartners build the confidence and skills they need for a successful start ",
+  "source": "https://www.fairytaletown.org/calendar/kinder-ready-club-number-explorers/2027-02-20/2/",
+  "until": "14:00"
  },
  {
   "date": "2027-02-22",
@@ -394,6 +430,30 @@
   "blurb": "Register Now! Looking for engaging learning experiences to add to your homeschool routine? Homeschool Clubhouse brings families together at Fairytale Town for hands-on, educator-led workshops designed to inspire curiosit",
   "source": "https://www.fairytaletown.org/calendar/homeschool-clubhouse-art-history/2027-03-19/",
   "until": "11:45"
+ },
+ {
+  "date": "2027-03-27",
+  "time": "10:15",
+  "title": "Kinder Ready Club – Alphabet Safari",
+  "venue": "Fairytale Town",
+  "city": "Sacramento",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Introducing Kinder Ready Club at Fairytale Town! Get ready for kindergarten with Kinder Ready Club, a new program designed to help upcoming kindergartners build the confidence and skills they need for a successful start ",
+  "source": "https://www.fairytaletown.org/calendar/kinder-ready-club-alphabet-safari/2027-03-27/1/",
+  "until": "11:45"
+ },
+ {
+  "date": "2027-03-27",
+  "time": "12:30",
+  "title": "Kinder Ready Club – Alphabet Safari",
+  "venue": "Fairytale Town",
+  "city": "Sacramento",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Introducing Kinder Ready Club at Fairytale Town! Get ready for kindergarten with Kinder Ready Club, a new program designed to help upcoming kindergartners build the confidence and skills they need for a successful start ",
+  "source": "https://www.fairytaletown.org/calendar/kinder-ready-club-alphabet-safari/2027-03-27/2/",
+  "until": "14:00"
  },
  {
   "date": "2027-04-09",
