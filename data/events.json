@@ -284,7 +284,7 @@
   "ages": "All ages",
   "blurb": "The return of Fairy Winterland and an Adults-only (21+) holiday party make Fairyland your winter",
   "source": "https://www.marinmommies.com/calendar/childrens-fairyland-fairy-winterland",
-  "day": 6,
+  "day": 0,
   "origin": "marin-mommies",
   "until": "19:00"
  },
@@ -317,40 +317,6 @@
   "day": 2,
   "origin": "marin-mommies",
   "until": "10:00",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
-  "time": "09:30",
-  "title": "Free Saturdays at the de Young Museum in San Francisco",
-  "venue": "de Young Museum",
-  "city": "San Francisco",
-  "region": "marin",
-  "ages": "All ages",
-  "blurb": "Enjoy free admission to the de Young Museum in San Francisco's Golden Gate Park every Saturday! Bay",
-  "source": "https://www.marinmommies.com/calendar/free-saturdays-de-young-museum-san-francisco",
-  "day": 6,
-  "origin": "marin-mommies",
-  "until": "17:15",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
-  "time": "09:30",
-  "title": "Free Saturdays at the Legion of Honor in San Francisco",
-  "venue": "Legion of Honor Museum",
-  "city": "San Francisco",
-  "region": "marin",
-  "ages": "All ages",
-  "blurb": "Explore art and culture at the Legion of Honor museum in San Francisco with free admission for Bay",
-  "source": "https://www.marinmommies.com/calendar/free-saturdays-legion-honor-san-francisco",
-  "day": 6,
-  "origin": "marin-mommies",
-  "until": "17:15",
   "_jev": {
    "verdict": "ERROR",
    "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
@@ -458,7 +424,7 @@
   "ages": "All ages",
   "blurb": "Our most magical production returns to the Opera House stage, transporting audiences of all ages",
   "source": "https://www.marinmommies.com/calendar/san-francisco-ballet-nutcracker-13",
-  "day": 6,
+  "day": 0,
   "origin": "marin-mommies"
  },
  {
