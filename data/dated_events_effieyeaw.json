@@ -1,41 +1,5 @@
 [
  {
-  "date": "2026-12-21",
-  "time": "09:00",
-  "title": "Crafty Corner (Ages 6-11)",
-  "venue": "Effie Yeaw Nature Center",
-  "city": "Carmichael",
-  "region": "sac",
-  "ages": "Ages 6–11",
-  "blurb": "This camp is all about making crafts and is for children ages 6-11.",
-  "source": "https://www.effieyeawnature.org/event-details/crafty-corner-ages-6-11-2",
-  "until": "12:00"
- },
- {
-  "date": "2026-12-21",
-  "time": "09:00",
-  "title": "Radical Reptiles (Age 5)",
-  "venue": "Effie Yeaw Nature Center",
-  "city": "Carmichael",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "This camp is all about reptiles and is for children aged 5.",
-  "source": "https://www.effieyeawnature.org/event-details/radical-reptiles-age-5",
-  "until": "12:00"
- },
- {
-  "date": "2026-12-21",
-  "time": "18:30",
-  "title": "Winter Solstice at Effie Yeaw Nature Center",
-  "venue": "Effie Yeaw Nature Center",
-  "city": "Carmichael",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Come bring your family and spend Winter Solstice night with Effie Yeaw Nature Center.",
-  "source": "https://www.effieyeawnature.org/event-details/winter-solstice-at-effie-yeaw-nature-center",
-  "until": "20:30"
- },
- {
   "date": "2026-12-22",
   "time": "09:00",
   "title": "Fish Frenzy (Ages 6-7)",
