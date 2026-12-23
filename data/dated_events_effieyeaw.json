@@ -1,29 +1,5 @@
 [
  {
-  "date": "2026-12-22",
-  "time": "09:00",
-  "title": "Fish Frenzy (Ages 6-7)",
-  "venue": "Effie Yeaw Nature Center",
-  "city": "Carmichael",
-  "region": "sac",
-  "ages": "Ages 6–7",
-  "blurb": "This camp is all about salmon and is for children ages 6-7.",
-  "source": "https://www.effieyeawnature.org/event-details/fish-frenzy-ages-6-7",
-  "until": "15:00"
- },
- {
-  "date": "2026-12-22",
-  "time": "09:00",
-  "title": "Salmon Stroll (Ages 8-11)",
-  "venue": "Effie Yeaw Nature Center",
-  "city": "Carmichael",
-  "region": "sac",
-  "ages": "Ages 8–11",
-  "blurb": "This camp is all about salmon and is for children ages 8-11.",
-  "source": "https://www.effieyeawnature.org/event-details/salmon-stroll-ages-8-11",
-  "until": "15:00"
- },
- {
   "date": "2026-12-23",
   "time": "09:00",
   "title": "Fuzzy Friends (Ages 8-11)",
