@@ -1,29 +1,5 @@
 [
  {
-  "date": "2026-12-23",
-  "time": "09:00",
-  "title": "Fuzzy Friends (Ages 8-11)",
-  "venue": "Effie Yeaw Nature Center",
-  "city": "Carmichael",
-  "region": "sac",
-  "ages": "Ages 8–11",
-  "blurb": "This camp is all about mammals and is for children ages 8-11.",
-  "source": "https://www.effieyeawnature.org/event-details/fuzzy-friends-ages-8-11-2",
-  "until": "15:00"
- },
- {
-  "date": "2026-12-23",
-  "time": "09:00",
-  "title": "Sleepy Sleepers (Ages 6-7)",
-  "venue": "Effie Yeaw Nature Center",
-  "city": "Carmichael",
-  "region": "sac",
-  "ages": "Ages 6–7",
-  "blurb": "This camp is all about hibernation and is for children ages 6-7.",
-  "source": "https://www.effieyeawnature.org/event-details/sleepy-sleepers-ages-6-7",
-  "until": "15:00"
- },
- {
   "date": "2026-12-28",
   "time": "09:00",
   "title": "Animals by Design (Ages 6-11)",
