@@ -128,19 +128,14 @@ class Seasonal(unittest.TestCase):
     def groups(self, *events):
         return build.group_seasonal([dict(e, city='Sacramento', lat=38.58, lon=-121.49) for e in events], self.TOWN)
 
-    def test_season_comes_from_the_date(self):
-        for date, season in (('2027-01-12', 'winter'), ('2026-12-01', 'winter'), ('2027-03-01', 'spring'),
-                             ('2027-08-31', 'summer'), ('2026-09-01', 'fall')):
-            self.assertEqual(build.season_for({'date': date, 'seasonal': 'fall'}), season)
-        self.assertEqual(build.season_for({'date': '2026-10-01', 'seasonal': 'halloween'}), 'halloween')
-
-    def test_two_seasons_share_one_anchor(self):
+    def test_coming_up_is_one_section_soonest_first(self):
         out = build.seasonal_section_html(self.groups(
+            ev('B', '2027-03-20', seasonal='winter', group='b'),
             ev('A', '2027-02-20', seasonal='winter', group='a'),
-            ev('B', '2027-03-20', seasonal='winter', group='b')), 'Sacramento')
+            ev('A', '2027-02-27', seasonal='winter', group='a')))
         self.assertEqual(out.count('id="seasonal"'), 1)
-        self.assertIn('seasonal-winter', out)
-        self.assertIn('seasonal-spring', out)
+        self.assertEqual(re.findall('<article class="tile" id="(.)" data-ends="(.*?)"', out),
+                         [('a', '2027-02-27'), ('b', '2027-03-20')])
 
     def test_slides_expire_with_their_event(self):
         slide = [{'group': 'g', 'title': 'Skate', 'venue': 'V', 'alt': ''}]
@@ -151,7 +146,7 @@ class Seasonal(unittest.TestCase):
                 self.assertEqual((s['ends'], s['when']), ('2027-01-31', 'Jan 31'))
             with on('2027-02-01'):
                 self.assertEqual(quiet(build.carousel_slides, dated), [])
-        self.assertEqual(build.carousel_html([]), '')
+        self.assertEqual(build.home_tiles([], []), '')
 
 
 class Local(unittest.TestCase):
@@ -179,11 +174,24 @@ class Local(unittest.TestCase):
                  e('Too late', '2027-01-19')]
         with on('2027-01-05'):
             page = build.calendar_page(self.TOWN, build.load('places.json'), [], dated, 'https://x/')
-        self.assertEqual(page.count('<h1>'), 1)
-        self.assertEqual(re.findall('<h4><a [^>]*>(.*?)</a></h4>', page), ['Tale &amp; Song', 'Elsewhere'])
-        self.assertIn('10:30–11 am', page)
-        self.assertIn('Nature Center\u00a0· All\u00a0ages\u00a0· Free', page)
+        listed, later = page.split('<template')
+        self.assertEqual(page.count('<h1'), 1)
+        self.assertEqual(re.findall('<h3><a [^>]*>(.*?)</a></h3>', listed), ['Tale &amp; Song', 'Elsewhere'])
+        self.assertIn('Too late', later)
+        self.assertIn('10:30–11 am', listed)
+        self.assertIn('<p>Nature Center</p><p>All&nbsp;ages&nbsp;&middot; Free</p>', listed)
         self.assertEqual(page.count('"@type": "Event"'), 2)
+
+    def test_a_day_with_two_of_the_same_event_keeps_both_links(self):
+        e = [ev('Story', time=t, region='sac', city='Folsom') for t in ('13:00', '09:00')]
+        ((_, on_day),) = build.town_days(self.TOWN, [], e, ['2027-01-09'])
+        self.assertEqual([(x['time'], x['id']) for x in on_day],
+                         [('09:00', '2027-01-09-story-nature-center'), ('13:00', '2027-01-09-story-nature-center-2')])
+
+    def test_ages_an_event_suits(self):
+        for ages, bands in (('0-5', '0-2 3-5'), ('6-15 (5 & under area too)', '0-2 3-5 6-9 10+'), ('7+', '6-9 10+'),
+                            ('Babies 0–18 mo', '0-2'), ('All ages', '0-2 3-5 6-9 10+'), ('Grown-ups', '0-2 3-5 6-9 10+')):
+            self.assertEqual(build.event_ages(ages), bands, ages)
 
 
 class Output(unittest.TestCase):
@@ -191,7 +199,7 @@ class Output(unittest.TestCase):
         with on('2027-01-10'):
             for page in ('<a id="x"></a><b id="x"></b>',
                          '<i data-ends="2027-01-09"></i>',
-                         'var EVENTS = [{"title": "Closed for Winter Hours"}];',
+                         '<article class="tile" id="event=x"><h3><a href="#">Closed for Winter Hours</a></h3></article>',
                          '<script type="application/ld+json">\n[{"@type": "Event", "name": "Walk (Sold Out)"}]\n</script>',
                          '<b id="clTotal">3 classes</b>'):
                 self.assertTrue(build.page_problems('p', page), page)

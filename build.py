@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate the site: one page per city, plus a root city picker.
+Generate the site: one page per city, plus the pages around them.
 
     python3 build.py
 
@@ -13,7 +13,8 @@ that city. Doing it here rather than in the browser means each page ships
 genuinely different, crawlable content and still works with JavaScript off.
 """
 
-import json, math, os, re, shutil, html, datetime, hashlib
+import collections, json, math, os, re, shutil, html, datetime, hashlib
+from urllib.parse import quote_plus
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE_NAME = 'SacMoms'
@@ -28,13 +29,11 @@ def _asset_v(rel):
     with open(os.path.join(ROOT, rel), 'rb') as f:
         return hashlib.sha1(f.read()).hexdigest()[:10]
 
-
 # Cache-buster for CSS/JS: the hash changes only when the file's contents do,
 # so daily data-only rebuilds keep using the cached assets while a code change
 # always fetches fresh. Without this, browsers sit on the old app.js after a
-# deploy and dated events silently stop rendering.
+# deploy and the page and its script disagree.
 APP_JS_V = _asset_v('assets/app.js')
-CAL_JS_V = _asset_v('assets/calendar.js')
 STYLE_V = _asset_v('assets/style.css')
 
 # Change this if the repo is renamed or a custom domain is pointed at the site:
@@ -59,8 +58,17 @@ MIN_NEARBY = 6
 CITY_TOTAL = 12
 VARIANT_TOTAL = 8
 
-# How many days the calendar page writes out as HTML.
+# How many days a city page and a calendar page write out as HTML and describe
+# in their JSON-LD.
+CITY_DAYS = 7
 CAL_DAYS = 14
+
+# A city page carries two more days than it shows, so the week is still full the
+# day after a build that ran before midnight, or that was missed.
+SPARE_DAYS = 2
+
+# How far ahead a calendar's date grid can go.
+CAL_REACH = 182
 
 # (city slug, page slug) pairs whose title, copy and list stay as they are.
 UNCHANGED_PAGES = {('sacramento', 'free')}
@@ -94,7 +102,7 @@ def miles(a, b, c, d):
 
 
 def show_miles(d):
-    return ('%.1f' % d) if d < 10 else str(int(round(d)))
+    return ('%.1f' % max(d, .1)) if d < 10 else str(int(round(d)))
 
 
 def today_iso():
@@ -112,48 +120,6 @@ def fmt_checked(iso):
         return iso
 
 
-REGIONS = {'sf': 'San Francisco', 'marin': 'Marin & North Bay', 'east': 'East Bay',
-           'peninsula': 'Peninsula', 'south': 'South Bay', 'sac': 'Sacramento area'}
-
-SEASONAL_CONFIG = {
-    'halloween': {
-        'icon': 'i-pumpkin',
-        'title': 'Halloween',
-        'sub': 'Pumpkin patches, haunted trails &amp; more near %s',
-    },
-    'fall': {
-        'icon': 'i-park',
-        'title': 'Fall',
-        'sub': 'Fall fun near %s',
-    },
-    'winter': {
-        'icon': 'i-craft',
-        'title': 'Winter',
-        'sub': 'Winter events near %s',
-    },
-    'spring': {
-        'icon': 'i-park',
-        'title': 'Spring',
-        'sub': 'Spring events near %s',
-    },
-    'summer': {
-        'icon': 'i-wave',
-        'title': 'Summer',
-        'sub': 'Summer events near %s',
-    },
-}
-
-# Holidays keep the label they were given; plain seasons are read off the date,
-# because a hand-typed 'fall' stayed on the page into January.
-HOLIDAYS = {'halloween'}
-
-
-def season_for(e):
-    if e.get('seasonal') in HOLIDAYS:
-        return e['seasonal']
-    return ('winter', 'spring', 'summer', 'fall')[int(e['date'][5:7]) % 12 // 3]
-
-
 # ---------------------------------------------------------------- availability
 # A venue's own calendar also lists its closures and its full sessions. Neither
 # is something to do, so main() drops them before any page, payload or JSON-LD
@@ -162,6 +128,8 @@ def season_for(e):
 UNAVAILABLE_TITLE = re.compile(
     r'\b(closed(?! caption)|closure|cancell?ed|postponed|sold[ -]?out|'
     r'fully booked|wait-?list(ed)?|registration (is )?full|no (storytime|class|program)s?)\b', re.I)
+
+
 UNAVAILABLE_BLURB = re.compile(
     r'\b(is|are|has been|now) (now )?(cancell?ed|postponed|sold[ -]?out|fully booked)\b|'
     r'\bregistration (is )?(now )?closed\b|\bwill be closed (on|for)\b', re.I)
@@ -204,7 +172,7 @@ def drop_unavailable(events):
 
 
 def weekly_runs(e, d):
-    """Does weekly event e happen on date d? Mirrored by runsOn() in the JS.
+    """Does weekly event e happen on date d?
 
     'months' limits a program to part of the year; 'skip' lists dates the venue
     says it is closed."""
@@ -212,8 +180,6 @@ def weekly_runs(e, d):
             and d.month in e.get('months', range(1, 13))
             and str(d) not in e.get('skip', ()))
 
-GROUPS = [('sf', 'San Francisco'), ('marin', 'Marin & North Bay'), ('east', 'East Bay'),
-          ('peninsula', 'Peninsula'), ('south', 'South Bay'), ('sac', 'Sacramento area')]
 
 def load_venues():
     """{venue|city: (lat, lon)} for events, or {} when not geocoded yet.
@@ -244,6 +210,23 @@ def load_classes():
 
 CLASSES = load_classes()
 
+
+def load_towns():
+    """(towns that get a page, [(town name, places near it)] for the rest)."""
+    places, keep, skipped = load('places.json'), [], []
+    for t in load('towns.json'):
+        if FOCUS_REGION and t.get('region') != FOCUS_REGION:
+            continue
+        n = sum(miles(t['lat'], t['lon'], p['lat'], p['lon']) <= MAX_MILES for p in places)
+        if n >= MIN_PLACES:
+            keep.append(t)
+        else:
+            skipped.append((t['name'], n))
+    return keep, skipped
+
+
+TOWNS, SKIPPED_TOWNS = load_towns()
+
 PHOTO_DIR = os.path.join(ROOT, 'assets', 'photos')
 
 
@@ -252,9 +235,9 @@ def photo_for(slug):
     return 'assets/photos/%s.webp' % slug if os.path.exists(p) else None
 
 
-# Extra photos for a seasonal group's detail popup, keyed by group. Only the
-# main photo (photo_for) shows on the card itself; these appear as thumbnails
-# in the popup, tap one to swap the big photo. Paths are site-root relative.
+# Extra photos for a coming-up event's details, keyed by group. Only the main
+# photo (photo_for) shows on the tile; these appear as thumbnails in the dialog,
+# tap one to swap the big photo. Paths are site-root relative.
 SEASONAL_GALLERY = {
     'house-of-bread': [
         'assets/photos/house-of-bread-herald.webp',
@@ -268,6 +251,7 @@ SEASONAL_GALLERY = {
 # Event venues whose photo file doesn't match slugify(venue). The file on the
 # right already exists in assets/photos; the key is slugify(venue name).
 VENUE_PHOTO_ALIASES = {
+    'central-library': 'sacramento-public-library',
     'sacramento-children-s-museum': 'sacramento-children-rsquo-s-museum',
     'keema-s-pumpkin-farm': 'keemas-pumpkin-2026',
     'cool-patch-pumpkins': 'cool-patch-2026',
@@ -281,24 +265,16 @@ VENUE_PHOTO_ALIASES = {
 
 
 def event_photo(venue):
-    """Photo path for a calendar event, resolved from its venue.
+    """Photo of an event's venue (assets/photos/....webp), or None.
 
-    Returns the site-root-relative path (assets/photos/....webp) or None.
-    Library branches use their own building photo (<venue-slug>.webp),
-    falling back to the Central Library photo; drop a <venue-slug>.webp
-    into assets/photos to cover any other venue."""
-    slug = VENUE_PHOTO_ALIASES.get(slugify(venue or ''), slugify(venue or ''))
-    ph = photo_for(slug)
-    if ph:
-        return ph
-    if 'library' in (venue or '').lower():
-        return photo_for('sacramento-public-library')
-    return None
+    Drop a <venue-slug>.webp into assets/photos to cover another venue. A
+    library branch without a photo gets the book tile, not a picture of a
+    different building."""
+    slug = slugify(venue or '')
+    return photo_for(VENUE_PHOTO_ALIASES.get(slug, slug))
 
 
-SPRITE = read('templates/sprite.svg')
-TIPS = read('templates/tips.html')
-
+# ------------------------------------------------------------------- the frame
 HEAD = '''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -316,112 +292,132 @@ HEAD = '''<!DOCTYPE html>
 {og_image}
 <link rel="icon" href="{up}assets/favicon-48.png" sizes="48x48" type="image/png" />
 <link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600&family=Nunito:wght@400;600&display=swap" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600&family=Nunito:wght@400;600&display=swap" /></noscript>
-<link rel="stylesheet" href="{up}assets/style.css?v=__STYLE_V__" />
-<script>document.documentElement.className += ' js';</script>
-</head>
+<link rel="preload" href="{up}assets/fonts/national-park.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="{up}assets/style.css?v={style_v}" />
+<script>document.documentElement.className = 'js';</script>
+{script}</head>
 <body>
-
-<a class="skip" href="#list">Skip to places</a>
-
-''' + SPRITE + '''
-
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="{up}">
-      <img class="brand-logo" src="{up}assets/logo-lockup.png" width="640" height="230"
-           alt="''' + SITE_NAME + '''" />
-      <small class="brand-tag">Where to take the kids</small>
-    </a>
-    <nav class="nav">{nav}</nav>
-  </div>
+<a class="skip" href="#top">Skip to content</a>
+<header class="wrap top">
+  <a href="{up}"><img src="{up}assets/logo-lockup.png" width="600" height="163" alt="SacMoms" /></a>
+  <nav aria-label="Main">{nav}</nav>
 </header>
+<main id="top"{main}>
 '''
 
-# Bake the CSS content hash into the template once: every page served after a
-# style.css change points at a new URL, so no browser keeps the old stylesheet.
-HEAD = HEAD.replace('__STYLE_V__', STYLE_V)
-
-
-def nav_drop(up):
-    """Header dropdown: Places / Classes / Blog. `up` is the relative path
-    prefix back to the site root for the page being rendered."""
-    return (
-        '<div class="nav-drop">'
-        '<button class="nav-drop-btn" type="button" aria-haspopup="true" '
-        'aria-expanded="false">Explore <span class="caret" aria-hidden="true">'
-        '&#9662;</span></button>'
-        '<div class="nav-menu" role="menu">'
-        '<a href="%splaces/" role="menuitem">Places</a>'
-        '<a href="%sclasses/" role="menuitem">Classes</a>'
-        '<a href="%sblog/" role="menuitem">Blog</a>'
-        '</div></div>' % (up, up, up))
-
-
-NAV_DROP_JS = '''
-<script>
-(function () {
-  var drops = document.querySelectorAll('.nav-drop');
-  function closeAll() {
-    drops.forEach(function (d) {
-      d.classList.remove('open');
-      d.querySelector('.nav-drop-btn').setAttribute('aria-expanded', 'false');
-    });
-  }
-  drops.forEach(function (drop) {
-    var btn = drop.querySelector('.nav-drop-btn');
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var wasOpen = drop.classList.contains('open');
-      closeAll();
-      if (!wasOpen) {
-        drop.classList.add('open');
-        btn.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-  document.addEventListener('click', closeAll);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeAll();
-  });
-})();
-</script>
-'''
-
-FOOT = '''
-<footer class="site-footer">
-  <div class="wrap footer-inner">
-    <p class="footer-contact"><a href="mailto:hello@sacmoms.com">Contact us</a>
-      &mdash; event tips and corrections welcome.</p>
-    <p class="footer-copy">&copy; 2026 ''' + SITE_NAME + '''</p>
+FOOT = '''</main>
+<footer>
+  <div class="scene" aria-hidden="true"><i></i></div>
+  <div class="wrap">
+    <nav aria-label="Cities">{cities}</nav>
+    <nav aria-label="More">{nav}<a href="{up}contact/">Contact</a></nav>
+    <p><a href="mailto:hello@sacmoms.com">hello@sacmoms.com</a> &mdash; event tips and corrections welcome.</p>
+    <p>&copy; 2026 SacMoms</p>
   </div>
 </footer>
-''' + NAV_DROP_JS + '''
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "96be0c24d1da427b89065462a3b5fc07"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "96be0c24d1da427b89065462a3b5fc07"}}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 '''
 
+SECTIONS = (('places', 'Places'), ('classes', 'Classes'), ('blog', 'Blog'))
 
+
+def render(base, path, title, desc, body, og_image='', main='', script=True, dialogs='', after=''):
+    """A whole page. path is relative to the site root and ends in a slash
+    ('' for the homepage); body goes inside <main>."""
+    up = '../' * path.count('/')
+    nav = ''.join('<a href="%s%s/"%s>%s</a>' % (
+        up, s, ' aria-current="page"' if path == s + '/' else '', name) for s, name in SECTIONS)
+    out = HEAD.format(
+        title=html.escape(title, quote=True), desc=html.escape(desc, quote=True), canonical=base + path,
+        up=up, og_image='<meta property="og:image" content="%s%s" />' % (base, og_image) if og_image else '',
+        style_v=STYLE_V, nav=nav, main=main,
+        script='<script src="%sassets/app.js?v=%s" defer></script>\n' % (up, APP_JS_V) if script else '')
+    out += body + dialogs
+    icons = [s for s in read('templates/sprite.svg').splitlines(True)
+             if '#%s"' % s.split('"')[1] in out]
+    if icons:
+        out += '<svg hidden aria-hidden="true">\n%s</svg>\n' % ''.join(icons)
+    cities = ''.join('<a href="%s%s/">%s</a>' % (up, slugify(t['name']), html.escape(t['name'])) for t in TOWNS)
+    foot = FOOT.format(up=up, cities=cities, nav=nav)
+    return out + foot.replace('</main>\n', '</main>\n' + after, 1)
+
+
+def label(big, before='', after=''):
+    """The sunburst banner with the page's heading. `big` is lettered to fill
+    the width; `before` or `after` is the rest of the sentence."""
+    return ('<div class="label"><div class="wrap"><h1 style="--n:%d">%s%s%s</h1></div></div>\n'
+            % (len(html.unescape(big)), '<small>%s</small> ' % before if before else '', big,
+               ' <small>%s</small>' % after if after else ''))
+
+
+def hill(inner, name, cls='picks'):
+    """The green band under the banner, where you choose a day, city or kind."""
+    return ('<nav class="hill" aria-label="%s"><div class="wrap %s">%s</div></nav>\n' % (name, cls, inner))
+
+
+def icon(name):
+    return '<svg class="ico" aria-hidden="true"><use href="#%s"/></svg>' % name
+
+
+def tile(title, href, lines=(), photo=None, art='i-play', plate='', more='', attrs='', up='',
+         alt='', h='h3', offsite=True, flags=()):
+    """One picture tile: an event, a place, a post. The whole tile is the link;
+    where there is `more`, app.js opens it in a dialog instead. `flags` are lines
+    that stand out, such as a closure."""
+    pic = ('<div class="pic"><img src="%s%s" alt="%s" width="400" height="300" loading="lazy" /></div>'
+           % (up, photo, html.escape(alt, quote=True)) if photo else
+           '<div class="pic art">%s</div>' % icon(art))
+    return ('<article class="tile"%s>%s%s<%s><a href="%s"%s>%s</a></%s>%s%s%s</article>\n'
+            % (attrs, pic, plate, h, html.escape(href, quote=True),
+               ' target="_blank" rel="noopener"' if offsite else '', title, h,
+               ''.join('<p>%s</p>' % line for line in lines if line),
+               ''.join('<p class="flag">%s</p>' % flag for flag in flags),
+               '<div class="more">%s</div>' % more if more else ''))
+
+
+def data_attrs(**values):
+    """' data-mi="0.4" data-env="indoor"', leaving out whatever is empty."""
+    return ''.join(' data-%s="%s"' % (k, html.escape(str(v), quote=True))
+                   for k, v in values.items() if v not in (None, ''))
+
+
+def dots(*facts):
+    """'4.4 mi · Ages 0–5'. No-break spaces keep each short fact on one line."""
+    return '&nbsp;&middot; '.join(f.replace(' ', '&nbsp;') if len(f) < 16 else f for f in facts if f)
+
+
+def mi_span(dist):
+    return '<span class="mi">%s&nbsp;mi</span>' % show_miles(dist)
+
+
+def acts(*links):
+    """The buttons at the end of a place's details."""
+    return '<div class="acts">%s</div>' % ''.join(
+        '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(url, quote=True), name)
+        for name, url in links if url)
+
+
+MAPS = 'https://www.google.com/maps/search/?api=1&query='
+
+
+# --------------------------------------------------------------------- places
 SPEC_ROWS = (('price', 'Price'), ('toddler', 'Toddlers'),
              ('restrooms', 'Restrooms'), ('shade', 'Shade'),
              ('parking', 'Parking'), ('visit', 'Typical visit'))
 
 
 def spec_html(p):
-    """Structured facts lifted out of the prose, so cards compare at a glance.
+    """Structured facts lifted out of the prose, so places compare at a glance.
 
     Only rows with a sourced value render -- a missing fact is omitted, never
     invented. Values come from data/places.json 'spec', extracted from each
     place's own description or its official site.
     """
     spec = p.get('spec') or {}
-    rows = ''.join(
-        '<div class="spec-row"><dt>%s</dt><dd>%s</dd></div>' % (label, html.escape(spec[k]))
-        for k, label in SPEC_ROWS if spec.get(k))
+    rows = ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (name, html.escape(spec[k]))
+                   for k, name in SPEC_ROWS if spec.get(k))
     return '<dl class="spec">%s</dl>' % rows if rows else ''
 
 
@@ -441,25 +437,6 @@ def pick_places(town, places, total, want=lambda p: True):
     return local, rest[:max(MIN_NEARBY, total - len(local))]
 
 
-def place_count(local, nearby):
-    """'14 in town, 6 nearby'."""
-    return ', '.join(filter(None, ['%d in town' % len(local) if local else '',
-                                   '%d nearby' % len(nearby) if nearby else '']))
-
-
-def place_groups(town, local, nearby, up):
-    """The 'In Elk Grove' and 'Near Elk Grove' card grids."""
-    out = ''
-    for heading, group in (('In', local), ('Near', nearby)):
-        if group:
-            out += ('\n      <div class="place-group">\n        <h2>%s %s</h2>\n'
-                    '        <div class="cards">%s</div>\n      </div>'
-                    % (heading, html.escape(town['name']),
-                       ''.join(place_card(p, d, up=up, eager=up == '../../' and not out and i == 0)
-                               for i, (d, p) in enumerate(group))))
-    return out
-
-
 def name_list(group, n=2):
     """'A, B and 9 more' from a list of (miles, place). Names are HTML already."""
     names = [p['name'] for _, p in group]
@@ -468,152 +445,69 @@ def name_list(group, n=2):
     return ' and '.join(filter(None, [', '.join(names[:-1]), names[-1]]))
 
 
-def variant_links(town, places, slugs, up):
-    """Short links to this city's indoor/outdoor/free pages, skipping any not
-    built. The accessible name says which city."""
-    return ['<a href="%s%s/" aria-label="%s near %s">%s</a>'
-            % (up, fp['slug'], fp['link'], html.escape(town['name']), fp['slug'].capitalize())
-            for fp in FILTER_PAGES
-            if fp['slug'] in slugs and any(pick_places(town, places, VARIANT_TOTAL, fp['filter']))]
-
-
-def place_card(p, dist=None, up='../', eager=False):
-    meta = ''
-    if dist is not None:
-        meta += '<li class="m-dist">%s mi</li>' % show_miles(dist)
-    if not FOCUS_REGION:
-        meta += '<li class="m-region">%s</li>' % REGIONS.get(p['region'], p['region'])
-    meta += '<li class="m-age">%s</li><li class="m-env">%s</li>' % (p['ages'], p['envlabel'])
-    photo = photo_for(slugify(p['name']))
-    if photo:
-        media = ('<div class="card-media"><img class="card-img" src="%s%s" alt="" '
-                 'width="400" height="225"%s></div>'
-                 % (up, photo, '' if eager else ' loading="lazy"'))
-    else:
-        # Same fixed-aspect slot as a photo, so cards without one keep the
-        # same rhythm instead of collapsing the layout.
-        media = ('<div class="card-media card-media-empty" aria-hidden="true">'
-                 '<svg width="44" height="44"><use href="#%s"/></svg></div>' % p['icon'])
-    fresh = ''
-    if (p.get('status') or '').lower() == 'open' and p.get('last_checked'):
-        fresh = ('<p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>'
-                 'Open &middot; Last checked %s</p>' % fmt_checked(p['last_checked']))
-    elif (p.get('status') or '').lower() == 'closed' and p.get('reopens', '') > today_iso():
-        fresh = ('<p class="fresh fresh-closed"><span class="fresh-dot" aria-hidden="true"></span>'
-                 'Closed for the season &middot; %s &middot; Last checked %s</p>'
-                 % (html.escape(p.get('reopens_label') or 'reopens ' + fmt_checked(p['reopens'])),
-                    fmt_checked(p['last_checked'])))
+def place_card(p, dist=None, up='../', city=True):
+    """A place: photo, distance, name and who it suits. Everything else is in
+    its details, which are plain page text when JavaScript is off."""
+    closed = (p.get('status') or '').lower() == 'closed' and p.get('reopens', '') > today_iso()
+    flags = []
+    if closed:
+        flags.append('Closed for the season &middot; %s' % html.escape(
+            p.get('reopens_label') or 'reopens ' + fmt_checked(p['reopens'])))
     # A dated notice (a closure, holiday hours) removes itself once it is over.
     notice = p.get('notice') or {}
     if notice.get('until', '') >= today_iso():
-        fresh += '<p class="fresh-notice">%s</p>' % html.escape(notice['text'])
+        flags.append(html.escape(notice['text']))
+    checked = ''
+    if p.get('last_checked') and (closed or (p.get('status') or '').lower() == 'open'):
+        checked = '<p class="fine">%sLast checked %s</p>' % (
+            '' if closed else 'Open &middot; ', fmt_checked(p['last_checked']))
     # Directions goes to Google Maps; hours and tickets live on the venue's
     # own site, so that link is separate instead of pretending Maps has them.
-    acts = ['<a class="map" href="https://www.google.com/maps/search/?api=1&query=%s" '
-            'target="_blank" rel="noopener">Directions</a>' % p['mapq']]
-    if p.get('url'):
-        acts.append('<a class="offsite" href="%s" target="_blank" rel="noopener">'
-                    'Official site</a>' % html.escape(p['url']))
-    tickets = (p.get('spec') or {}).get('tickets_url')
-    if tickets:
-        acts.append('<a class="tickets" href="%s" target="_blank" rel="noopener">'
-                    'Tickets</a>' % html.escape(tickets))
-    actions = '<div class="card-acts">%s</div>' % ''.join(acts)
-    return '''
-        <article class="card{imgcls}" data-cat="{cat}" data-age="{age}" data-region="{region}" data-env="{env}"{dattr} data-lat="{lat}" data-lon="{lon}">
-          {media}
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#{icon}"/></svg></span>
-            <div><h3>{name}</h3><p class="en">{where}</p></div>
-          </div>
-          <p class="desc">{desc}</p>
-          <ul class="meta">{meta}</ul>
-          {spechtml}
-          {fresh}
-          <p class="note"><b>Before you go</b> {note}</p>
-          {actions}
-        </article>
-'''.format(dattr=('' if dist is None else ' data-dist="%.1f"' % dist),
-           meta=meta, media=media, spechtml=spec_html(p), actions=actions,
-           imgcls=' has-img' if photo else '', fresh=fresh, **p)
+    more = ('<p>%s &middot; %s</p><p>%s</p>%s<p><b>Before you go</b> %s</p>%s%s'
+            % (p['where'], p['envlabel'], p['desc'], spec_html(p), p['note'], checked,
+               acts(('Directions', MAPS + p['mapq']), ('Official site', p.get('url')),
+                    ('Tickets', (p.get('spec') or {}).get('tickets_url')))))
+    lines = [html.escape(place_city(p)) if city else '',
+             dots(p['ages'], 'Free' if is_free(p) else '')]
+    return tile(p['name'], p.get('url') or MAPS + p['mapq'], lines, photo_for(slugify(p['name'])), p['icon'],
+                '<b class="plate mi"%s</b>' % (' hidden>' if dist is None else '>%s&nbsp;mi' % show_miles(dist)),
+                more, ' id="place=%s"' % slugify(html.unescape(p['name']).replace('’', "'"))
+                + data_attrs(at='%s,%s' % (p['lat'], p['lon']), mi=None if dist is None else round(dist, 1),
+                             age=p['age'], env=p['env'], free='1' if is_free(p) else ''), up, flags=flags)
 
 
-FILTERS = '''
-      <div class="filters" role="group" aria-label="Filter places">
-        <p class="filters-title">Filter places</p>
-        <div class="filter-row">
-          <span class="filter-label">Age</span>
-          <div class="chips" data-group="age">
-            <button class="chip is-on" data-v="all">Any age</button>
-            <button class="chip" data-v="0-2">Under 3</button>
-            <button class="chip" data-v="3-5">3&ndash;5</button>
-            <button class="chip" data-v="6-9">6&ndash;9</button>
-            <button class="chip" data-v="10+">10 and up</button>
-          </div>
-        </div>
-        <div class="filter-row">
-          <span class="filter-label">Weather</span>
-          <div class="chips" data-group="env">
-            <button class="chip is-on" data-v="all">Either</button>
-            <button class="chip" data-v="indoor">Mostly indoors</button>
-            <button class="chip" data-v="outdoor">Mostly outdoors</button>
-          </div>
-        </div>
-        <div class="filter-foot">
-          <p class="filter-count" id="count" aria-live="polite"></p>
-          <button class="reset" id="reset" hidden>Clear all</button>
-        </div>
-      </div>
-'''
+def place_groups(town, local, nearby, up, what='', cls='tiles'):
+    """The 'In Elk Grove' and 'Near Elk Grove' lists."""
+    out = ''
+    for where, group in (('in', local), ('near', nearby)):
+        if group:
+            out += '<section class="group"><h2>%s %s</h2>\n<div class="%s">\n%s</div></section>\n' % (
+                (what + ' ' + where).strip() if what else where.capitalize(), html.escape(town['name']), cls,
+                ''.join(place_card(p, d, up, city=where == 'near') for d, p in group))
+    return out
 
-# Events get their own filter set in the week section: the place filters above
-# deliberately do not touch events, and these do not touch places. Each group
-# is labelled so the scope is obvious.
-EV_FILTERS = '''
-      <div class="ev-filters" role="group" aria-label="Filter events">
-        <div class="filter-row">
-          <span class="filter-label">Age</span>
-          <div class="chips" data-egroup="age">
-            <button class="chip is-on" data-v="all">Any age</button>
-            <button class="chip" data-v="0-2">Under 3</button>
-            <button class="chip" data-v="3-5">3&ndash;5</button>
-            <button class="chip" data-v="6-9">6&ndash;9</button>
-            <button class="chip" data-v="10+">10 and up</button>
-          </div>
-        </div>
-        <div class="filter-row">
-          <span class="filter-label">Setting</span>
-          <div class="chips" data-egroup="env">
-            <button class="chip is-on" data-v="all">Either</button>
-            <button class="chip" data-v="indoor">Indoors</button>
-            <button class="chip" data-v="outdoor">Outdoors</button>
-          </div>
-        </div>
-        <div class="filter-row">
-          <span class="filter-label">Distance</span>
-          <div class="chips" data-egroup="dist">
-            <button class="chip is-on" data-v="all">Any distance</button>
-            <button class="chip" data-v="5">Within 5 mi</button>
-            <button class="chip" data-v="10">Within 10 mi</button>
-            <button class="chip" data-v="20">Within 20 mi</button>
-          </div>
-        </div>
-        <p class="filter-count" id="evCount" aria-live="polite"></p>
-      </div>
-'''
 
-# Display age strings on events -> the same tag vocabulary the place filters
-# use, so "Under 3" means the same thing in both sections. Unknown maps to
-# every tag: an event is never hidden for an age we have no data about.
-EVENT_AGE_TAGS = {
-    'Ages 0–5': '0-2 3-5',
-    'Babies 0–18 mo': '0-2',
-    'All ages': '0-2 3-5 6-9 10+',
-    'Under 6': '0-2 3-5',
-    'Under 8': '0-2 3-5 6-9',
-    '24 months & under': '0-2',
-    'Ages 5+': '3-5 6-9 10+',
-}
+def variant_links(town, places, slugs, up, cls=''):
+    """Short links to this city's indoor/outdoor/free pages, skipping any not
+    built. The accessible name says which city."""
+    return ''.join('<a%s href="%s%s/" aria-label="%s near %s">%s</a>'
+                   % (cls, up, fp['slug'], fp['link'], html.escape(town['name']), fp['slug'].capitalize())
+                   for fp in FILTER_PAGES
+                   if fp['slug'] in slugs and any(pick_places(town, places, VARIANT_TOTAL, fp['filter'])))
+
+
+# --------------------------------------------------------------------- events
+# What the age filter knows about an event. Unknown means every age: an event is
+# never hidden for something we have no data about.
+AGE_BANDS = (('0-2', 0, 2), ('3-5', 3, 5), ('6-9', 6, 9), ('10+', 10, 99))
+EVENT_AGE_RANGES = {'Babies 0–18 mo': (0, 1), '24 months & under': (0, 2), 'Under 6': (0, 5), 'Under 8': (0, 7)}
+
+
+def event_ages(ages):
+    """The age bands an event suits, from 'Ages 6–7', '2-5' or 'Ages 5+'."""
+    m = re.fullmatch(r'(?:Ages )?(\d+)(?:[–-](\d+)|\+)', ages or '')
+    low, high = (int(m[1]), int(m[2] or 99)) if m else EVENT_AGE_RANGES.get(ages, (0, 99))
+    return ' '.join(band for band, a, b in AGE_BANDS if low <= b and high >= a)
 
 
 def event_env(e):
@@ -631,6 +525,10 @@ def event_env(e):
     if 'market' in t or 'market' in v or 'plaza' in v or 'old town' in v:
         return 'outdoor'
     return ''
+
+
+def is_library(e):
+    return 'library' in e.get('venue', '').lower()
 
 
 def events_jsonld(ev, town, week_dates):
@@ -744,144 +642,68 @@ def format_date_range(dates):
     return '%s &ndash; %s' % (_month_day(first), _month_day(last))
 
 
+def short_range(dates):
+    """'Jan 23–31': format_date_range() without the spaces, to fit a plate."""
+    return format_date_range(dates).replace(' &ndash; ', '&ndash;')
+
+
 def group_seasonal(events, town):
-    from collections import OrderedDict
-    groups = OrderedDict()
+    """Curated special events as one entry per group, soonest first."""
+    groups = collections.OrderedDict()
     for e in events:
-        key = e.get('group', e['title'])
-        groups.setdefault(key, []).append(e)
+        groups.setdefault(e.get('group', e['title']), []).append(e)
     result = []
-    for gkey, entries in groups.items():
+    for key, entries in groups.items():
         entries.sort(key=lambda e: e['date'])
-        first = entries[0]
-        dates = [e['date'] for e in entries]
-        g = {
-            'group_key': gkey,
-            'title': first['title'],
-            'venue': first.get('venue', ''),
-            'city': first.get('city', ''),
-            'ages': first.get('ages', 'All ages'),
-            'blurb': first.get('blurb', ''),
-            'details': first.get('details', ''),
-            'source': first.get('source', ''),
-            'time': first.get('time', ''),
-            'until': first.get('until', ''),
-            'seasonal': season_for(first),
-            'dates': dates,
-            'date_label': format_date_range(dates),
-        }
-        lat = first.get('lat')
-        lon = first.get('lon')
-        vc = VENUES.get('%s|%s' % (g['venue'], g['city']))
-        if vc:
-            lat, lon = vc
-        if lat is not None and lon is not None:
-            g['dist'] = round(miles(town['lat'], town['lon'], lat, lon), 1)
-            g['lat'], g['lon'] = lat, lon
-        result.append(g)
-    result.sort(key=lambda g: (g.get('dist') is None, g.get('dist', 0)))
-    result = [g for g in result if g.get('dist') is not None and g['dist'] <= LIST_MILES]
+        g = dict(entries[0], group_key=key, dates=[e['date'] for e in entries])
+        lat, lon = VENUES.get('%s|%s' % (g.get('venue', ''), g.get('city', '')), (g.get('lat'), g.get('lon')))
+        if lat is None or lon is None:
+            continue
+        g['lat'], g['lon'] = lat, lon
+        g['dist'] = round(miles(town['lat'], town['lon'], lat, lon), 1)
+        if g['dist'] <= LIST_MILES:
+            result.append(g)
+    result.sort(key=lambda g: g['dates'][0])
     return result
 
 
-def seasonal_section_html(groups, town_name):
-    by_season = {}
+def seasonal_section_html(groups):
+    """'Coming up'. The homepage links straight to #<group>, so the id, the
+    gallery and the fuller details all ride on the tile itself."""
+    tiles = ''
     for g in groups:
-        by_season.setdefault(g['seasonal'], []).append(g)
-    # One anchor around every season: two seasons at once used to emit the id twice.
-    out = '\n  <div id="seasonal">'
-    for season, items in by_season.items():
-        cfg = SEASONAL_CONFIG.get(season, {
-            'icon': 'i-park', 'title': season.title(),
-            'sub': 'Special events near %s',
-        })
-        out += '''
-  <section class="seasonal seasonal-%s">
-    <div class="wrap">
-      <div class="section-head seasonal-head">
-        <h2><svg class="seasonal-icon" width="28" height="28"><use href="#%s"/></svg> %s</h2>
-        <p class="section-sub">%s</p>
-      </div>
-      <div class="seasonal-grid">
-''' % (html.escape(season), cfg['icon'], html.escape(cfg['title']),
-       cfg['sub'] % html.escape(town_name))
-        for g in items:
-            when = g['date_label']
-            if g['time']:
-                t = g['time'].split(':')
-                h, m = int(t[0]), t[1]
-                ap = 'pm' if h >= 12 else 'am'
-                h = h % 12 or 12
-                start = '%d %s' % (h, ap) if m == '00' else '%d:%s %s' % (h, m, ap)
-                if g.get('until'):
-                    u = g['until'].split(':')
-                    uh, um = int(u[0]), u[1]
-                    uap = 'pm' if uh >= 12 else 'am'
-                    uh = uh % 12 or 12
-                    end = '%d %s' % (uh, uap) if um == '00' else '%d:%s %s' % (uh, um, uap)
-                    when += ' &middot; %s &ndash; %s' % (start, end)
-                else:
-                    when += ' &middot; %s' % start
-            dist_chip = ''
-            geo_attr = ''
-            if 'dist' in g:
-                dist_chip = '<span class="ev-tag ev-dist">%s mi</span>' % show_miles(g['dist'])
-                # app.js re-ranks these against a user zip/geolocation, exactly as it
-                # does place cards; without the coords the chip would stay frozen at
-                # the build-time distance from the town.
-                geo_attr = ' data-dist="%s" data-lat="%s" data-lon="%s"' % (
-                    g['dist'], g['lat'], g['lon'])
-            group_key = g.get('group_key', slugify(g['title']))
-            sc_photo = photo_for(group_key)
-            if sc_photo:
-                sc_img = ('<div class="sc-media"><img class="sc-img" src="../%s" alt="" '
-                          'width="400" height="225" loading="lazy"></div>' % sc_photo)
-            else:
-                sc_img = ('<div class="sc-media sc-media-empty" aria-hidden="true">'
-                          '<svg width="44" height="44"><use href="#%s"/></svg></div>' % cfg['icon'])
-            # The banner links straight here (sacramento/#<group_key>), and the
-            # popup reads the card's own markup, so the id, gallery and fuller
-            # details all ride on the article itself.
-            gallery = SEASONAL_GALLERY.get(group_key, [])
-            gallery_attr = (' data-gallery="%s"' % ','.join('../' + p for p in gallery)) if gallery else ''
-            details_html = ('<p class="sc-details" hidden>%s</p>' % html.escape(g['details'])) if g.get('details') else ''
-            out += '''        <article class="seasonal-card%s"%s id="%s" data-ends="%s"%s>
-          %s
-          <h3>%s</h3>
-          <p class="sc-when">%s</p>
-          <p class="sc-where">%s, %s</p>
-          <p class="sc-blurb">%s</p>%s
-          <div class="sc-foot">
-            %s
-            <span class="ev-tag">%s</span>
-            <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=%s" target="_blank" rel="noopener">Directions</a>
-            %s
-          </div>
-        </article>
-''' % (' has-img' if sc_photo else '', geo_attr, html.escape(group_key), g['dates'][-1], gallery_attr,
-       sc_img,
-       html.escape(g['title']), when,
-       html.escape(g['venue']), html.escape(g['city']),
-       html.escape(g['blurb']), details_html,
-       dist_chip, html.escape(g['ages']),
-       html.escape(g['venue'] + ' ' + g['city']),
-       '<a class="ev-src" href="%s" target="_blank" rel="noopener">Official site</a>' % html.escape(g['source']) if g.get('source') else '')
-        out += '''      </div>
-    </div>
-  </section>
-'''
-    return out + '  </div>\n'
+        key = g['group_key']
+        when = format_date_range(g['dates'])
+        if g.get('time'):
+            when += ' &middot; ' + html.escape(event_time(g))
+        where = '%s, %s' % (g['venue'], g['city'])
+        ages = html.escape(short_ages(g.get('ages', 'All ages')))
+        more = '<p class="when">%s</p><p>%s</p>%s%s' % (
+            when, html.escape(g.get('blurb', '')),
+            '<p>%s</p>' % html.escape(g['details']) if g.get('details') else '',
+            acts(('Directions', MAPS + quote_plus('%s %s' % (g['venue'], g['city']))),
+                 ('Official site', g.get('source'))))
+        tiles += tile(
+            html.escape(g['title']), g.get('source') or MAPS + quote_plus(where),
+            [html.escape(where), dots(mi_span(g['dist']), ages)], photo_for(key), 'i-spark',
+            '<b class="plate">%s</b>' % short_range(g['dates']), more,
+            ' id="%s"' % html.escape(key, quote=True) + data_attrs(
+                ends=g['dates'][-1], at='%s,%s' % (g['lat'], g['lon']), mi=g['dist'],
+                gallery=','.join('../' + p for p in SEASONAL_GALLERY.get(key, []))), '../')
+    return ('<section class="wrap wait" id="seasonal">\n<h2 class="head">Coming up</h2>\n'
+            '<div class="tiles shelf">\n%s</div>\n</section>\n' % tiles)
 
 
 def check_app_contract(page_html, slug):
     """Fail the build if app.js reaches for an element the page does not emit.
 
-    app.js is only loaded on city pages, so every getElementById() in it must
-    resolve here. This exists because the two drifted once: a stale build.py was
-    committed over a newer one, which dropped the <dialog> markup while leaving
-    assets/ untouched. The Details button still rendered, app.js still looked up
-    #evDialog, the null guard returned early, and clicking a card silently did
-    nothing on the live site. Nothing failed -- it just quietly stopped working.
+    Every getElementById() in app.js must resolve on a city page, the one page
+    that uses all of them. This exists because the two drifted once: a stale
+    build.py was committed over a newer one, which dropped the <dialog> markup
+    while leaving assets/ untouched. The Details button still rendered, app.js
+    still looked up the dialog, the null guard returned early, and clicking a
+    card silently did nothing on the live site. Nothing failed -- it just
+    quietly stopped working.
     """
     needed = set(re.findall(r"getElementById\('([A-Za-z0-9_-]+)'\)", read('assets/app.js')))
     missing = sorted(i for i in needed if ('id="%s"' % i) not in page_html)
@@ -893,84 +715,46 @@ def check_app_contract(page_html, slug):
 
 
 def check_js_scope_contract():
-    """Fail the build if an app.js IIFE references another IIFE's privates.
+    """Fail the build if app.js uses a name it never declares.
 
-    assets/app.js is two IIFEs that may only share state through
-    window._sacmoms. This exists because the event-filter persistence patch
-    once put `estate` in the week IIFE while filterQuery() in the places IIFE
-    read it: a ReferenceError that syncHash()'s try/catch swallowed (so filter
-    hashes were silently never written) and that killed openDetail() uncaught
-    (so no Details dialog opened and no #event= hash appeared). The script
-    looked fine and unit tests passed -- the bug only existed across the IIFE
-    boundary, which nothing checked. This check closes that hole.
+    One such slip once threw a ReferenceError that a try/catch swallowed, so
+    filters were never saved and no details dialog opened. The script looked
+    fine and the tests passed. This reads declarations with regular expressions,
+    so app.js sticks to `var` and `function`.
     """
     src = read('assets/app.js')
     # strip strings, regex literals, then comments
     src = re.sub(r"'(?:[^'\\\n]|\\.)*'", "''", src)
     src = re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', src)
-    src = re.sub(r'`(?:[^`\\]|\\.)*`', '``', src)
     src = re.sub(r'([=(:,!&|?]\s*|return\s+)/((?![/*])(?:[^/\\\n\[]|\\.|\[[^\]\n]*\])+/[gimsuy]*)',
                  r"\1''", src)
     src = re.sub(r'/\*[\s\S]*?\*/', ' ', src)
     src = re.sub(r'//[^\n]*', ' ', src)
-    iifes, idx = [], 0
-    while True:
-        s = src.find('(function () {', idx)
-        if s == -1:
-            break
-        e = src.find('})();', s)
-        if e == -1:
-            break
-        iifes.append(src[s:e])
-        idx = e + 5
     keywords = set('break case catch class const continue debugger default delete do else '
                    'export extends finally for function if import in instanceof new return super '
-                   'switch this throw try typeof var void while with yield let static'.split())
-    literals = {'true', 'false', 'null', 'undefined', 'NaN', 'Infinity'}
+                   'switch this throw try typeof var void while with yield let static '
+                   'true false null undefined NaN Infinity'.split())
     allowed_globals = {'window', 'document', 'navigator', 'location', 'history',
-                       'localStorage', 'sessionStorage', 'JSON', 'Math', 'Date',
-                       'encodeURIComponent', 'decodeURIComponent', 'encodeURI',
-                       'decodeURI', 'parseInt', 'parseFloat', 'isNaN', 'isFinite',
-                       'Array', 'Object', 'String', 'Number', 'Boolean', 'RegExp',
-                       'Error', 'TypeError', 'RangeError', 'SyntaxError',
-                       'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval',
-                       'requestAnimationFrame', 'console', 'arguments',
-                       'TOWN', 'EVENTS'}  # page-provided, guarded by typeof checks
-    bad = []
-    for n, body in enumerate(iifes):
-        declared = set()
-        for m in re.finditer(r'\bvar\s+([^;]+);', body):
-            for part in m.group(1).split(','):
-                d = re.match(r'\s*([A-Za-z_$][\w$]*)', part)
-                if d:
-                    declared.add(d.group(1))
-        declared.update(re.findall(r'\bfunction\s+([A-Za-z_$][\w$]*)', body))
-        for m in re.finditer(r'\bfunction(?:\s+[A-Za-z_$][\w$]*)?\s*\(([^)]*)\)', body):
-            for p in m.group(1).split(','):
-                p = p.strip()
-                if re.fullmatch(r'[A-Za-z_$][\w$]*', p):
-                    declared.add(p)
-        declared.update(re.findall(r'\bcatch\s*\(\s*([A-Za-z_$][\w$]*)\s*\)', body))
-        code = re.sub(r'\.[A-Za-z_$][\w$]*', '', body)          # obj.prop
-        code = re.sub(r'([{,]\s*)[A-Za-z_$][\w$]*(?=\s*:)', r'\1', code)  # object keys
-        # reRenderEvents is the one sanctioned exception: a window-level bridge
-        # the week IIFE sets ("place filters changed, re-render events"), and
-        # every use here sits inside `if (typeof reRenderEvents === 'function')`,
-        # so the call can never execute while the name is undeclared.
-        declared.add('reRenderEvents')
-        seen = set()
-        for m in re.finditer(r'\b[A-Za-z_$][\w$]*\b', code):
-            ident = m.group(0)
-            if (ident in seen or ident in keywords or ident in literals
-                    or ident in declared or ident in allowed_globals):
-                continue
-            seen.add(ident)
-            bad.append('IIFE-%d references undeclared %r' % (n + 1, ident))
+                       'localStorage', 'JSON', 'Math', 'Date', 'Array', 'Object', 'String',
+                       'Number', 'RegExp', 'encodeURIComponent', 'decodeURIComponent',
+                       'parseInt', 'parseFloat', 'isNaN', 'setTimeout', 'clearTimeout',
+                       'console', 'arguments'}
+    declared = set()
+    for m in re.finditer(r'\bvar\s+([^;]+);', src):
+        for part in m.group(1).split(','):
+            d = re.match(r'\s*([A-Za-z_$][\w$]*)', part)
+            if d:
+                declared.add(d.group(1))
+    declared.update(re.findall(r'\bfunction\s+([A-Za-z_$][\w$]*)', src))
+    for m in re.finditer(r'\bfunction(?:\s+[A-Za-z_$][\w$]*)?\s*\(([^)]*)\)', src):
+        declared.update(p.strip() for p in m.group(1).split(','))
+    declared.update(re.findall(r'\bcatch\s*\(\s*([A-Za-z_$][\w$]*)\s*\)', src))
+    code = re.sub(r'\.[A-Za-z_$][\w$]*', '', src)                     # obj.prop
+    code = re.sub(r'([{,]\s*)[A-Za-z_$][\w$]*(?=\s*:)', r'\1', code)  # object keys
+    used = set(re.findall(r'\b[A-Za-z_$][\w$]*\b', code))
+    bad = sorted(used - keywords - allowed_globals - declared)
     if bad:
-        raise SystemExit(
-            'build aborted: assets/app.js crosses its IIFE boundary:\n  ' +
-            '\n  '.join(bad) +
-            '\nShare state only through window._sacmoms.')
+        raise SystemExit('build aborted: assets/app.js uses undeclared name(s): ' + ', '.join(bad))
 
 
 def clock(t):
@@ -984,15 +768,29 @@ def clock_range(a, b):
     return '%s–%s' % (a[:-3] if a[-2:] == b[-2:] else a, b)
 
 
-def events_by_day(ev, dates):
-    """[(iso date, events)] for the days that have any, untimed events last."""
-    days = []
-    for d in dates:
-        day = datetime.date.fromisoformat(d)
-        on = [e for e in ev if (e['date'] == d if 'date' in e else weekly_runs(e, day))]
-        if on:
-            days.append((d, sorted(on, key=lambda e: e.get('time') or '99:99')))
-    return days
+def event_time(e):
+    if e.get('time') and e.get('until'):
+        return clock_range(e['time'], e['until'])
+    return clock(e['time']) if e.get('time') else e.get('timeLabel') or 'Time not confirmed'
+
+
+def start_end(e):
+    """'10:30-11:00' for app.js, which works out what is over."""
+    return '-'.join(filter(None, [e['time'], e.get('until')])) if e.get('time') else ''
+
+
+def full_ages(ages):
+    """'Ages 6–15 (5 & under area too)' from '6-15 (5 & under area too)'."""
+    ages = re.sub(r'(\d)-(\d)', r'\1–\2', ages)
+    return 'Ages ' + ages if re.match(r'\d+(–\d|\+)', ages) else ages
+
+
+def short_ages(ages):
+    """The same without what is in brackets, which only the details have room for."""
+    return re.sub(r'\s*\(.*\)$', '', full_ages(ages))
+
+
+WEEKDAYS = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')
 
 
 def next_days(n):
@@ -1000,107 +798,188 @@ def next_days(n):
     return [str(today + datetime.timedelta(days=i)) for i in range(n)]
 
 
-def calendar_list_html(town, days):
-    """The day-by-day list. Each day starts with the town's own events, by time,
-    then the rest from closest to farthest."""
+def town_days(town, events, dated, dates):
+    """[(iso date, [events])] for every date given. A day starts with the town's
+    own events, by time, then the rest from closest to farthest.
+
+    The events are copies: the source dicts are shared by all five city pages,
+    so a distance written in place would be whichever city was built last."""
+    days = []
+    for d in dates:
+        day = datetime.date.fromisoformat(d)
+        on, seen = [], collections.Counter()
+        for e in events + dated:
+            if e['region'] != town['region'] or not (
+                    e['date'] == d if 'date' in e else weekly_runs(e, day)):
+                continue
+            e = dict(e, date=d, photo=event_photo(e.get('venue')))
+            if '%s|%s' % (e.get('venue', ''), e.get('city', '')) in VENUES:
+                e['lat'], e['lon'] = VENUES['%s|%s' % (e['venue'], e['city'])]
+                e['dist'] = round(miles(town['lat'], town['lon'], e['lat'], e['lon']), 1)
+            on.append(e)
+        on.sort(key=lambda e: e.get('time') or '99:99')
+        for e in on:
+            # Shared links are #event=<date>-<title>-<venue>; a second session of
+            # the same thing that day gets a number.
+            e['id'] = '%s-%s' % (d, slugify('%s-%s' % (e['title'], e.get('venue', '')))[:60])
+            seen[e['id']] += 1
+            if seen[e['id']] > 1:
+                e['id'] += '-%d' % seen[e['id']]
+        on.sort(key=lambda e: 0 if e.get('city') == town['name'] else e.get('dist', 99) + 1)
+        days.append((d, on))
+    return days
+
+
+def event_tile(e, town, up):
+    venue, city, price = e.get('venue', ''), e.get('city', ''), e.get('price', '')
+    where = venue
+    if city and city not in venue and city != town['name']:
+        where += ', ' + city
+    ages = short_ages(e.get('ages', ''))
+    # What the tile had no room for.
+    full = dots(html.escape(full_ages(e['ages'])) if '(' in e.get('ages', '') else '',
+                html.escape(price) if price != 'Free' else '')
+    return tile(
+        html.escape(e['title']), e.get('source') or MAPS + quote_plus('%s %s' % (venue, city)),
+        [html.escape(where), dots(mi_span(e['dist']) if 'dist' in e else '', html.escape(ages),
+                                  'Free' if price == 'Free' else '')],
+        e['photo'], 'i-book' if is_library(e) else 'i-spark',
+        '<b class="plate">%s</b>' % html.escape(event_time(e)),
+        '<p>%s</p>%s' % (html.escape(e.get('blurb', '')), '<p>%s</p>' % full if full else ''),
+        ' id="event=%s"' % e['id'] + data_attrs(
+            t=start_end(e), city=city,
+            at='%s,%s' % (e['lat'], e['lon']) if 'dist' in e else '', mi=e.get('dist'),
+            age=event_ages(e.get('ages')), env=event_env(e), lib='1' if is_library(e) else ''), up)
+
+
+def day_sections(days, town, up, cls='tiles'):
     out = ''
     for d, on in days:
         day = datetime.date.fromisoformat(d)
-        items = ''
-        for e in sorted(on, key=lambda e: 0 if e.get('city') == town['name'] else e.get('dist', 99) + 1):
-            when = (clock_range(e['time'], e['until']) if e.get('time') and e.get('until')
-                    else clock(e['time']) if e.get('time') else e.get('timeLabel') or 'Time not confirmed')
-            ages, venue, city = e.get('ages', ''), e.get('venue', ''), e.get('city', '')
-            if re.match(r'\d+-\d', ages):
-                ages = 'Ages ' + ages
-            if city and city not in venue and city != town['name']:
-                venue += ', ' + city
-            # No-break spaces, so 'Ages 0–5' and '12 mi' stay on one line.
-            facts = '\u00a0· '.join(filter(None, [
-                venue, ages.replace(' ', '\u00a0') if len(ages) < 16 else ages, e.get('price'),
-                '%s\u00a0mi' % show_miles(e['dist']) if 'dist' in e else '']))
-            name = html.escape(e['title'])
-            if e.get('source'):
-                name = ('<a href="%s" target="_blank" rel="noopener">%s</a>'
-                        % (html.escape(e['source'], quote=True), name))
-            items += ('          <li><p class="day-when">%s</p><div><h4>%s</h4><p>%s</p></div></li>\n'
-                      % (html.escape(when), name, html.escape(facts)))
-        out += ('      <section class="day-group" data-date="%s">\n        <h3>%s, %s</h3>\n'
-                '        <ul>\n%s        </ul>\n      </section>\n'
-                % (d, ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
-                       'Sunday')[day.weekday()], _month_day(day), items))
-    return out or '      <p class="empty">Nothing listed for these two weeks yet.</p>\n'
+        out += '<section class="day group" id="d-%s" data-date="%s"><h2>%s, %s</h2>\n%s</section>\n' % (
+            d, d, WEEKDAYS[day.weekday()], _month_day(day),
+            '<div class="%s">\n%s</div>' % (cls, ''.join(event_tile(e, town, up) for e in on)) if on
+            else '<p class="none">Nothing listed.</p>')
+    return out
+
+
+def day_class(day):
+    return {5: ' class="sat"', 6: ' class="sun"'}.get(day.weekday(), '')
+
+
+def day_strip(dates):
+    """A city page's week. Without JavaScript these are links down the page."""
+    cells = ''
+    for d in dates:
+        day = datetime.date.fromisoformat(d)
+        cells += '<a%s href="#d-%s" data-date="%s"><span>%s</span> <b>%d</b></a>\n' % (
+            day_class(day), d, d, WEEKDAYS[day.weekday()][:3], day.day)
+    return hill('<div class="days" id="days">\n%s</div>' % cells, 'Pick a day', 'wait')
+
+
+def day_grid(days):
+    """A calendar's weeks, from this Sunday to the last date with an event.
+    app.js shows three at a time."""
+    count = {d: len(on) for d, on in days}
+    first = datetime.date.fromisoformat(days[0][0])
+    start = first - datetime.timedelta(days=(first.weekday() + 1) % 7)
+    end = datetime.date.fromisoformat(max([d for d, n in count.items() if n], default=days[0][0]))
+    cells = ''.join('<i aria-hidden="true">%s</i>' % c for c in 'SMTWTFS')
+    for i in range(((end - start).days // 7 + 1) * 7):
+        day = start + datetime.timedelta(days=i)
+        d = str(day)
+        inner = ('<small>%s</small>' % _month_day(day)[:3] if day.day == 1 or not i else '') + '<b>%d</b>' % day.day
+        if not count.get(d):
+            cells += '<span%s data-date="%s" aria-hidden="true">%s</span>\n' % (day_class(day), d, inner)
+        else:
+            # A date past the written-out list opens only with JavaScript.
+            link = ' href="#d-%s"' % d if (day - first).days < CAL_DAYS else ''
+            cells += '<a%s%s data-date="%s" data-n="%d">%s</a>\n' % (day_class(day), link, d, count[d], inner)
+    return hill('<div class="pager"><button type="button" data-step="-1" aria-label="Earlier dates">%s</button>'
+                '<b aria-live="polite"></b><button type="button" data-step="1" aria-label="Later dates">%s</button></div>\n'
+                '<div class="days cal" id="days">%s</div>' % (icon('i-left'), icon('i-right'), cells),
+                'Pick a date', 'wait')
+
+
+# -------------------------------------------------------------------- dialogs
+AGE_OPTIONS = (('0-2', '0&ndash;2'), ('3-5', '3&ndash;5'), ('6-9', '6&ndash;9'), ('10+', '10+'))
+ENV_OPTIONS = (('indoor', 'Indoors'), ('outdoor', 'Outdoors'))
+DIST_OPTIONS = (('5', '5 mi'), ('10', '10 mi'), ('20', '20 mi'))
+COST_OPTIONS = (('1', 'Free'),)
+
+DETAILS = '''<dialog id="details" aria-labelledby="dTitle">
+  <button class="x" type="button" data-close aria-label="Close">&times;</button>
+  <img id="dPic" alt="" width="800" height="450" />
+  <div id="dThumbs"></div>
+  <div class="in"><h2 id="dTitle"></h2><div id="dBody"></div></div>
+</dialog>
+'''
+
+
+def radios(name, legend, options):
+    return '<fieldset data-f="%s"><legend>%s</legend><div class="opts">%s</div></fieldset>\n' % (
+        name, legend, ''.join(
+            '<label><input type="radio" name="%s" value="%s"%s /><span>%s</span></label>'
+            % (name, v, '' if v else ' checked', text) for v, text in (('', 'Any'),) + options))
+
+
+def filter_sheet(cost=False):
+    """Every filter lives in this one sheet, and applies to events and places
+    alike."""
+    return DETAILS + '''<dialog id="sheet" aria-labelledby="sTitle"><div class="in">
+  <button class="x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="sTitle">Filter</h2>
+%s  <form id="near"><h3>Distance from</h3>
+    <div><button class="pill" type="button" id="geo">My location</button>
+    <input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="Zip code" aria-label="Zip code" autocomplete="postal-code" />
+    <button class="pill">Go</button></div>
+    <p id="nearNote" role="status"></p></form>
+  <button class="go" type="button" id="go" data-close>Show results</button>
+</div></dialog>
+''' % (radios('age', 'Age', AGE_OPTIONS) + radios('env', 'Setting', ENV_OPTIONS)
+       + (radios('free', 'Cost', COST_OPTIONS) if cost else '') + radios('dist', 'Within', DIST_OPTIONS))
+
+
+# The filters in use show up as chips beside the button.
+FILTER_BAR = '''<div class="bar"><div id="active"></div>\
+<button class="pill needs-js" type="button" data-sheet aria-haspopup="dialog">%s Filter</button></div>
+<p class="sr" id="status" role="status"></p>
+''' % icon('i-filter')
+
+
+def town_attrs(town):
+    return data_attrs(name=town['name'], at='%s,%s' % (town['lat'], town['lon']))
+
+
+# ---------------------------------------------------------------------- pages
 
 
 def calendar_page(town, places, events, dated, base):
-    slug = slugify(town['name'])
-    name = town['name']
-
-    ev = [e for e in events if e['region'] == town['region']]
-    ev += [e for e in dated if e['region'] == town['region'] and e['date'] >= today_iso()]
-
-    ranked_ev = []
-    for e in ev:
-        e = dict(e)
-        vc = VENUES.get('%s|%s' % (e.get('venue', ''), e.get('city', '')))
-        if vc:
-            e['dist'] = round(miles(town['lat'], town['lon'], vc[0], vc[1]), 1)
-            e['lat'] = vc[0]
-            e['lon'] = vc[1]
-        e['age_tags'] = EVENT_AGE_TAGS.get(e.get('ages'), '0-2 3-5 6-9 10+')
-        e['env'] = event_env(e)
-        ph = event_photo(e.get('venue'))
-        e['photo'] = '../../' + ph if ph else None
-        ranked_ev.append(e)
-    ev = ranked_ev
-
+    slug, name = slugify(town['name']), html.escape(town['name'])
+    mine = [e for e in dated if e['region'] == town['region'] and e['date'] >= today_iso()]
     dates = next_days(CAL_DAYS)
-    days = events_by_day(ev, dates)
-    span = format_date_range([dates[0], dates[-1]])
-    total = sum(len(on) for _, on in days)
-    local = sum(e.get('city') == name for _, on in days for e in on)
+    last = max([e['date'] for e in mine] + [dates[-1]])
+    days = town_days(town, events, dated, [d for d in next_days(CAL_REACH) if d <= last])
+    later = [(d, on) for d, on in days[CAL_DAYS:] if on]
 
-    title = "Kids' Events in %s This Week · %s" % (name, SITE_NAME)
+    title = "Kids' Events in %s This Week · %s" % (town['name'], SITE_NAME)
     desc = ("Kids' events in and around %s, %s, listed by day with the time, place, ages "
-            'and a link to each official listing.' % (name, html.unescape(span)))
-    count = '%d in town, %d nearby' % (local, total - local) if local else '%d nearby' % total
+            'and a link to each official listing.'
+            % (town['name'], html.unescape(format_date_range([dates[0], dates[-1]]))))
 
-    out = HEAD.format(title=html.escape(title, quote=True), desc=html.escape(desc, quote=True),
-                      canonical='%s%s/calendar/' % (base, slug), up='../../',
-                      og_image='',
-                      nav=nav_drop('../../'))
+    body = label('Kids&rsquo; events', after='in ' + name)
+    body += day_grid(days)
+    body += '<section class="wrap list wait" id="list">\n%s<div id="events">\n%s</div>\n' % (
+        FILTER_BAR, day_sections(days[:CAL_DAYS], town, '../../', 'tiles rows'))
+    if later:
+        # Dates further out, opened from the grid.
+        body += '<template id="later">\n%s</template>\n' % day_sections(later, town, '../../', 'tiles rows')
+    body += '<div class="pills">%s<a class="pill" href="../" aria-label="All places near %s">All places</a></div>\n</section>\n' % (
+        variant_links(town, places, ('indoor', 'free'), '../', ' class="pill"'), name)
 
-    out += '''
-<main id="top">
-  <section class="cal-section">
-    <div class="wrap">
-      <a class="cal-back" href="../">&larr; Back to %s</a>
-      <div class="section-head">
-        <h1>Kids&rsquo; events in %s</h1>
-        <p class="section-sub">%s &middot; %s</p>
-      </div>
-      <div id="calMonths"></div>
-      <div id="calDetail"></div>
-    </div>
-  </section>
-  <section class="day-list" id="list">
-    <div class="wrap">
-      <h2>Day by day</h2>
-%s      <p class="more-links">%s</p>
-    </div>
-  </section>
-</main>
-''' % (html.escape(name), html.escape(name), count, span, calendar_list_html(town, days),
-       ' &middot; '.join(variant_links(town, places, ('indoor', 'free'), '../'))
-       + ' &middot; <a href="../" aria-label="All places near %s">All places</a>' % html.escape(name))
-
-    out += events_jsonld(ev, town, set(dates))
-    out += '<script>\nvar TOWN = %s;\nvar CAL_EVENTS = %s;\n</script>\n' % (
-        json.dumps({'name': name, 'lat': town['lat'], 'lon': town['lon']}),
-        json.dumps(ev, ensure_ascii=False))
-    out += '<script src="../../assets/calendar.js?v=' + CAL_JS_V + '"></script>\n'
-    out += FOOT
-    return out
+    ev = [e for e in events if e['region'] == town['region']] + mine
+    return render(base, '%s/calendar/' % slug, title, desc, body, main=town_attrs(town),
+                  dialogs=filter_sheet(), after=events_jsonld(ev, town, set(dates)))
 
 
 def is_free(p):
@@ -1112,38 +991,34 @@ FILTER_PAGES = [
         'slug': 'indoor',
         'filter': lambda p: p.get('env') == 'indoor',
         'link': 'Indoor activities',
-        'h1': 'Indoor activities for kids near %s',
+        'h1': ('Indoor activities', 'for kids near %s'),
         'title': 'Indoor activities for kids near %s · %s',
         'desc': 'Indoor play spaces, museums and activities for kids near %s — '
                 'perfect for rainy days or hot afternoons.',
-        'icon': 'play',
     },
     {
         'slug': 'outdoor',
         'filter': lambda p: p.get('env') == 'outdoor',
         'link': 'Outdoor activities',
-        'h1': 'Outdoor activities for kids near %s',
+        'h1': ('Outdoor activities', 'for kids near %s'),
         'title': 'Outdoor activities for kids near %s · %s',
         'desc': 'Parks, playgrounds and outdoor spots for kids near %s — '
                 'the ones in town first, then the closest nearby.',
-        'icon': 'park',
     },
     {
         'slug': 'free',
         'filter': is_free,
         'link': 'Free things to do',
-        'h1': 'Free things to do with kids near %s',
+        'h1': ('Free things to do', 'with kids near %s'),
         'title': 'Free things to do with kids near %s · %s',
         'desc': 'Free parks, playgrounds and splash pads for kids near %s — '
                 'no tickets, no entry fee, just show up.',
-        'icon': 'park',
     },
 ]
 
 
 def filter_page(town, places, fp, base):
-    slug = slugify(town['name'])
-    name = town['name']
+    slug, name = slugify(town['name']), html.escape(town['name'])
     unchanged = (slug, fp['slug']) in UNCHANGED_PAGES
     if unchanged:
         listed = sorted(((miles(town['lat'], town['lon'], p['lat'], p['lon']), p) for p in places),
@@ -1155,58 +1030,27 @@ def filter_page(town, places, fp, base):
     if not listed:
         return None
 
-    title = fp['title'] % (name, SITE_NAME)
-    desc = fp['desc'] % name
+    tabs = '<a href="../" aria-label="All places near %s">All</a>' % name
+    tabs += variant_links(town, places, [f['slug'] for f in FILTER_PAGES], '../')
+    tabs = tabs.replace('<a href="../%s/"' % fp['slug'], '<a href="../%s/" aria-current="page"' % fp['slug'])
+    body = label(fp['h1'][0], after=fp['h1'][1] % name)
+    body += hill(tabs, 'Kinds of places')
+    body += '<section class="wrap list full wait" id="list">\n' + FILTER_BAR
     if unchanged:
-        lede = ('No entry fee, no tickets &mdash; just show up. %d free spots for kids near %s.'
-                % (len(listed), html.escape(name)))
-        cards = '      <div class="cards" id="cards">\n%s\n      </div>' % ''.join(
-            place_card(p, d, up='../../') for d, p in listed)
+        body += ('<p class="lede">No entry fee, no tickets &mdash; just show up. %d free spots for kids near %s.</p>\n'
+                 '<section class="group"><div class="tiles">\n%s</div></section>\n'
+                 % (len(listed), name, ''.join(place_card(p, d, '../../') for d, p in listed)))
     else:
-        lede = place_count(local, nearby)
-        cards = '      <div id="cards">%s\n      </div>' % place_groups(town, local, nearby, '../../')
-    canon = '%s%s/%s/' % (base, slug, fp['slug'])
-    og_img = ''
-    for _, p in listed:
-        ph = photo_for(slugify(p['name']))
-        if ph:
-            og_img = '<meta property="og:image" content="%s%s" />' % (base, ph)
-            break
+        body += place_groups(town, local, nearby, '../../')
+    body += '<p class="none" id="none" hidden>No places match.</p>\n</section>\n'
 
-    out = HEAD.format(title=html.escape(title, quote=True), desc=html.escape(desc, quote=True),
-                      canonical=canon, up='../../',
-                      og_image=og_img,
-                      nav=nav_drop('../../'))
-
-    out += '''
-<main id="top">
-
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <h1 class="hero-title"><span class="hl">%s</span></h1>
-      <p class="lede">%s</p>
-    </div>
-  </section>
-
-  <section class="list-section" id="list">
-    <div class="wrap">
-%s
-    </div>
-  </section>
-</main>
-''' % (html.escape(fp['h1'] % name), lede, cards)
-
-    out += places_jsonld([p for _, p in listed])
-    out += FOOT
-    return out
+    return render(base, '%s/%s/' % (slug, fp['slug']), fp['title'] % (town['name'], SITE_NAME),
+                  fp['desc'] % town['name'], body, first_photo(listed), town_attrs(town),
+                  dialogs=filter_sheet(), after=places_jsonld([p for _, p in listed]))
 
 
-SPORT_ICONS = {
-    'soccer': 'i-park', 'gymnastics': 'i-craft', 'basketball': 'i-play',
-    'swimming': 'i-wave', 'football': 'i-park', 'martial arts': 'i-craft',
-    'baseball': 'i-park', 'volleyball': 'i-play', 'tennis': 'i-park',
-    'dance': 'i-craft', 'skating': 'i-wave',
-}
+def first_photo(listed):
+    return next(filter(None, (photo_for(slugify(p['name'])) for _, p in listed)), '')
 
 
 _MONTHS = {m: i for i, m in enumerate(
@@ -1240,42 +1084,20 @@ def current_classes(classes):
 
 
 def class_card_html(c):
-    icon = SPORT_ICONS.get(c.get('sport', '').lower(), 'i-play')
-    price_cls = ' cl-free' if c.get('price', '').lower() == 'free' else ''
-    sport_attr = html.escape(c.get('sport', '').lower(), quote=True)
-    city_attr = html.escape(c.get('city', '').lower(), quote=True)
-    ages_attr = html.escape(c.get('ages', ''), quote=True)
-    return '''        <article class="class-card" data-sport="%s" data-city="%s" data-ages="%s" data-ends="%s">
-          <div class="cl-head">
-            <svg class="cl-icon" width="22" height="22"><use href="#%s"/></svg>
-            <div>
-              <h3>%s</h3>
-              <p class="cl-provider">%s</p>
-            </div>
-          </div>
-          <div class="cl-details">
-            <p class="cl-meta"><span class="cl-ages">Ages %s</span><span class="cl-price%s">%s</span></p>
-            <p class="cl-schedule">%s</p>
-            <p class="cl-session">%s</p>
-            <p class="cl-venue">%s, %s</p>
-          </div>
-          <div class="cl-actions">
-            <a class="cl-register" href="%s" target="_blank" rel="noopener">Register</a>
-            <a class="cl-source" href="%s" target="_blank" rel="noopener">Source</a>
-          </div>
-        </article>
-''' % (sport_attr, city_attr, ages_attr, class_session_end(c.get('session', '')), icon,
-       html.escape(c['name']),
-       html.escape(c.get('provider', '')),
-       html.escape(c.get('ages', 'All')),
-       price_cls,
-       html.escape(c.get('price', '')),
-       html.escape(c.get('schedule', '')),
-       html.escape(c.get('session', '')),
-       html.escape(c.get('venue', '')),
-       html.escape(c.get('city', '')),
-       html.escape(c.get('registration_url', '')),
-       html.escape(c.get('source', '')))
+    ages = html.escape(c.get('ages', 'All'))
+    return '''<article class="class-card" data-sport="%s" data-city="%s" data-ends="%s">
+<p class="age%s"><small>Ages</small> %s</p><u aria-hidden="true">Register</u>
+<div><h3><a href="%s" target="_blank" rel="noopener">%s</a></h3>
+<p><b>%s</b></p><p>%s</p><p>%s, %s</p><p>%s &middot; %s</p>%s</div>
+</article>
+''' % (html.escape(c.get('sport', '').lower(), quote=True), html.escape(c.get('city', '').lower(), quote=True),
+       class_session_end(c.get('session', '')), ' long' if len(ages) > 4 else '', ages,
+       html.escape(c.get('registration_url', ''), quote=True), html.escape(c['name']),
+       re.sub(r' (?=[ap]m\b)', '&nbsp;', html.escape(c.get('schedule', ''))), html.escape(c.get('session', '')),
+       html.escape(c.get('venue', '')), html.escape(c.get('city', '')),
+       html.escape(c.get('price', '')), html.escape(c.get('provider', '')),
+       '' if c.get('source') in (None, '', c.get('registration_url')) else
+       '<p><a class="source" href="%s" target="_blank" rel="noopener">Source</a></p>' % html.escape(c['source'], quote=True))
 
 
 def class_count(n):
@@ -1287,151 +1109,51 @@ def classes_page(base):
     # yesterday's page, ended classes and all, on the live site.
     classes = current_classes(CLASSES)
 
-    sports = sorted({c.get('sport', '').lower() for c in classes if c.get('sport')})
-    cities = sorted({c.get('city', '') for c in classes if c.get('city')})
+    def choose(key, everything):
+        names = sorted({c[key] for c in classes if c.get(key)}, key=str.lower)
+        return '<select class="needs-js" data-for="%s" aria-label="%s"><option value="">%s</option>%s</select>' % (
+            key, key.capitalize(), everything,
+            ''.join('<option value="%s">%s</option>' % (html.escape(n.lower(), quote=True),
+                                                        html.escape(n if n != n.lower() else n.capitalize()))
+                    for n in names))
 
     title = 'Kids classes in %s · %s' % (FOCUS_LABEL, SITE_NAME)
     desc = ('Sports, dance, music and art classes for kids in %s — '
             'schedules, prices and registration links.' % FOCUS_LABEL)
-
-    out = HEAD.format(title=html.escape(title, quote=True),
-                      desc=html.escape(desc, quote=True),
-                      canonical='%sclasses/' % base, up='../',
-                      og_image='',
-                      nav=nav_drop('../'))
-
-    # Filter chips
-    sport_chips = ''.join(
-        '<button class="filter-chip" data-filter="sport" data-val="%s">%s</button>'
-        % (html.escape(s, quote=True), html.escape(s.title()))
-        for s in sports)
-    city_chips = ''.join(
-        '<button class="filter-chip" data-filter="city" data-val="%s">%s</button>'
-        % (html.escape(c.lower(), quote=True), html.escape(c))
-        for c in cities)
-
-    out += '''
-<main id="top">
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <h1 class="hero-title"><span class="hl">Kids classes</span> in %s</h1>
-      <p class="lede"><span id="clTotal">%s</span> &mdash; current and upcoming sessions, with registration links. Spots fill, so check the listing.</p>
-    </div>
-  </section>
-
-  <section class="classes-page" id="list">
-    <div class="wrap">
-      <div class="cl-filters" id="clFilters">
-        <div class="cl-filter-group">
-          <span class="cl-filter-label">Sport</span>
-          <div class="cl-filter-row">%s</div>
-        </div>
-        <div class="cl-filter-group">
-          <span class="cl-filter-label">City</span>
-          <div class="cl-filter-row">%s</div>
-        </div>
-      </div>
-      <p class="cl-count" id="clCount">Showing all %s</p>
-      <div class="classes-grid" id="clGrid">
-%s
-      </div>
-      <p class="empty" id="clEmpty"%s>%s</p>
-    </div>
-  </section>
-</main>
-''' % (html.escape(FOCUS_LABEL),
-       class_count(len(classes)),
-       sport_chips,
-       city_chips,
-       class_count(len(classes)),
-       ''.join(class_card_html(c) for c in classes),
-       ' hidden' if classes else '',
+    n = class_count(len(classes))
+    body = label('Kids classes', after='in ' + FOCUS_LABEL)
+    if classes:
+        body += hill(choose('sport', 'All activities') + choose('city', 'All cities'), 'Filter classes', 'picks wait')
+    body += '''<section class="wrap list wait" id="list">
+<h2 class="head"><span id="clTotal">%s</span></h2>
+<p class="sr" id="clCount" role="status">Showing all %s</p>
+<div class="class-grid">
+%s</div>
+<p class="none" id="clEmpty"%s>%s</p>
+<p class="fine">Spots fill, so check the listing before you plan on one.</p>
+</section>
+''' % (n, n, ''.join(class_card_html(c) for c in classes), ' hidden' if classes else '',
        'No classes match those filters.' if classes else
        'No current sessions right now. New ones are added as registration opens.')
-
-    out += '''<script>
-(function () {
-  var chips = document.querySelectorAll('.filter-chip');
-  var countEl = document.getElementById('clCount');
-  var emptyEl = document.getElementById('clEmpty');
-  var active = {};
-  function label(n) { return n + (n === 1 ? ' class' : ' classes'); }
-  // The build already leaves out finished sessions. This covers the hours
-  // before the next one, judged against the viewer's own date.
-  var d = new Date();
-  var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-  document.querySelectorAll('.class-card').forEach(function (card) {
-    if (card.dataset.ends && card.dataset.ends < today) card.remove();
-  });
-  var cards = document.querySelectorAll('.class-card');
-  document.getElementById('clTotal').textContent = label(cards.length);
-  countEl.textContent = 'Showing all ' + label(cards.length);
-  emptyEl.hidden = cards.length > 0;
-  chips.forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      var f = chip.dataset.filter;
-      var v = chip.dataset.val;
-      if (active[f] === v) { delete active[f]; chip.classList.remove('on'); }
-      else {
-        document.querySelectorAll('[data-filter="' + f + '"]').forEach(function (c) { c.classList.remove('on'); });
-        active[f] = v; chip.classList.add('on');
-      }
-      var n = 0;
-      cards.forEach(function (card) {
-        var show = true;
-        if (active.sport && card.dataset.sport !== active.sport) show = false;
-        if (active.city && card.dataset.city !== active.city) show = false;
-        card.hidden = !show;
-        if (show) n++;
-      });
-      countEl.textContent = n === cards.length ? 'Showing all ' + label(n)
-        : 'Showing ' + n + ' of ' + label(cards.length);
-      emptyEl.hidden = n > 0;
-    });
-  });
-})();
-</script>
-'''
-    out += FOOT
-    return out
+    return render(base, 'classes/', title, desc, body)
 
 
 def places_page(base, places):
     if not places:
         return None
-
     title = 'Places to take the kids in %s · %s' % (FOCUS_LABEL, SITE_NAME)
     desc = ('Every family-friendly place on %s — parks, playgrounds, museums, '
             'zoos and more across %s.' % (SITE_NAME, FOCUS_LABEL))
-
-    out = HEAD.format(title=html.escape(title, quote=True),
-                      desc=html.escape(desc, quote=True),
-                      canonical='%splaces/' % base, up='../',
-                      og_image='',
-                      nav=nav_drop('../'))
-
-    cards = ''.join(place_card(p, eager=i == 0)
-                    for i, p in enumerate(sorted(places, key=lambda p: p['name'].lower())))
-
-    out += '''
-<main id="top">
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <h1 class="hero-title"><span class="hl">Places</span> to take the kids in %s</h1>
-      <p class="lede">%d places &mdash; parks, playgrounds, museums, zoos and more.</p>
-    </div>
-  </section>
-  <section class="places-all" id="list">
-    <div class="wrap">
-      <div class="cards">
-%s
-      </div>
-    </div>
-  </section>
-</main>
-''' % (html.escape(FOCUS_LABEL), len(places), cards)
-    out += FOOT
-    return out
+    body = label('Places', after='to take the kids in ' + FOCUS_LABEL)
+    body += hill(''.join('<button type="button" data-set="%s" aria-pressed="%s">%s</button>'
+                         % (v, 'false' if v else 'true', text) for v, text in
+                         (('', 'All'), ('env=indoor', 'Indoors'), ('env=outdoor', 'Outdoors'), ('free=1', 'Free'))),
+                 'Kinds of places', 'picks needs-js wait')
+    body += ('<section class="wrap list full wait" id="list">\n%s<section class="group"><h2>%d places</h2>\n'
+             '<div class="tiles small">\n%s</div></section>\n<p class="none" id="none" hidden>No places match.</p>\n</section>\n'
+             % (FILTER_BAR, len(places),
+                ''.join(place_card(p, up='../') for p in sorted(places, key=lambda p: p['name'].lower()))))
+    return render(base, 'places/', title, desc, body, dialogs=filter_sheet(cost=True))
 
 
 def fmt_post_date(ds):
@@ -1444,256 +1166,92 @@ def fmt_post_date(ds):
         return str(ds)
 
 
+def post_photo(post):
+    return photo_for(post['photo']) if post.get('photo') else None
+
+
 def blog_index_page(base, posts):
-    title = 'Blog · %s' % SITE_NAME
-    desc = 'Notes from %s — new places, seasonal picks and parent-tested ideas.' % SITE_NAME
-
-    out = HEAD.format(title=html.escape(title, quote=True),
-                      desc=html.escape(desc, quote=True),
-                      canonical='%sblog/' % base, up='../',
-                      og_image='',
-                      nav=nav_drop('../'))
-
-    items = ''
-    for p in sorted(posts, key=lambda p: p.get('date', ''), reverse=True):
-        items += '''
-        <article class="post-tease">
-          <p class="post-date">%s</p>
-          <h2><a href="%s/">%s</a></h2>
-          <p>%s</p>
-        </article>''' % (fmt_post_date(p.get('date', '')),
-                         html.escape(p['slug'], quote=True),
-                         html.escape(p['title']),
-                         html.escape(p.get('excerpt', '')))
-    if not items:
-        items = '<p class="lede">First posts are on the way.</p>'
-
-    out += '''
-<main id="top">
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <h1 class="hero-title"><span class="hl">Blog</span></h1>
-      <p class="lede">New places, seasonal picks and notes from around %s.</p>
-    </div>
-  </section>
-  <section class="blog-list" id="list">
-    <div class="wrap">
-%s
-    </div>
-  </section>
-</main>
-''' % (html.escape(FOCUS_LABEL), items)
-    out += FOOT
-    return out
+    # A post may name a 'photo' from assets/photos or an 'icon' from the sprite.
+    tiles = ''.join(
+        tile(html.escape(p['title']), p['slug'] + '/', [html.escape(p.get('excerpt', ''))], post_photo(p),
+             p.get('icon', 'i-spark'), '<b class="plate">%s</b>' % fmt_post_date(p.get('date', '')),
+             up='../', h='h2', offsite=False)
+        for p in sorted(posts, key=lambda p: p.get('date', ''), reverse=True))
+    body = label('Blog') + '<section class="wrap list" id="list">\n<div class="tiles rows posts">\n%s</div>\n</section>\n' % (
+        tiles or '<p>First posts are on the way.</p>')
+    return render(base, 'blog/', 'Blog · %s' % SITE_NAME,
+                  'Notes from %s — new places, seasonal picks and parent-tested ideas.' % SITE_NAME, body, script=False)
 
 
 def blog_post_page(base, post):
     # 'seo_title' and 'seo_desc' replace the headline and excerpt in the <head> only.
     title = ('%s · %s' % (post['seo_title'], SITE_NAME) if post.get('seo_title')
              else '%s · %s blog' % (post['title'], SITE_NAME))
-
-    out = HEAD.format(title=html.escape(title, quote=True),
-                      desc=html.escape(post.get('seo_desc') or post.get('excerpt', ''), quote=True),
-                      canonical='%sblog/%s/' % (base, post['slug']), up='../../',
-                      og_image='',
-                      nav=nav_drop('../../'))
-
+    photo = post_photo(post)
     # Body is authored HTML from our own data file, not user input.
-    out += '''
-<main id="top">
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <p class="post-date">%s</p>
-      <h1 class="hero-title">%s</h1>
-    </div>
-  </section>
-  <section class="blog-post" id="list">
-    <div class="wrap">
-      <div class="post-body">
-%s
-      </div>
-      <p class="post-back"><a href="../">&larr; All posts</a></p>
-    </div>
-  </section>
-</main>
-''' % (fmt_post_date(post.get('date', '')),
-       html.escape(post['title']),
-       post.get('body', ''))
-    out += FOOT
-    return out
+    body = ('<div class="post">%s<section class="wrap" id="list"><div class="text">%s<div class="post-body">\n%s\n</div>\n'
+            '<p><a class="pill" href="../">All posts</a></p></div></section></div>\n'
+            % (label(html.escape(post['title']), fmt_post_date(post.get('date', ''))),
+               '<img src="../../%s" alt="" width="800" height="450" />' % photo if photo else '',
+               post.get('body', '')))
+    return render(base, 'blog/%s/' % post['slug'], title, post.get('seo_desc') or post.get('excerpt', ''),
+                  body, script=False)
+
+
+def contact_page(base):
+    body = label('Contact') + '''<section class="wrap" id="list"><div class="text">
+<p>SacMoms is a free guide to family outings in Sacramento County. Email
+<a href="mailto:hello@sacmoms.com">hello@sacmoms.com</a> &mdash; a person reads it.</p>
+<p>Run somewhere listed here? If a detail is wrong, or you would like to be added, send it over.</p>
+</div></section>
+'''
+    return render(base, 'contact/', 'Contact SacMoms',
+                  'Get in touch with SacMoms — corrections to a listing, adding your venue, or partnering with us.',
+                  body, script=False)
 
 
 def city_page(town, places, events, dated, base):
-    slug = slugify(town['name'])
-    name = town['name']
+    slug, name = slugify(town['name']), html.escape(town['name'])
     local, nearby = pick_places(town, places, CITY_TOTAL)
     listed = local + nearby
-    ev = [e for e in events if e['region'] == town['region']]
-    today = datetime.date.today()
-    week = {str(today + datetime.timedelta(days=i)) for i in range(7)}
-    ev += [e for e in dated if e['region'] == town['region'] and e['date'] in week]
+    week = next_days(CITY_DAYS)
+    days = town_days(town, events, dated, next_days(CITY_DAYS + SPARE_DAYS))
+    coming = group_seasonal([e for e in dated if e['region'] == town['region']
+                             and e.get('seasonal') and e['date'] >= week[0]], town)
 
-    seasonal_raw = [e for e in dated
-                    if e['region'] == town['region']
-                    and e.get('seasonal')
-                    and e['date'] >= str(today)]
-    seasonal_groups = group_seasonal(seasonal_raw, town)
-
-    # How far each event is *from this town*. Copy first: these dicts are shared
-    # across every city page, so writing distance in place would leave all five
-    # pages showing whichever city was generated last. Baking it here is also
-    # what finally makes the pages differ from each other in substance.
-    ranked_ev = []
-    for e in ev:
-        e = dict(e)
-        vc = VENUES.get('%s|%s' % (e.get('venue', ''), e.get('city', '')))
-        if vc:
-            e['dist'] = round(miles(town['lat'], town['lon'], vc[0], vc[1]), 1)
-            e['lat'] = vc[0]
-            e['lon'] = vc[1]
-        e['age_tags'] = EVENT_AGE_TAGS.get(e.get('ages'), '0-2 3-5 6-9 10+')
-        e['env'] = event_env(e)
-        ph = event_photo(e.get('venue'))
-        e['photo'] = '../' + ph if ph else None
-        ranked_ev.append(e)
-    ev = ranked_ev
-
-    title = 'Things to Do with Kids in %s · %s' % (name, SITE_NAME)
-    desc = 'Things to do with kids in %s: ' % name
+    title = 'Things to Do with Kids in %s · %s' % (town['name'], SITE_NAME)
+    desc = 'Things to do with kids in %s: ' % town['name']
     if local:
         desc += '%s, ' % html.unescape(name_list(local))
     desc += 'the closest places nearby, and kids\' events by day.'
-    free = sum(is_free(p) for _, p in local)
-    intro = 'Places: ' + place_count(local, nearby).replace('in town', 'in town (%d free)' % free)
-    og_img = ''
-    for _, p in listed:
-        ph = photo_for(slugify(p['name']))
-        if ph:
-            og_img = '<meta property="og:image" content="%s%s" />' % (base, ph)
-            break
 
-    out = HEAD.format(title=html.escape(title, quote=True), desc=html.escape(desc, quote=True),
-                      canonical='%s%s/' % (base, slug), up='../',
-                      og_image=og_img,
-                      nav=nav_drop('../'))
+    body = label(name, before='Where to take the kids in')
+    body += '<section id="week">\n' + day_strip([d for d, _ in days])
+    body += '<div class="wrap wait">\n%s<div id="events">\n%s</div>\n' % (
+        FILTER_BAR, day_sections(days, town, '../'))
+    body += '<div class="pills"><a class="pill" href="calendar/">Full calendar</a></div>\n</div>\n</section>\n'
+    body += '<!-- ad slot: below the fold, above the answer -->\n'
+    if coming:
+        body += seasonal_section_html(coming)
+    body += ('<section class="wrap list wait" id="list">\n<div class="bar"><button class="pill round needs-js" type="button" '
+             'data-sheet aria-haspopup="dialog" aria-label="Filter">%s</button></div>\n%s'
+             % (icon('i-filter'), place_groups(town, local, nearby, '../', 'Places', 'tiles small')))
+    body += ('<p class="none" id="none" hidden>No places match.</p>\n'
+             '<div class="pills">%s<a class="pill" href="../places/">See all places</a></div>\n</section>\n'
+             % variant_links(town, places, [f['slug'] for f in FILTER_PAGES], '', ' class="pill"'))
+    body += read('templates/tips.html')
 
-    # Quick links: two rows — events on row 1, content sections on row 2.
-    ql_row1 = []
-    ql_row2 = []
-    if ev:
-        ql_row1 += ['<a class="quick-link" href="#today">Today</a>',
-                     '<a class="quick-link" href="#weekend">This weekend</a>']
-    if seasonal_groups:
-        ql_row2.append('<a class="quick-link" href="#seasonal">Special events</a>')
-    ql_row2.append('<a class="quick-link" href="#list">Places</a>')
-    quick = ''
-    ql_html = ''
-    if ql_row1:
-        ql_html += '<div class="ql-row">%s</div>\n        ' % ' '.join(ql_row1)
-    if ql_row2:
-        ql_html += '<div class="ql-row">%s</div>' % ' '.join(ql_row2)
-    if ql_html.strip():
-        quick = ('\n      <nav class="quick-links jump-links%s" aria-label="Jump to a section">\n        %s\n      </nav>'
-                 % (' has-side' if ev else '', ql_html.strip()))
-
-    # On wide screens the jump links move into the This week sidebar, beside
-    # the event filters; this copy is hidden on phones and the hero copy is
-    # hidden on desktop, so only one is ever shown.
-    side_links = ql_row1 + ql_row2
-    side_jump = ''
-    if side_links:
-        side_jump = ('\n        <nav class="side-jump" aria-label="Jump to a section">\n          %s\n        </nav>'
-                     % '\n          '.join(side_links))
-
-    # Browse links sit in the places section header, not the hero.
-    browse_links = ''
-    for fp in FILTER_PAGES:
-        count = sum(map(len, pick_places(town, places, VARIANT_TOTAL, fp['filter'])))
-        if (slug, fp['slug']) in UNCHANGED_PAGES:
-            count = sum(fp['filter'](p) and miles(town['lat'], town['lon'], p['lat'], p['lon']) <= LIST_MILES
-                        for p in places)
-        if count >= 2:
-            browse_links += ('<a class="quick-link ql-browse" href="%s/">%s (%d)</a>' %
-                             (fp['slug'], fp['slug'].capitalize(), count))
-    if browse_links:
-        browse_links = ('\n        <nav class="quick-links browse-nav">\n          '
-                        '%s\n        </nav>' % browse_links)
-
-    out += '''
-<main id="top">
-
-  <section class="hero hero-city">
-    <div class="wrap hero-inner">
-      <h1 class="hero-title"><span class="hl">Where to take the kids in %s</span></h1>
-      <p class="lede">%s</p>%s
-    </div>
-  </section>
-
-  <!-- ad slot: below the fold, above the answer -->
-
-  <div class="wrap"><div class="loc-bar" id="locBar"></div></div>
-
-''' % (html.escape(name), intro, quick)
-
-    if ev:
-        out += '''
-  <section class="week" id="week">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>This week in the %s</h2>
-      </div>
-      <div class="daystrip" id="daystrip" role="tablist" aria-label="Pick a day"></div>
-      <div class="week-side">%s%s
-      </div>
-      <div class="events is-loading" id="events" role="tabpanel" aria-live="polite"></div>
-      <p class="empty" id="weekEmpty" hidden></p>
-      <p class="week-foot">
-        Schedules change, so check with the venue before you set out.
-      </p>
-      <a class="cal-cta" href="calendar/">View full calendar &rarr;</a>
-    </div>
-    <dialog class="ev-dialog" id="evDialog" aria-labelledby="evDialogTitle">
-      <form method="dialog">
-        <button class="ev-close" value="close" aria-label="Close details">&times;</button>
-      </form>
-      <div class="ev-detail" id="evDetail"></div>
-    </dialog>
-  </section>
-''' % (html.escape(name + ' area'), side_jump, EV_FILTERS)
-
-    if seasonal_groups:
-        out += seasonal_section_html(seasonal_groups, name)
-
-    out += '''
-  <section class="list-section" id="list">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Places to go</h2>%s
-      </div>
-%s
-      <div id="cards">%s
-      </div>
-      <p class="empty" id="empty" hidden>Nothing matches that combination &mdash; try loosening a filter.</p>
-      <p class="more-links"><a href="../places/">See all places</a></p>
-    </div>
-  </section>
-''' % (browse_links, FILTERS, place_groups(town, local, nearby, '../'))
-
-    out += TIPS
-    out += '\n</main>\n'
-    out += events_jsonld(ev, town, week)
-    out += places_jsonld([p for _, p in listed])
-    out += '<script>\nvar TOWN = %s;\nvar EVENTS = %s;\n</script>\n' % (
-        json.dumps({'name': name, 'lat': town['lat'], 'lon': town['lon']}),
-        json.dumps(ev, ensure_ascii=False))
-    out += '<script src="../assets/app.js?v=' + APP_JS_V + '"></script>\n'
+    ev = [e for e in events if e['region'] == town['region']]
+    ev += [e for e in dated if e['region'] == town['region'] and e['date'] in week]
+    out = render(base, slug + '/', title, desc, body, first_photo(listed), town_attrs(town),
+                 dialogs=filter_sheet(),
+                 after=events_jsonld(ev, town, set(week)) + places_jsonld([p for _, p in listed]))
     check_app_contract(out, slug)
-    out += FOOT
     return slug, out
 
 
 def carousel_slides(dated):
-    """Homepage slides from data/carousel.json, dated from the events themselves.
+    """Homepage picks from data/carousel.json, dated from the events themselves.
 
     A slide names an event; its dates come from that event's remaining sessions.
     When none are left (or it sells out) the slide goes with it, so there is no
@@ -1704,211 +1262,101 @@ def carousel_slides(dated):
                        if e.get('seasonal') and e.get('group') == c['group']
                        and e['title'] == c['title'] and e['date'] >= today_iso())
         if dates:
-            slides.append(dict(c, ends=dates[-1], when=format_date_range(dates)))
+            slides.append(dict(c, ends=dates[-1], when=short_range(dates)))
         else:
             print('carousel: no slide for %r: over, unavailable, or the title does not match its event' % c['title'])
     return slides
 
 
-def carousel_html(slides):
-    if not slides:
-        return ''
-    items = ''
-    for i, c in enumerate(slides):
-        items += '''
-            <a class="carousel-slide" href="sacramento/#%s" data-ends="%s" aria-label="%s, %s">
-              <img src="assets/photos/%s.webp" alt="%s" width="980" height="490" %s />
-              <span class="carousel-cap"><strong>%s</strong><span>%s &middot; %s</span></span>
-            </a>''' % (html.escape(c['group']), c['ends'], html.escape(c.get('label', c['title'])),
-                       html.escape(c['venue']), html.escape(c['group']), html.escape(c['alt']),
-                       'loading="lazy"' if i else 'fetchpriority="high"',
-                       html.escape(c.get('label', c['title'])), html.escape(c['venue']), c['when'])
-    return '''  <section class="home-seasonal">
-    <div class="wrap">
-      <div class="carousel" id="seasonCarousel" aria-roledescription="carousel" aria-label="Seasonal highlights">
-        <div class="carousel-viewport">
-          <div class="carousel-track">%s
-          </div>
-        </div>
-        <div class="carousel-dots" role="tablist" aria-label="Choose slide"></div>
-      </div>
-    </div>
-  </section>
-
-''' % items
+def home_tiles(days, slides):
+    """This week's events, then the picks after it, soonest first. One tile per
+    title and one per venue. Library sessions are left to the city pages: every
+    weekday has several. Each tile opens its details on the Sacramento page."""
+    out, seen = '', set()
+    for d, on in days:
+        weekday = WEEKDAYS[datetime.date.fromisoformat(d).weekday()][:3]
+        for e in sorted(on, key=lambda e: e.get('time') or '99:99'):
+            venue, city = e.get('venue', ''), e.get('city', '')
+            if is_library(e) or seen & {e['title'], venue}:
+                continue
+            seen |= {e['title'], venue}
+            out += tile(html.escape(e['title']), 'sacramento/#event=' + e['id'],
+                        [html.escape(venue if city in venue else '%s, %s' % (venue, city))],
+                        e['photo'], 'i-spark',
+                        '<b class="plate">%s</b>' % (weekday + ' ' + clock(e['time']) if e.get('time') else weekday),
+                        attrs=data_attrs(ends=d, t=start_end(e)), offsite=False)
+    for s in slides:
+        if s['title'] not in seen:
+            out += tile(html.escape(s.get('label', s['title'])), 'sacramento/#' + s['group'], [html.escape(s['venue'])],
+                        photo_for(s['group']), 'i-spark', '<b class="plate">%s</b>' % s['when'],
+                        attrs=data_attrs(ends=s['ends']), alt=s['alt'], offsite=False)
+    return out
 
 
-def root_page(towns_with_pages, places, slides, base):
+HOME_KINDS = (('Indoors', 'places/#list?env=indoor', 'enchanted-natomas'),
+              ('Outdoors', 'places/#list?env=outdoor', 'george-park'),
+              ('Free', 'places/#list?free=1', 'derr-okamoto-community-park'),
+              ('Rainy day', 'blog/rainy-day-indoor-museums/', 'smud-museum-of-science-and-curiosity'))
+
+
+def root_page(towns, places, days, slides, base):
     # Count only places within reach of a city that has a page. Using
     # len(places) advertised the whole file, including Bay Area places that
     # FOCUS_REGION means no page lists -- a number nothing on the site backs up.
-    listed = {
-        p['name'] for p in places
-        for t in towns_with_pages
-        if miles(t['lat'], t['lon'], p['lat'], p['lon']) <= LIST_MILES
-    }
-    area = FOCUS_LABEL if FOCUS_REGION else 'Northern California'
-    names = [t['name'] for t in towns_with_pages]
-    title = 'Things to Do with Kids in %s · %s' % (area, SITE_NAME)
+    listed = {p['name'] for p in places for t in towns
+              if miles(t['lat'], t['lon'], p['lat'], p['lon']) <= LIST_MILES}
+    names = [t['name'] for t in towns]
+    title = 'Things to Do with Kids in %s · %s' % (FOCUS_LABEL, SITE_NAME)
     desc = ('%d places to take kids, plus kids\' events by day, indoor spots and free outings for %s and %s.'
             % (len(listed), ', '.join(names[:-1]), names[-1]))
 
-    out = HEAD.format(title=html.escape(title, quote=True), desc=html.escape(desc, quote=True),
-                      canonical=base, up='',
-                      nav=nav_drop(''),
-                      og_image='<meta property="og:image" content="%sassets/logo.png" />' % base)
+    body = label(FOCUS_LABEL, before='Where to take the kids in')
+    body += hill('<p>Today near</p>' + ''.join(
+        '<a href="%s/">%s</a>' % (slugify(n), html.escape(n))
+        for n in sorted(names, key=lambda n: (n != 'Sacramento', len(n)))), 'Cities')
+    whats_on = home_tiles(days, slides)
+    if whats_on:
+        body += ('<section class="wrap list wait" id="list">\n<section class="group"><h2>What&rsquo;s on</h2>\n'
+                 '<div class="tiles">\n%s</div></section>\n</section>\n' % whats_on)
+    body += '<section class="wrap">\n<div class="head"><h2>Places</h2><a class="pill" href="places/">All %d places</a></div>\n' % len(listed)
+    body += '<div class="tiles kinds">\n%s</div>\n</section>\n' % ''.join(
+        tile(name, href, photo=photo_for(photo), offsite=False) for name, href, photo in HOME_KINDS)
+    body += '<section class="wrap">\n<h2 class="head">By city</h2>\n<ul class="cities">\n'
+    for n in towns:
+        s, name = slugify(n['name']), html.escape(n['name'])
+        body += '<li><a href="%s/">%s</a><a href="%s/calendar/" aria-label="Events for kids in %s">Events</a>%s</li>\n' % (
+            s, name, s, name, variant_links(n, places, ('indoor', 'free'), s + '/'))
+    body += '</ul>\n</section>\n'
 
     # Organization logo structured data, so Google can render the logo in search.
-    out = out.replace('</head>', '''
-<script type="application/ld+json">
+    after = '''<script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "Organization",
  "name": "SacMoms", "url": "%s",
  "logo": "%sassets/logo.png"}
 </script>
-</head>''' % (base, base), 1)
-
-    city_cards = ''
-    for key, _label in GROUPS:
-        group = [t for t in towns_with_pages if t['region'] == key]
-        for t in group:
-            s = slugify(t['name'])
-            nearby = [p for p in places
-                      if miles(t['lat'], t['lon'], p['lat'], p['lon']) <= LIST_MILES]
-            closest = min(nearby, key=lambda p: miles(t['lat'], t['lon'], p['lat'], p['lon']))
-            city_cards += ('        <a class="city-card" href="%s/">'
-                          '<h3>%s</h3>'
-                          '<span class="city-card-sub">%s</span>'
-                          '<span class="city-card-arrow" aria-hidden="true">&rarr;</span>'
-                          '</a>\n' % (s,
-                                      html.escape(t['name']),
-                                      html.escape(closest['name'])))
-
-    home_links = ''
-    for t in towns_with_pages:
-        s, name = slugify(t['name']), html.escape(t['name'])
-        home_links += '        <li><span>%s</span>%s</li>\n' % (name, ''.join(
-            ['<a href="%s/calendar/" aria-label="Events for kids in %s">Events</a>' % (s, name)]
-            + variant_links(t, places, ('indoor', 'free'), s + '/')))
-
-    out += '''
-<main id="top">
-''' + carousel_html(slides) + '''  <section class="hero hero-home">
-    <div class="wrap">
-      <h1 class="hero-title"><span class="hl">Where to take the kids</span> <span class="hl">in ''' + FOCUS_LABEL + '''</span></h1>
-      <p class="hero-tag">%d places and events, nearest first</p>
-      <p class="loc-hint" id="lastCity" hidden></p>
-    </div>
-  </section>
-
-  <section class="city-section" id="list">
-    <div class="wrap">
-      <div class="city-cards">
-%s      </div>
-    </div>
-  </section>
-
-  <section class="home-about">
-    <div class="wrap">
-      <h2>What SacMoms covers</h2>
-      <p><a href="places/">%d places</a> and kids&rsquo; events across %s.
-        Wet day? <a href="blog/rainy-day-indoor-museums/">Rainy day activities</a>.</p>
-      <ul class="home-links">
-%s      </ul>
-    </div>
-  </section>
-</main>
-''' % (len(listed), city_cards, len(listed), area, home_links)
-
-    out += '''<script>
-// Auto-rolling seasonal carousel: advances every 4.5s, pauses on hover/touch.
-(function () {
-  var root = document.getElementById('seasonCarousel');
-  if (!root) return;
-  var track = root.querySelector('.carousel-track');
-  // Slides carry their event's last date, so one that ended since the last
-  // build is gone before anything is counted.
-  var d = new Date();
-  var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-  [].slice.call(track.children).forEach(function (s) {
-    if (s.getAttribute('data-ends') < today) track.removeChild(s);
-  });
-  var slides = track.children.length;
-  if (!slides) { root.parentNode.parentNode.hidden = true; return; }
-  var dotsBox = root.querySelector('.carousel-dots');
-  var idx = 0, timer = null;
-  for (var i = 0; i < slides; i++) {
-    (function (n) {
-      var b = document.createElement('button');
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-label', 'Slide ' + (n + 1));
-      b.addEventListener('click', function () { go(n); restart(); });
-      dotsBox.appendChild(b);
-    })(i);
-  }
-  var dots = dotsBox.children;
-  function go(n) {
-    idx = (n + slides) % slides;
-    track.style.transform = 'translateX(-' + (idx * 100) + '%)';
-    for (var i = 0; i < slides; i++) dots[i].setAttribute('aria-current', i === idx ? 'true' : 'false');
-  }
-  function restart() {
-    if (timer) clearInterval(timer);
-    timer = setInterval(function () { go(idx + 1); }, 4500);
-  }
-  root.addEventListener('mouseenter', function () { if (timer) clearInterval(timer); timer = null; });
-  root.addEventListener('mouseleave', restart);
-  var touchX = null, swiped = false;
-  root.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; if (timer) clearInterval(timer); timer = null; }, {passive: true});
-  root.addEventListener('touchend', function (e) {
-    if (touchX !== null) {
-      var dx = e.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 40) { go(idx + (dx < 0 ? 1 : -1)); swiped = true; }
-      touchX = null;
-    }
-    setTimeout(restart, 3000);
-  }, {passive: true});
-  root.addEventListener('click', function (e) { if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
-  go(0); restart();
-})();
-</script>
-<script>
-// Offer the city this browser used last, without getting in the way of the list.
-(function () {
-  var hint = document.getElementById('lastCity');
-  if (!hint) return;
-  try {
-    var last = localStorage.getItem('owtk.city');
-    if (last && document.querySelector('.city-index a[href="' + last + '/"]')) {
-      hint.hidden = false;
-      hint.innerHTML = 'Last time you looked at <a href="' + last + '/">' +
-        document.querySelector('.city-index a[href="' + last + '/"]').textContent + '</a>.';
-    }
-  } catch (e) {}
-})();
-</script>
-'''
-    out += FOOT
-    return out
+''' % (base, base)
+    return render(base, '', title, desc, body, 'assets/logo.png', after=after)
 
 
 def page_problems(rel, text):
     """Regressions that have shipped before, looked for in the finished HTML."""
     bad = []
-    ids = re.findall(r'\sid="([^"]+)"', re.sub(r'(?s)<script.*?</script>', '', text))
+    # Not the tiles' own ids (event=..., place=...): a repeat there does no harm.
+    ids = re.findall(r'\sid="([^"=]+)"', re.sub(r'(?s)<script.*?</script>', '', text))
     for i in sorted({i for i in ids if ids.count(i) > 1}):
         bad.append('%s: id="%s" appears %d times' % (rel, i, ids.count(i)))
     for ends in re.findall(r'data-ends="([^"]+)"', text):
         if ends < today_iso():
             bad.append('%s: lists something that ended %s' % (rel, ends))
-    listed = [json.loads(m) for m in re.findall(r'(?m)^var (?:CAL_)?EVENTS = (.*);$', text)]
-    listed += [json.loads(m) for m in
-               re.findall(r'(?s)<script type="application/ld\+json">\n(\[.*?\])\n</script>', text)]
-    for e in (e for block in listed for e in block):
-        if e.get('@type') in (None, 'Event'):
-            why = unavailable({'title': e.get('title') or e.get('name'), 'unavailable': e.get('unavailable'),
-                               'blurb': e.get('blurb') or e.get('description')})
-            if why:
-                bad.append('%s: lists %r as an event (%s)' % (rel, e.get('title') or e.get('name'), why))
+    listed = [{'title': html.unescape(t)} for t in
+              re.findall(r'<article class="tile" id="event=[^\n]*?<h3><a [^>]*>(.*?)</a>', text)]
+    for block in re.findall(r'(?s)<script type="application/ld\+json">\n(\[.*?\])\n</script>', text):
+        listed += [{'title': e['name'], 'blurb': e.get('description')}
+                   for e in json.loads(block) if e.get('@type') == 'Event']
+    for e in listed:
+        why = unavailable(e)
+        if why:
+            bad.append('%s: lists %r as an event (%s)' % (rel, e['title'], why))
     if 'id="clTotal"' in text:
         n = text.count('<article class="class-card"')
         if text.count('>%s</span>' % class_count(n)) != 1 or 'all %s<' % class_count(n) not in text:
@@ -1933,11 +1381,20 @@ def check_output(urls):
         raise SystemExit('build aborted:\n  ' + '\n  '.join(bad))
 
 
+def write_page(path, text, mark=True):
+    """Write <path>/index.html, marking the directory as generated so that a
+    later build may remove it."""
+    d = os.path.join(ROOT, path)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(text)
+    if mark:
+        with open(os.path.join(d, '.generated'), 'w') as f:
+            f.write('written by build.py\n')
+
+
 def main():
     check_js_scope_contract()
-    towns = load('towns.json')
-    if FOCUS_REGION:
-        towns = [t for t in towns if t.get('region') == FOCUS_REGION]
     places = load('places.json')
     events = public(load('events.json'))
     # Dated events come from per-source refresh scripts, one file per source
@@ -1979,101 +1436,63 @@ def main():
         weekly_runs(dict(e, skip=()), d) for d in soon)]
     base = BASE_URL
 
-    keep, skipped = [], []
-    for t in towns:
-        n = sum(1 for p in places if miles(t['lat'], t['lon'], p['lat'], p['lon']) <= MAX_MILES)
-        (keep if n >= MIN_PLACES else skipped).append((t, n))
-
-    towns_with_pages = [t for t, _ in keep]
-
     # remove previously generated city directories that no longer qualify
-    valid = {slugify(t['name']) for t in towns_with_pages}
+    valid = {slugify(t['name']) for t in TOWNS}
     for entry in os.listdir(ROOT):
         p = os.path.join(ROOT, entry)
         if os.path.isdir(p) and os.path.exists(os.path.join(p, '.generated')) and entry not in valid:
             shutil.rmtree(p)
 
-    for t in towns_with_pages:
+    variants = []
+    for t in TOWNS:
         slug, page = city_page(t, places, events, dated, base)
-        d = os.path.join(ROOT, slug)
-        os.makedirs(d, exist_ok=True)
-        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page)
-        open(os.path.join(d, '.generated'), 'w').write('written by build.py\n')
-        cal_dir = os.path.join(d, 'calendar')
-        os.makedirs(cal_dir, exist_ok=True)
-        open(os.path.join(cal_dir, 'index.html'), 'w', encoding='utf-8').write(
-            calendar_page(t, places, events, dated, base))
+        write_page(slug, page)
+        write_page(slug + '/calendar', calendar_page(t, places, events, dated, base), mark=False)
         for fp in FILTER_PAGES:
-            page_html = filter_page(t, places, fp, base)
-            if page_html:
-                fp_dir = os.path.join(d, fp['slug'])
-                os.makedirs(fp_dir, exist_ok=True)
-                open(os.path.join(fp_dir, 'index.html'), 'w', encoding='utf-8').write(page_html)
+            page = filter_page(t, places, fp, base)
+            if page:
+                write_page('%s/%s' % (slug, fp['slug']), page, mark=False)
+                variants.append((slug, fp['slug']))
 
-    open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(
-        root_page(towns_with_pages, places, carousel_slides(dated), base))
+    # The homepage deep-links into the Sacramento page.
+    hub = next(t for t in TOWNS if t['name'] == 'Sacramento')
+    write_page('', root_page(TOWNS, places, town_days(hub, events, dated, next_days(CITY_DAYS)),
+                             carousel_slides(dated), base), mark=False)
 
-    # Classes page — standalone, not per-city.
-    cp = classes_page(base)
-    cls_dir = os.path.join(ROOT, 'classes')
-    os.makedirs(cls_dir, exist_ok=True)
-    open(os.path.join(cls_dir, 'index.html'), 'w', encoding='utf-8').write(cp)
-    open(os.path.join(cls_dir, '.generated'), 'w').write('written by build.py\n')
-
-    # Places page — standalone, every place in one list.
+    write_page('classes', classes_page(base))
+    write_page('contact', contact_page(base))
     # places.json still carries Bay Area entries from the earlier scope.
-    pp = places_page(base, [p for p in places if not FOCUS_REGION or p['region'] == FOCUS_REGION])
-    if pp:
-        pl_dir = os.path.join(ROOT, 'places')
-        os.makedirs(pl_dir, exist_ok=True)
-        open(os.path.join(pl_dir, 'index.html'), 'w', encoding='utf-8').write(pp)
-        open(os.path.join(pl_dir, '.generated'), 'w').write('written by build.py\n')
+    all_places = places_page(base, [p for p in places if not FOCUS_REGION or p['region'] == FOCUS_REGION])
+    if all_places:
+        write_page('places', all_places)
 
-    # Blog — index plus one page per post.
     try:
         posts = load('blog_posts.json')
     except FileNotFoundError:
         posts = []
-    bp = blog_index_page(base, posts)
-    b_dir = os.path.join(ROOT, 'blog')
-    os.makedirs(b_dir, exist_ok=True)
-    open(os.path.join(b_dir, 'index.html'), 'w', encoding='utf-8').write(bp)
-    open(os.path.join(b_dir, '.generated'), 'w').write('written by build.py\n')
-    for p in posts:
-        s_dir = os.path.join(b_dir, p['slug'])
-        os.makedirs(s_dir, exist_ok=True)
-        open(os.path.join(s_dir, 'index.html'), 'w', encoding='utf-8').write(
-            blog_post_page(base, p))
-        open(os.path.join(s_dir, '.generated'), 'w').write('written by build.py\n')
+    write_page('blog', blog_index_page(base, posts))
+    for post in posts:
+        write_page('blog/' + post['slug'], blog_post_page(base, post))
 
     # sitemap, so the city pages are actually discoverable
-    urls = [base] + ['%s%s/' % (base, slugify(t['name'])) for t in towns_with_pages] + \
-           ['%s%s/calendar/' % (base, slugify(t['name'])) for t in towns_with_pages]
-    for fp in FILTER_PAGES:
-        for t in towns_with_pages:
-            s = slugify(t['name'])
-            fpath = os.path.join(ROOT, s, fp['slug'], 'index.html')
-            if os.path.exists(fpath):
-                urls.append('%s%s/%s/' % (base, s, fp['slug']))
-    urls.append('%sclasses/' % base)
-    if pp:
-        urls.append('%splaces/' % base)
-    urls.append('%sblog/' % base)
-    for p in posts:
-        urls.append('%sblog/%s/' % (base, p['slug']))
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sm += ''.join('  <url><loc>%s</loc></url>\n' % u for u in urls)
-    sm += '</urlset>\n'
-    open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(sm)
-    open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8').write(
-        'User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n' % base)
+    slugs = [slugify(t['name']) for t in TOWNS]
+    paths = [''] + [s + '/' for s in slugs] + [s + '/calendar/' for s in slugs]
+    paths += ['%s/%s/' % (s, fp['slug']) for fp in FILTER_PAGES for s in slugs if (s, fp['slug']) in variants]
+    paths += ['classes/'] + (['places/'] if all_places else []) + ['blog/']
+    paths += ['blog/%s/' % post['slug'] for post in posts]
+    urls = [base + p for p in paths]
+    with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + ''.join('  <url><loc>%s</loc></url>\n' % u for u in urls) + '</urlset>\n')
+    with open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8') as f:
+        f.write('User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n' % base)
 
     check_output(urls)
-    print('built %d city pages' % len(towns_with_pages))
-    if skipped:
+    print('built %d city pages' % len(TOWNS))
+    if SKIPPED_TOWNS:
         print('skipped (fewer than %d places within %d mi):' % (MIN_PLACES, MAX_MILES))
-        for t, n in skipped:
-            print('   %-14s %d' % (t['name'], n))
+        for name, n in SKIPPED_TOWNS:
+            print('   %-14s %d' % (name, n))
 
 
 if __name__ == '__main__':

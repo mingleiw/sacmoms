@@ -15,92 +15,32 @@
 
 <link rel="icon" href="../../assets/favicon-48.png" sizes="48x48" type="image/png" />
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600&family=Nunito:wght@400;600&display=swap" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600&family=Nunito:wght@400;600&display=swap" /></noscript>
-<link rel="stylesheet" href="../../assets/style.css?v=6c78f52695" />
-<script>document.documentElement.className += ' js';</script>
+<link rel="preload" href="../../assets/fonts/national-park.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../assets/style.css?v=7245cf81e8" />
+<script>document.documentElement.className = 'js';</script>
 </head>
 <body>
-
-<a class="skip" href="#list">Skip to places</a>
-
-<svg style="display:none" aria-hidden="true">
-  <symbol id="i-science" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="16" r="1" fill="currentColor"/><circle cx="14" cy="18" r="1.3" fill="currentColor"/></symbol>
-  <symbol id="i-zoo" viewBox="0 0 24 24"><path d="M12 20c-3.3 0-5.5-2-5.5-4.6 0-2.4 2.2-4.9 5.5-4.9s5.5 2.5 5.5 4.9C17.5 18 15.3 20 12 20Z" fill="none" stroke="currentColor" stroke-width="1.4"/><ellipse cx="5.5" cy="8.5" rx="2.2" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/><ellipse cx="18.5" cy="8.5" rx="2.2" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="15" r=".9" fill="currentColor"/><circle cx="14" cy="15" r=".9" fill="currentColor"/></symbol>
-  <symbol id="i-park" viewBox="0 0 24 24"><path d="M12 21v-5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 3 5.5 14h13L12 3Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 7.5 8.5 13h7L12 7.5Z" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.5 21v-6h5v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 9h18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
-  <symbol id="i-craft" viewBox="0 0 24 24"><path d="M3 20.5 6.5 9l8.5 8.5L3.5 21Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m14.5 6 3.5 3.5M16 3.5 20.5 8l-4 4L12 7.5l4-4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
-  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="17" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
-  <symbol id="i-pumpkin" viewBox="0 0 24 24"><path d="M12 7c-2.8 0-5 .8-6.4 2.2C4.2 10.6 3 12.8 3 15.2 3 18.5 6.6 21 12 21s9-2.5 9-5.8c0-2.4-1.2-4.6-2.6-6C17 7.8 14.8 7 12 7Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 7V3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 3.5c1.4-.7 3-.3 3.5.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12 7v14" fill="none" stroke="currentColor" stroke-width=".7" opacity=".3"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
-</svg>
-
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="../../">
-      <img class="brand-logo" src="../../assets/logo-lockup.png" width="640" height="230"
-           alt="SacMoms" />
-      <small class="brand-tag">Where to take the kids</small>
-    </a>
-    <nav class="nav"><div class="nav-drop"><button class="nav-drop-btn" type="button" aria-haspopup="true" aria-expanded="false">Explore <span class="caret" aria-hidden="true">&#9662;</span></button><div class="nav-menu" role="menu"><a href="../../places/" role="menuitem">Places</a><a href="../../classes/" role="menuitem">Classes</a><a href="../../blog/" role="menuitem">Blog</a></div></div></nav>
-  </div>
+<a class="skip" href="#top">Skip to content</a>
+<header class="wrap top">
+  <a href="../../"><img src="../../assets/logo-lockup.png" width="600" height="163" alt="SacMoms" /></a>
+  <nav aria-label="Main"><a href="../../places/">Places</a><a href="../../classes/">Classes</a><a href="../../blog/">Blog</a></nav>
 </header>
-
 <main id="top">
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <p class="post-date">Dec 28, 2026</p>
-      <h1 class="hero-title">New Year&#x27;s and early January with kids: noon countdowns, ice rinks and cranes</h1>
-    </div>
-  </section>
-  <section class="blog-post" id="list">
-    <div class="wrap">
-      <div class="post-body">
+<div class="post"><div class="label"><div class="wrap"><h1 style="--n:77"><small>Dec 28, 2026</small> New Year&#x27;s and early January with kids: noon countdowns, ice rinks and cranes</h1></div></div>
+<section class="wrap" id="list"><div class="text"><div class="post-body">
 <p>The holidays are nearly over, but school is still out and the calendar is not empty yet. Here is what is on for kids around Sacramento from New Year's Eve to mid-January, and what is closed on New Year's Day.</p><p><strong>Thursday, Dec 31: count down at noon.</strong> The Crocker Art Museum's <a href="https://www.crockerart.org/events/4908/noon-years-eve-4908" target="_blank" rel="noopener">Noon Year's Eve</a> is free for everyone, 10:15 am to 2 pm, with a puppet petting zoo, art making, a silent disco and a botanical ball drop at noon. The <a href="https://sachistorymuseum.org/noon-years-eve-2/" target="_blank" rel="noopener">Sacramento History Museum</a> runs 10 am to 1 pm with crafts, gold panning, storytimes at 10:30 and 11:30, and a balloon drop at noon. It is $5 for ages 6 and up, and free for 5 and under.</p><p><strong>More for New Year's Eve morning.</strong> The Sacramento Children's Museum in Rancho Cordova has <a href="https://sackids.org/programs/new-years-play/" target="_blank" rel="noopener">New Years PLAY!</a> from 10 am to 3 pm, with bubble stomps every hour, included with admission. The Historic Folsom Ice Rink has a <a href="https://historicfolsom.org/event/rockin-new-years-eve-at-the-historic-folsom-ice-rink/" target="_blank" rel="noopener">Noon Year's Eve skate</a> with a DJ, and suggests reserving ahead. The <a href="https://www.saczoo.org/special-events" target="_blank" rel="noopener">Sacramento Zoo</a> lists its own Noon Year's Eve too, but had not posted a time when we checked.</p><p><strong>New Year's Eve fireworks at 9 pm.</strong> Countdown on the Cobblestones in Old Sacramento is free and runs 5 to 10 pm, rain or shine. The one countdown is at 9 pm at Front and K streets, with fireworks right after and no midnight show, so small kids can see it. The district is closed to cars from 2 pm. <a href="https://sacramentocityexpress.com/2026/12/21/ring-in-2027-with-fireworks-at-old-sacramento-waterfronts-countdown-on-the-cobblestones/" target="_blank" rel="noopener">City of Sacramento</a></p><p><strong>New Year's Day: a hike, a rink or a storybook park.</strong> Folsom Lake has a guided <a href="https://www.parks.ca.gov/?page_id=500" target="_blank" rel="noopener">First Day Afternoon Hike</a>, 3 miles in about two hours and open to all ages. The hike is free, parking is $10, and you need to register. Check the listing for the start time. The <a href="https://www.downtownsac.org/downtown-sac-experiences/downtown-sacramento-ice-rink/" target="_blank" rel="noopener">Downtown Sacramento Ice Rink</a> is open 10 am to 9 pm. <a href="https://www.fairytaletown.org/plan-your-visit/" target="_blank" rel="noopener">Fairytale Town</a> opens on New Year's Day as well, weather permitting.</p><p><strong>Closed on New Year's Day.</strong> The Sacramento Children's Museum, the Crocker, the California State Railroad Museum and the California Automobile Museum are all closed on Friday, Jan 1.</p><p><strong>Saturday, Jan 2: free skating for the early birds.</strong> At the downtown rink, the first 200 skaters from 10 am skate free with the A's. Otherwise it is $15, or $8 for ages 6 and under, skates included. The rink stays up until Jan 18. <a href="https://www.downtownsac.org/downtown-sac-experiences/downtown-sacramento-ice-rink/" target="_blank" rel="noopener">Rink dates and prices</a></p><p><strong>Sunday, Jan 3: a free party at two museums.</strong> The Railroad Museum and the Sacramento History Museum host California Dreams, a family event for the new governor's inauguration, from 11 am to 3 pm with free food, entertainment and dozens of activity stations. RSVP by Jan 1. The Railroad Museum is open only for those hours that day, so save a regular train visit for another time. <a href="https://californiarailroad.museum/events/california-dreams-community-event" target="_blank" rel="noopener">Event page and RSVP</a></p><p><strong>The second weekend: fish and cranes.</strong> <a href="https://wildlife.ca.gov/Fishing/Hatcheries/Nimbus" target="_blank" rel="noopener">Nimbus Fish Hatchery</a> gives a free public tour on the second Saturday of each month at 11 am, which is Jan 9, and January is steelhead season there. On Sunday, Jan 10, Effie Yeaw Nature Center has <a href="https://www.effieyeawnature.org/event-details/meet-the-cranes" target="_blank" rel="noopener">Meet the Cranes</a>, a one-hour talk at 11 am. It is $15 and you need to register first. To see the real thing, here is our <a href="../sandhill-cranes-cosumnes-river-preserve/">sandhill crane guide</a>.</p><p><strong>Starting kindergarten in 2027?</strong> Fairytale Town's new Kinder Ready Club kicks off on Saturday, Jan 16, with the same session at 10:15 am and 12:30 pm. It is free with park admission, with sign-up on the event page. <a href="https://www.fairytaletown.org/calendar/kinder-ready-club-kickoff/2027-01-16/1/" target="_blank" rel="noopener">Kinder Ready Club</a></p><p><strong>If it rains.</strong> Our <a href="../rainy-day-indoor-museums/">rainy-day plan</a> has the big indoor spots, and the <a href="../../sacramento/#seasonal">Sacramento</a> page lists more special events for January.</p><p>Happy New Year from SacMoms.</p>
-      </div>
-      <p class="post-back"><a href="../">&larr; All posts</a></p>
-    </div>
-  </section>
+</div>
+<p><a class="pill" href="../">All posts</a></p></div></section></div>
 </main>
-
-<footer class="site-footer">
-  <div class="wrap footer-inner">
-    <p class="footer-contact"><a href="mailto:hello@sacmoms.com">Contact us</a>
-      &mdash; event tips and corrections welcome.</p>
-    <p class="footer-copy">&copy; 2026 SacMoms</p>
+<footer>
+  <div class="scene" aria-hidden="true"><i></i></div>
+  <div class="wrap">
+    <nav aria-label="Cities"><a href="../../elk-grove/">Elk Grove</a><a href="../../sacramento/">Sacramento</a><a href="../../rancho-cordova/">Rancho Cordova</a><a href="../../folsom/">Folsom</a><a href="../../citrus-heights/">Citrus Heights</a></nav>
+    <nav aria-label="More"><a href="../../places/">Places</a><a href="../../classes/">Classes</a><a href="../../blog/">Blog</a><a href="../../contact/">Contact</a></nav>
+    <p><a href="mailto:hello@sacmoms.com">hello@sacmoms.com</a> &mdash; event tips and corrections welcome.</p>
+    <p>&copy; 2026 SacMoms</p>
   </div>
 </footer>
-
-<script>
-(function () {
-  var drops = document.querySelectorAll('.nav-drop');
-  function closeAll() {
-    drops.forEach(function (d) {
-      d.classList.remove('open');
-      d.querySelector('.nav-drop-btn').setAttribute('aria-expanded', 'false');
-    });
-  }
-  drops.forEach(function (drop) {
-    var btn = drop.querySelector('.nav-drop-btn');
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var wasOpen = drop.classList.contains('open');
-      closeAll();
-      if (!wasOpen) {
-        drop.classList.add('open');
-        btn.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-  document.addEventListener('click', closeAll);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeAll();
-  });
-})();
-</script>
-
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "96be0c24d1da427b89065462a3b5fc07"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
