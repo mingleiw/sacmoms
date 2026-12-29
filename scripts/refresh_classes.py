@@ -1,33 +1,27 @@
 #!/usr/bin/env python3
 """Daily refresh of kids classes (data/classes_sac.json).
 
-Re-verifies every class against its official source page and prunes
-listings whose sessions have verifiably ended. Each class is handled
-independently: one provider's site being down never wipes another
-provider's listing.
+Drops classes whose session has ended and checks the rest against their
+official source page. Each class is handled independently: one provider's site
+being down never wipes another provider's listing.
 
 Per class:
   1. Parse the session end date from the `session` field
      ("Oct 4 - Dec 6, 2026" -> 2026-12-06; "Ongoing enrollment" -> none).
-  2. Fetch the official `source` URL (curl, retries, like the other
-     refresh scripts).
-  3. If the page is unreachable or has no usable text (JS-rendered,
-     bot-blocked), the class is kept as-is and flagged NEEDS REVIEW.
-     We never drop a listing over a fetch failure.
-  4. If the session end date is in the past:
-       - page usable and the class name is gone with no sign of an
-         upcoming session -> drop the class (reported).
-       - otherwise -> keep, flagged NEEDS REVIEW (session ended).
+  2. End date in the past -> drop it, whatever the page says. It used to be kept
+     and flagged for review, and nobody reviewed it: by late December almost
+     every class on the page had finished. build.py filters on the same date, so
+     this only keeps the file tidy.
+  3. Otherwise fetch the official `source` URL. Unreachable or unreadable
+     (JS-rendered, bot-blocked) -> keep, flagged NEEDS REVIEW. We never drop a
+     running class over a fetch failure.
 
-The script exits nonzero only on structural problems (unreadable JSON,
-nothing left to write). Individual verification failures are warnings,
-so a flaky provider site never blocks the nightly push.
+An empty list is a valid result (between seasons) and must not block the nightly
+push; the page then says there are no current sessions.
 
-Deliberately NOT auto-updated (reported for a human instead):
-  - price / schedule changes (too easy to mis-scrape; the output flags
-    classes whose session ended so prices get re-checked then anyway)
-  - new sessions for a dropped class (added via browser research, like
-    the original listings)
+Deliberately NOT automated (reported for a human instead):
+  - price / schedule / openings changes (too easy to mis-scrape)
+  - next season's sessions (added by hand from the registration sites)
 """
 import datetime as dt
 import html
@@ -52,16 +46,6 @@ MONTH_ABBR = {k[:3]: v for k, v in MONTHS.items()}
 SESSION_RE = re.compile(
     r"([A-Za-z]{3,9})\s+(\d{1,2})\s*[-\u2013\u2014]\s*"
     r"(?:([A-Za-z]{3,9})\s+)?(\d{1,2}),?\s*(\d{4})")
-
-# Language suggesting enrollment is still open / upcoming on a provider page.
-OPEN_RE = re.compile(
-    r"regist(er|ration)|enroll|upcoming|now enrolling|open for registration|"
-    r"fall 2026|winter 2026|2026[-\s]?2027", re.I)
-# A date-like mention in 2026+ (e.g. "October 4, 2026", "10/4/2026").
-FUTURE_DATE_RE = re.compile(
-    r"(January|February|March|April|May|June|July|August|September|October|"
-    r"November|December)\s+\d{1,2}(?:\s*[-,]\s*|\s*,\s*)202[67]"
-    r"|\b\d{1,2}/\d{1,2}/202[67]\b", re.I)
 
 
 def fetch(url, retries=4):
@@ -117,7 +101,8 @@ def refresh_class(cls, today):
     name = cls.get("name", "?")
     url = cls.get("source") or cls.get("registration_url") or ""
     end = session_end(cls.get("session", ""))
-    ended = end is not None and end < today
+    if end is not None and end < today:
+        return False, "session ended %s" % end.isoformat()
 
     if not url:
         return True, "no source URL; kept (NEEDS REVIEW)"
@@ -125,25 +110,14 @@ def refresh_class(cls, today):
     text = page_text(fetch(url))
     if len(text) < 1500:
         # JS-rendered, bot-blocked, or down: unverifiable, never drop.
-        why = "session ended %s" % end.isoformat() if ended else "page unverifiable"
-        return True, "%s; kept (NEEDS REVIEW)" % why
+        return True, "page unverifiable; kept (NEEDS REVIEW)"
 
     on_page = name_on_page(name, text)
-    if not ended:
-        return True, "session current through %s" % end.isoformat() if end else "ongoing; listed on source page" if on_page else "ongoing; name not found on page (layout may have changed), kept"
-
-    # Session ended: look for a renewed/upcoming session before dropping.
-    window = text
+    if end:
+        return True, "session current through %s" % end.isoformat()
     if on_page:
-        idx = text.lower().find(name.lower().split()[0])
-        window = text[max(0, idx - 1500):idx + 1500]
-    if OPEN_RE.search(window) and FUTURE_DATE_RE.search(window):
-        return True, ("session ended %s but page shows upcoming enrollment; "
-                      "kept (NEEDS REVIEW: update session dates)" % end.isoformat())
-    if on_page:
-        return True, ("session ended %s; class still named on page but no upcoming "
-                      "session found; kept (NEEDS REVIEW)" % end.isoformat())
-    return False, "session ended %s and class no longer appears on source page; DROPPED" % end.isoformat()
+        return True, "ongoing; listed on source page"
+    return True, "ongoing; name not found on page (layout may have changed), kept"
 
 
 def main():
@@ -154,9 +128,8 @@ def main():
     except (OSError, ValueError) as ex:
         print("ERROR: cannot read %s: %s" % (CLASSES_JSON, ex), file=sys.stderr)
         return 1
-    if not isinstance(classes, list) or not classes:
-        print("ERROR: %s is empty or not a list; refusing to wipe" % CLASSES_JSON,
-              file=sys.stderr)
+    if not isinstance(classes, list):
+        print("ERROR: %s is not a list" % CLASSES_JSON, file=sys.stderr)
         return 1
 
     kept, dropped, review = [], [], []
@@ -170,16 +143,13 @@ def main():
         if "NEEDS REVIEW" in note:
             review.append(cls.get("name"))
 
-    if not kept:
-        print("ERROR: every class would be dropped; refusing to wipe %s" % CLASSES_JSON,
-              file=sys.stderr)
-        return 1
-
     with open(CLASSES_JSON, "w", encoding="utf-8") as f:
         json.dump(kept, f, indent=2, ensure_ascii=False)
         f.write("\n")
     print("classes refresh: %d kept, %d dropped, %d need review" %
           (len(kept), len(dropped), len(review)))
+    if len(kept) < 5:
+        print("  NEEDS REVIEW: only %d class(es) left; add the next season's sessions" % len(kept))
     for n in review:
         print("  NEEDS REVIEW: %s" % n)
     return 0

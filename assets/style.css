@@ -84,7 +84,7 @@ p { text-wrap: pretty; }
 .m-dist, .ev-time, .day-num, .pick-dist, .filter-count { font-variant-numeric: tabular-nums; }
 
 .wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: 24px; }
-section[id] { scroll-margin-top: 80px; }
+section[id], #seasonal { scroll-margin-top: 80px; }
 
 :focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; border-radius: 4px; }
 .skip {
@@ -141,6 +141,9 @@ section[id] { scroll-margin-top: 80px; }
 .post-tease p { margin: 0; color: var(--ink-2); max-width: 60ch; }
 .post-body { max-width: 62ch; font-size: 17px; line-height: 1.65; }
 .post-body p { margin: 0 0 1.1em; }
+/* The site-wide reset strips links bare, which hid them in running text. */
+.post-body a, .post-back a { color: var(--sea); text-decoration: underline; text-underline-offset: 2px; }
+.post-body a:hover, .post-back a:hover { color: var(--ink); text-decoration-thickness: 2px; }
 .post-back { margin: 28px 0 0; }
 
 @media (max-width: 560px) {
@@ -193,6 +196,8 @@ section[id] { scroll-margin-top: 80px; }
 
 /* ---------- Freshness ---------- */
 .fresh { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); margin: 8px 0 0; }
+.fresh-closed .fresh-dot { background: var(--ink-2); }
+.fresh-notice { font-size: 13px; font-weight: 600; margin: 8px 0 0; }
 .fresh-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
 
 /* ---------- Zip error ---------- */
@@ -606,10 +611,7 @@ html:not(.js) .ev-blurb { -webkit-line-clamp: none; line-clamp: none; overflow: 
 /* Dim the picture and the accent colour, not the text: whole-card opacity took
    the words down to 2.6:1. Everything left is ink-2 or darker, 4.5:1 or more. */
 .event.is-ended .ev-media { opacity: .5; filter: grayscale(1); }
-.event.is-ended .ev-time, .event.is-ended .ev-body h3,
-.class-card.is-ended h3, .class-card.is-ended .cl-schedule { color: var(--ink-2); }
-.class-card.is-ended .cl-register { background: var(--ink-2); }
-.cl-ended { font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--sky-2); padding: 2px 12px; border-radius: 999px; }
+.event.is-ended .ev-time, .event.is-ended .ev-body h3 { color: var(--ink-2); }
 .ev-tag.ev-ended { background: var(--sky-2); color: var(--ink-2); }
 
 /* ---- Link-styled button (the "See tomorrow" prompt) ---- */

@@ -1,0 +1,181 @@
+"""Guards for listings that went stale on the live site. Stdlib only:
+
+    python3 -m unittest discover tests
+"""
+import contextlib
+import datetime
+import io
+import os
+import sys
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT, os.path.join(ROOT, 'scripts')]
+
+import build
+import refresh_attraction_events as attractions
+import refresh_classes
+import refresh_scm_events as scm
+
+
+def on(iso):
+    """Run the build's date logic as if today were iso."""
+    return mock.patch.object(build, 'today_iso', lambda: iso)
+
+
+def quiet(fn, *a):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return fn(*a)
+
+
+def ev(title, date='2027-01-09', **k):
+    return dict({'title': title, 'date': date, 'venue': 'Nature Center', 'source': 'https://x/' + title}, **k)
+
+
+class Availability(unittest.TestCase):
+    def test_closures_and_full_events_are_dropped(self):
+        for title in ('Closed for Winter Hours', 'Owl Walk - SOLD OUT', 'Storytime (Cancelled)',
+                      'Camp: Waitlist Only', 'No Storytime', 'Holiday Closure'):
+            self.assertEqual(quiet(build.drop_unavailable, [ev(title)]), [], title)
+
+    def test_ordinary_events_are_kept(self):
+        for title in ('Closed Captioned Movie', 'Full Moon Walk', 'Enclosed Garden Tour', 'Toddler Storytime'):
+            self.assertEqual(len(quiet(build.drop_unavailable, [ev(title)])), 1, title)
+
+    def test_full_event_takes_its_hand_added_copy_with_it(self):
+        copy = ev('Owling Adventure', source='https://elsewhere/')
+        full = ev('Owling Adventure!', unavailable='sold out')
+        other_day = ev('Owling Adventure', date='2027-02-09')
+        self.assertEqual(quiet(build.drop_unavailable, [copy, full, other_day]), [other_day])
+
+    def test_effie_yeaw_registration_status(self):
+        def rec(kind, status, sold):
+            return '"registration":{"type":%d,"status":%d,"x":{"soldOut":%s}}' % (kind, status, sold)
+        f = attractions.eync_unavailable
+        self.assertEqual(f(rec(2, 5, 'false')), '')
+        self.assertEqual(f(rec(1, 3, 'true')), '')   # RSVP events always say soldOut
+        self.assertEqual(f(rec(2, 5, 'true')), 'sold out')
+        for status in (1, 2, 4):
+            self.assertTrue(f(rec(2, status, 'false')))
+        self.assertIsNone(f('{}'))
+
+    def test_fairytale_closure_notices_are_skipped(self):
+        self.assertTrue(attractions.FT_SKIP.search('Closed for Winter Hours'))
+        self.assertFalse(attractions.FT_SKIP.search('Story Time'))
+
+
+class Weekly(unittest.TestCase):
+    def test_program_months(self):
+        weekly = r'every tuesday'
+        self.assertEqual(scm.program_months(
+            'Hi. This August, September, October, and November, every Tuesday kids are free! See you in May.',
+            weekly), [8, 9, 10, 11])
+        self.assertIsNone(scm.program_months('Kids may play free every Tuesday.', weekly))
+        self.assertEqual(scm.program_months('This program has ended.', weekly), [])
+
+    def test_season_and_skipped_dates(self):
+        e = {'day': 5, 'months': [1], 'skip': ['2027-01-01']}
+        runs = lambda d: build.weekly_runs(e, datetime.date.fromisoformat(d))
+        self.assertFalse(runs('2027-01-01'))
+        self.assertTrue(runs('2027-01-08'))
+        self.assertFalse(runs('2027-01-09'))
+        self.assertFalse(runs('2027-02-05'))
+
+    def test_jsonld_leaves_out_skipped_dates(self):
+        e = ev('Play', day=5, skip=['2027-01-01'])
+        del e['date']
+        week = {'2027-01-0%d' % i for i in range(1, 8)}
+        self.assertEqual(build.events_jsonld([e], {'name': 'X'}, week), '')
+
+
+class Classes(unittest.TestCase):
+    ROWS = [{'name': 'a', 'session': 'Jan 5 – Jan 26, 2027'},
+            {'name': 'b', 'session': 'Feb 1 – Mar 29, 2027'},
+            {'name': 'c', 'session': 'Ongoing enrollment'}]
+
+    def test_ended_classes_leave_page_and_count(self):
+        with on('2027-01-27'), mock.patch.object(build, 'CLASSES', self.ROWS):
+            page = build.classes_page('https://x/')
+        self.assertEqual(page.count('<article class="class-card"'), 2)
+        self.assertIn('id="clTotal">2 classes<', page)
+        self.assertIn('Showing all 2 classes<', page)
+
+    def test_last_day_still_counts(self):
+        with on('2027-01-26'):
+            self.assertEqual(len(build.current_classes(self.ROWS)), 3)
+
+    def test_page_survives_having_no_classes(self):
+        with on('2030-01-01'), mock.patch.object(build, 'CLASSES', self.ROWS[:2]):
+            page = build.classes_page('https://x/')
+            self.assertEqual(build.page_problems('classes', page), [])
+        self.assertIn('No current sessions', page)
+
+    def test_unreadable_session_aborts(self):
+        with self.assertRaises(SystemExit):
+            build.current_classes([{'name': 'x', 'session': 'Winter 2027'}])
+
+    def test_nightly_refresh_drops_ended_without_fetching(self):
+        with mock.patch.object(refresh_classes, 'fetch', side_effect=AssertionError):
+            keep, _ = refresh_classes.refresh_class(self.ROWS[0], datetime.date(2027, 1, 27))
+        self.assertFalse(keep)
+
+
+class Seasonal(unittest.TestCase):
+    TOWN = {'name': 'Sacramento', 'lat': 38.58, 'lon': -121.49}
+
+    def groups(self, *events):
+        return build.group_seasonal([dict(e, city='Sacramento', lat=38.58, lon=-121.49) for e in events], self.TOWN)
+
+    def test_season_comes_from_the_date(self):
+        for date, season in (('2027-01-12', 'winter'), ('2026-12-01', 'winter'), ('2027-03-01', 'spring'),
+                             ('2027-08-31', 'summer'), ('2026-09-01', 'fall')):
+            self.assertEqual(build.season_for({'date': date, 'seasonal': 'fall'}), season)
+        self.assertEqual(build.season_for({'date': '2026-10-01', 'seasonal': 'halloween'}), 'halloween')
+
+    def test_two_seasons_share_one_anchor(self):
+        out = build.seasonal_section_html(self.groups(
+            ev('A', '2027-02-20', seasonal='winter', group='a'),
+            ev('B', '2027-03-20', seasonal='winter', group='b')), 'Sacramento')
+        self.assertEqual(out.count('id="seasonal"'), 1)
+        self.assertIn('seasonal-winter', out)
+        self.assertIn('seasonal-spring', out)
+
+    def test_slides_expire_with_their_event(self):
+        slide = [{'group': 'g', 'title': 'Skate', 'venue': 'V', 'alt': ''}]
+        dated = [ev('Skate', d, seasonal='winter', group='g') for d in ('2027-01-23', '2027-01-31')]
+        with mock.patch.object(build, 'load', lambda _: slide):
+            with on('2027-01-24'):
+                (s,) = build.carousel_slides(dated)
+                self.assertEqual((s['ends'], s['when']), ('2027-01-31', 'Jan 31'))
+            with on('2027-02-01'):
+                self.assertEqual(quiet(build.carousel_slides, dated), [])
+        self.assertEqual(build.carousel_html([]), '')
+
+
+class Output(unittest.TestCase):
+    def test_page_problems(self):
+        with on('2027-01-10'):
+            for page in ('<a id="x"></a><b id="x"></b>',
+                         '<i data-ends="2027-01-09"></i>',
+                         'var EVENTS = [{"title": "Closed for Winter Hours"}];',
+                         '<script type="application/ld+json">\n[{"@type": "Event", "name": "Walk (Sold Out)"}]\n</script>',
+                         '<b id="clTotal">3 classes</b>'):
+                self.assertTrue(build.page_problems('p', page), page)
+            self.assertEqual(build.page_problems('p', '<i id="x" data-ends="2027-01-10"></i>'), [])
+
+    def test_place_notices_and_closures_expire(self):
+        p = dict(build.load('places.json')[-1], status='closed', reopens='2027-02-05',
+                 last_checked='2026-12-28', notice={'text': 'Bike park shut.', 'until': '2027-01-04'})
+        with on('2027-01-04'):
+            card = build.place_card(p)
+            self.assertIn('Closed for the season &middot; reopens Feb 5, 2027', card)
+            self.assertIn('Bike park shut.', card)
+        with on('2027-02-05'):
+            card = build.place_card(p)
+            self.assertNotIn('Closed for the season', card)
+            self.assertNotIn('Bike park shut.', card)
+
+
+if __name__ == '__main__':
+    unittest.main()

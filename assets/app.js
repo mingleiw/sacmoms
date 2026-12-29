@@ -368,10 +368,17 @@
   for (var i = 0; i < 7; i++) {
     var d = new Date(today); d.setDate(today.getDate() + i); week.push(d);
   }
+  /* Weekly events can sit out part of the year (months) or single dates (skip).
+     Same rule as weekly_runs() in build.py. */
+  function runsOn(e, d) {
+    return e.day === d.getDay() &&
+      (!e.months || e.months.indexOf(d.getMonth() + 1) !== -1) &&
+      (!e.skip || e.skip.indexOf(ymd(d)) === -1);
+  }
   function countFor(d) {
     var n = 0, y = ymd(d);
     for (var k = 0; k < EVENTS.length; k++)
-      if (EVENTS[k].day === d.getDay() || EVENTS[k].date === y) n++;
+      if (runsOn(EVENTS[k], d) || EVENTS[k].date === y) n++;
     return n;
   }
 
@@ -494,7 +501,7 @@
   function render() {
     var d = week[picked];
     var now = new Date();
-    var list = EVENTS.filter(function (e) { return e.day === d.getDay() || e.date === ymd(d); })
+    var list = EVENTS.filter(function (e) { return runsOn(e, d) || e.date === ymd(d); })
                      .filter(evMatches)
                      .sort(function (a, b) {
                        /* Upcoming sessions first, ended ones last. */
@@ -762,6 +769,11 @@
   }
 
   document.querySelectorAll('.seasonal-grid').forEach(function (grid) {
+    /* Drop cards that ended since the last build. */
+    grid.querySelectorAll('.seasonal-card').forEach(function (c) {
+      if (c.getAttribute('data-ends') < ymd(new Date())) grid.removeChild(c);
+    });
+    if (!grid.children.length) grid.closest('.seasonal').hidden = true;
     grid.addEventListener('click', function (ev) {
       if (ev.target.closest('a')) return;
       var card = ev.target.closest('.seasonal-card');
