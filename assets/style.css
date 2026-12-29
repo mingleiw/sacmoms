@@ -60,9 +60,12 @@ button, summary, label { cursor: pointer; }
 .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The script decides which day to open on, so what it fills waits for it
-   instead of jumping. If it never arrives, everything shows anyway. */
+   instead of jumping, and no photo is fetched for a tile it is about to hide.
+   If it never arrives, everything shows anyway. */
 .js:not(.on) .wait { animation: show 0s 3s both; }
+.js:not(.on) .wait .pic img { animation: fetch 0s 3s both; }
 @keyframes show { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes fetch { from { display: none; } to { display: block; } }
 
 /* ---- Header ---- */
 .top { display: flex; align-items: center; justify-content: space-between; height: 52px; }
