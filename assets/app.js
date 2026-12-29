@@ -1,154 +1,379 @@
-/* Shared by every city page.
+/* The site's one script. Every page is complete HTML without it. It adds the
+   choosing: a day, filters, distance from where you are, details in a dialog.
 
-   Distances are baked into each card's data-dist at build time (from the
-   town centre), so the page works with JavaScript off. When the user shares
-   their location, distances recompute from their actual position and
-   everything re-sorts. */
-
+   build.py writes the markup it reads:
+     .group            a heading with its .tiles; .day[data-date] is one day's events
+     .tile             an event or a place, with data-mi and data-at (distance),
+                       data-age, data-env, data-free, data-t (start-end), data-lib
+     #days             the days to pick from: a week, or a calendar's weeks (.cal)
+   Until it finishes, .wait keeps what it fills hidden, so nothing jumps. */
 (function () {
-  if (typeof TOWN === 'undefined') return;
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
 
-  var cards   = [].slice.call(document.querySelectorAll('#cards .card'));
-  var countEl = document.getElementById('count');
-  var emptyEl = document.getElementById('empty');
-  var resetEl = document.getElementById('reset');
-  var cardsEl = document.getElementById('cards');
+  function all(sel, el) { return [].slice.call((el || document).querySelectorAll(sel)); }
+  function attr(el, name) { return el.getAttribute('data-' + name) || ''; }
+  function make(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function decode(s) { try { return decodeURIComponent(s); } catch (e) { return ''; } }
+  function pad(n) { return ('0' + n).slice(-2); }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dateOf(iso) { return new Date(iso + 'T00:00:00'); }
+  function plus(iso, n) { var d = dateOf(iso); d.setDate(d.getDate() + n); return ymd(d); }
+  function longDate(iso) {
+    var d = dateOf(iso);
+    return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate();
+  }
 
-  var state = { age: 'all', env: 'all' };
-  /* Event-filter state lives here, next to the place filters, so the hash
-     helpers below can reach it. The week IIFE reads and mutates this same
-     object through window._sacmoms.estate. */
-  var estate = { age: 'all', env: 'all', dist: 'all' };
-  var userLoc = null;
+  var main = document.querySelector('main');
+  var today = ymd(new Date());
+  var strip = document.getElementById('days');
+  var calendar = strip && strip.classList.contains('cal');
+  var sheet = document.getElementById('sheet');
+  var details = document.getElementById('details');
+  if (!window.HTMLDialogElement) sheet = details = null;   /* tiles stay plain links */
 
-  /* Filters ride in the URL hash so refresh, bookmarking and sharing keep
-     the selection: #list?age=0-2&env=indoor&eage=3-5&eenv=outdoor&edist=10.
-     Place filters use age/env; event filters use the e-prefixed variants.
-     Params attach to any base (#today, #weekend, #list). Written with
-     replaceState: no scroll jump, no hashchange, no interference with the
-     week section's handlers. */
-  var VALID_FILTERS = { age: ['all', '0-2', '3-5', '6-9', '10+'],
-                        env: ['all', 'indoor', 'outdoor'],
-                        eage: ['all', '0-2', '3-5', '6-9', '10+'],
-                        eenv: ['all', 'indoor', 'outdoor'],
-                        edist: ['all', '10', '20'] };
-  function readFilterHash() {
-    var re = /[?&](age|env)=([^&#]*)/g, t;
-    while ((t = re.exec(location.hash)) !== null) {
-      var v = decodeURIComponent(t[2]);
-      if (VALID_FILTERS[t[1]].indexOf(v) !== -1) state[t[1]] = v;
+  /* A tab left open overnight would go on calling yesterday today. */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && ymd(new Date()) !== today) location.reload();
+  });
+
+  /* Over: after 8pm, when organisers are closed, or once a published end time
+     has passed. Without an end time we never guess. */
+  function isOver(t, date) {
+    var now = new Date(), end = attr(t, 't').split('-')[1];
+    if (date !== today) return date < today;
+    return now.getHours() >= 20 || !!end && end <= pad(now.getHours()) + ':' + pad(now.getMinutes());
+  }
+
+  /* What ended since the last build goes before anything is counted. */
+  all('[data-ends]').forEach(function (t) {
+    var ends = attr(t, 'ends'), plate = t.querySelector('.plate');
+    if (ends && isOver(t, ends)) t.remove();
+    else if (ends === today && plate) plate.textContent = plate.textContent.replace(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b/, 'Today');
+  });
+  all('#seasonal, #list > .group').forEach(function (s) { if (!s.querySelector('.tile')) s.hidden = true; });
+  /* A city page shows seven days, and is built with a couple to spare. */
+  all('.day').forEach(function (day) {
+    var date = attr(day, 'date');
+    if (date < today || !calendar && date > plus(today, 6)) day.remove();
+  });
+
+  /* ---- Distance: from the town, or from you once you say where you are ---- */
+  var loc = null;
+  try { loc = JSON.parse(localStorage.getItem('owtk.loc')); } catch (e) {}
+
+  function miles(t) {
+    var at = attr(t, 'at').split(',');
+    if (!loc || !at[1]) return t.hasAttribute('data-mi') ? +attr(t, 'mi') : null;
+    var r = Math.PI / 180, a = Math.sin((at[0] - loc.lat) * r / 2), b = Math.sin((at[1] - loc.lon) * r / 2);
+    return 7917.6 * Math.asin(Math.sqrt(a * a + Math.cos(loc.lat * r) * Math.cos(at[0] * r) * b * b));
+  }
+  function showMiles(d) { return (d < 10 ? Math.max(d, 0.1).toFixed(1) : Math.round(d)) + '\u00a0mi'; }
+  function writeMiles(t) {
+    var el = t.querySelector('.mi'), d = miles(t);
+    if (!el) return;
+    el.hidden = d === null;
+    if (d !== null) el.textContent = showMiles(d);
+  }
+
+  /* ---- Filters: one set for events and places. Unset means any. ---- */
+  var state = {};
+  function option(key, value) {
+    return sheet && all('input', sheet).filter(function (i) { return i.name === key && i.value === value && value; })[0];
+  }
+  /* Kept in the address (#list?age=0-2&env=indoor), so a refresh or a shared
+     link keeps them. Older links used eage, eenv and edist for events. */
+  location.hash.replace(/[?&]e?(age|env|dist|free)=([^&#]*)/g, function (_, key, value) {
+    value = decode(value);
+    if (option(key, value)) state[key] = value;
+  });
+  function matches(t) {
+    var env = attr(t, 'env'), d;
+    if (state.age && attr(t, 'age').split(' ').indexOf(state.age) < 0) return false;
+    /* An unknown setting never hides an event: missing data is not a no. */
+    if (state.env && env && env.split(' ').indexOf(state.env) < 0) return false;
+    if (state.free && !attr(t, 'free')) return false;
+    if (state.dist) {
+      d = miles(t);
+      if (d === null || d > +state.dist) return false;
     }
+    return true;
   }
-  /* Event filters ride in the same hash under e-prefixed params, so they
-     survive refresh exactly like the place filters: ?eage=3-5&eenv=outdoor&edist=10 */
-  var EV_PARAM = { eage: 'age', eenv: 'env', edist: 'dist' };
-  function readEventFilterHash() {
-    var re = /[?&](eage|eenv|edist)=([^&#]*)/g, t;
-    while ((t = re.exec(location.hash)) !== null) {
-      var v = decodeURIComponent(t[2]);
-      if (VALID_FILTERS[t[1]].indexOf(v) !== -1) estate[EV_PARAM[t[1]]] = v;
-    }
-  }
-  function filterQuery() {
-    var q = [];
-    if (state.age !== 'all') q.push('age=' + encodeURIComponent(state.age));
-    if (state.env !== 'all') q.push('env=' + encodeURIComponent(state.env));
-    if (estate.age !== 'all') q.push('eage=' + encodeURIComponent(estate.age));
-    if (estate.env !== 'all') q.push('eenv=' + encodeURIComponent(estate.env));
-    if (estate.dist !== 'all') q.push('edist=' + encodeURIComponent(estate.dist));
-    return q.length ? '?' + q.join('&') : '';
-  }
-  function syncHash(base) {
-    var m = /^#([^?]*)/.exec(location.hash || '');
-    var b = base || (m && m[1]) || 'list';
-    if (b.indexOf('event=') === 0) return;  /* dialog owns the hash while open */
-    try { history.replaceState(null, '', '#' + b + filterQuery()); } catch (e) {}
-  }
-  readFilterHash();
-  readEventFilterHash();
 
-  try {
-    var seg = location.pathname.replace(/\/+$/, '').split('/').pop();
-    if (seg) localStorage.setItem('owtk.city', seg);
-  } catch (e) {}
+  function filtered() { return Object.keys(state).length > 0; }
 
-  try {
-    var saved = localStorage.getItem('owtk.loc');
-    if (saved) userLoc = JSON.parse(saved);
-  } catch (e) {}
+  /* ---- Lists ---- */
+  function by(key) {
+    return function (a, b) { return a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0; };
+  }
 
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  /* Sort, filter and shorten one group. Returns how many it has to offer. */
+  function arrange(group) {
+    var box = group.querySelector('.tiles'), date = attr(group, 'date'), seen = {}, ok, live, limit, more, rest, far;
+    var open = group.hasAttribute('data-open') || calendar && date === picked;
+    if (!box) return 0;
+    var items = all('.tile', box).map(function (t, i) {
+      var d = miles(t);
+      t.order = t.order || i + 1;   /* as built, to go back to */
+      writeMiles(t);
+      return {
+        el: t, order: t.order, d: d === null ? 99 : d, far: Math.round(d) > 10, title: t.querySelector('h3').textContent,
+        time: attr(t, 't') || '99', over: date && isOver(t, date) ? 1 : 0
+      };
     });
-  }
-
-  function haversine(lat1, lon1, lat2, lon2) {
-    var R = 3958.8, r = Math.PI / 180;
-    var dla = (lat2 - lat1) * r, dlo = (lon2 - lon1) * r;
-    var a = Math.sin(dla / 2) * Math.sin(dla / 2) +
-            Math.cos(lat1 * r) * Math.cos(lat2 * r) *
-            Math.sin(dlo / 2) * Math.sin(dlo / 2);
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  }
-
-  function showMiles(d) {
-    return d < 10 ? String(Math.round(d * 10) / 10) : String(Math.round(d));
-  }
-
-  function cardDist(card) {
-    if (userLoc) {
-      var lat = +card.getAttribute('data-lat');
-      var lon = +card.getAttribute('data-lon');
-      if (lat && lon) return haversine(userLoc.lat, userLoc.lon, lat, lon);
+    ok = items.sort(by('order')).filter(function (x) { return matches(x.el); });
+    live = ok.filter(function (x) { return !x.over; }).length;
+    if (date) {
+      /* Which to show first: what is nearest, one of each title before any
+         repeats. Library sessions count as six miles farther, because every
+         weekday has several and they would push out everything else. */
+      ok.forEach(function (x) { x.score = x.d + (attr(x.el, 'lib') ? 6 : 0); });
+      ok.sort(by('score'));
+      ok.forEach(function (x) { x.turn = seen[x.title] = (seen[x.title] || 0) + 1; });
+      ok.sort(function (a, b) { return a.over - b.over || a.turn - b.turn || a.score - b.score; });
+    } else if (loc) ok.sort(by('d'));
+    /* What has ended waits behind the button, unless that is all there is. */
+    limit = Math.min(+window.getComputedStyle(box).getPropertyValue('--show') || 99, live || 99);
+    rest = ok.splice(open ? ok.length : limit);
+    /* Then in time order, with some held back to the end: repeats of a title on a
+       city page; on a calendar's open day, which is long, what is far away. */
+    if (date) {
+      ok.forEach(function (x) { x.back = (calendar ? open && x.far : x.turn > 1) ? 1 : 0; });
+      ok.sort(function (a, b) { return a.over - b.over || a.back - b.back || by('time')(a, b) || a.score - b.score; });
     }
-    return +card.getAttribute('data-dist');
-  }
 
-  function sortCards() {
-    cards.sort(function (a, b) { return cardDist(a) - cardDist(b); });
-    cards.forEach(function (c) {
-      var mi = showMiles(cardDist(c));
-      var el = c.querySelector('.m-dist');
-      if (el) el.textContent = mi + ' mi';
-      cardsEl.appendChild(c);
+    items.forEach(function (x) { x.el.hidden = true; });
+    far = box.querySelector('.far');
+    if (far) far.remove();
+    ok.forEach(function (x, i) {
+      x.el.hidden = false;
+      x.el.classList.toggle('over', !!x.over);
+      if (calendar && i && x.back && !x.over && !ok[i - 1].back) box.appendChild(make('p', 'far', 'Over 10 miles away'));
+      box.appendChild(x.el);
     });
-  }
-
-  /* Seasonal cards are server-rendered and, unlike events, never rebuilt from a
-     payload -- so a location change has to re-rank and relabel them in place. */
-  function sortSeasonal() {
-    document.querySelectorAll('.seasonal-grid').forEach(function (grid) {
-      var items = [].slice.call(grid.querySelectorAll('.seasonal-card'));
-      items.sort(function (a, b) { return cardDist(a) - cardDist(b); });
-      items.forEach(function (c) {
-        var el = c.querySelector('.ev-dist');
-        if (el) el.textContent = showMiles(cardDist(c)) + ' mi';
-        grid.appendChild(c);
+    more = group.querySelector('.expand');
+    if (!more && rest.length) {
+      more = make('button', 'pill expand');
+      more.type = 'button';
+      more.addEventListener('click', function () {
+        var had = all('.tile:not([hidden])', box);
+        group.setAttribute('data-open', '');
+        arrange(group);
+        all('.tile:not([hidden]) h3 a', box).some(function (a) {
+          if (had.indexOf(a.closest('.tile')) < 0) { a.focus({ preventScroll: true }); return true; }
+          return false;
+        });
       });
+      group.appendChild(more);
+    }
+    if (more) {
+      more.hidden = !rest.length;
+      more.textContent = rest.length + (rest.every(function (x) { return x.over; }) ? ' ended' : ' more');
+    }
+    return live;
+  }
+
+  /* ---- Days ---- */
+  var cells = strip ? all('[data-date]', strip) : [];
+  var picked = today, page = 0;
+
+  function days() { return all('.day'); }
+  function dayName(date) {
+    var d = dateOf(date);
+    return date === today ? 'Today' : date === plus(today, 1) ? 'Tomorrow'
+      : DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate();
+  }
+
+  /* A city page shows the picked day, and the days after it only while there is
+     little to show. A calendar shows two weeks from the picked date. */
+  function showDays() {
+    var tiles = 0, shown = 0;
+    days().forEach(function (day) {
+      var date = attr(day, 'date'), none = day.querySelector('.none'), n;
+      var on = date >= picked && (calendar ? shown < 14 : tiles < 4);
+      if (on) {
+        n = arrange(day);
+        on = n || date === picked;
+        tiles += n;
+        shown += 1;
+      }
+      day.hidden = !on;
+      if (!on) return;
+      day.querySelector('h2').textContent = dayName(date);
+      if (!none) { none = make('p', 'none'); day.insertBefore(none, day.children[1]); }
+      none.hidden = !!day.querySelector('.tile:not([hidden])');
+      none.textContent = filtered() && day.querySelector('.tile') ? 'Nothing matches.' : 'Nothing listed.';
+    });
+    cells.forEach(function (c, i) {
+      var on = attr(c, 'date') === picked;
+      if (on) c.setAttribute('aria-current', 'true');
+      else c.removeAttribute('aria-current');
+      if (on) {
+        strip.style.setProperty('--i', calendar ? i % 7 : cells.filter(function (o) { return !o.hidden; }).indexOf(c));
+        strip.style.setProperty('--r', calendar ? Math.floor(i / 7) - firstWeek - page * 3 : 0);
+      }
+    });
+    if (calendar) strip.classList.toggle('away', !cells.some(function (c) { return !c.hidden && c.hasAttribute('aria-current'); }));
+  }
+
+  function pick(date) {
+    picked = date;
+    if (calendar) {
+      addLater();
+      cells.forEach(function (c, i) {
+        if (attr(c, 'date') === date) page = Math.floor((Math.floor(i / 7) - firstWeek) / 3);
+      });
+      turnPage(0);
+    }
+    showDays();
+  }
+
+  /* Dates past the first two weeks wait in a <template> until one is picked. */
+  function addLater() {
+    var later = document.querySelector('template');
+    if (!later) return;
+    document.getElementById('events').appendChild(later.content);
+    later.remove();
+    hint();
+  }
+
+  var firstWeek = 0;
+  function turnPage(step) {
+    var pages = Math.ceil((cells.length / 7 - firstWeek) / 3), on, a, b;
+    page = Math.max(0, Math.min(pages - 1, page + step));
+    on = cells.filter(function (c, i) {
+      var row = Math.floor(i / 7) - firstWeek;
+      c.hidden = row < page * 3 || row >= page * 3 + 3;
+      return !c.hidden;
+    });
+    a = dateOf(attr(on[0], 'date'));
+    b = dateOf(attr(on[on.length - 1], 'date'));
+    document.querySelector('.pager b').textContent = MONTHS[a.getMonth()].slice(0, 3) + ' ' + a.getDate() + ' – ' +
+      MONTHS[b.getMonth()].slice(0, 3) + ' ' + b.getDate();
+    all('.pager button').forEach(function (x) { x.disabled = +attr(x, 'step') < 0 ? !page : page === pages - 1; });
+  }
+
+  function weekend() {
+    var d = dateOf(today).getDay();
+    return d === 0 || d === 6 ? today : plus(today, 6 - d);
+  }
+
+  if (strip) {
+    cells.forEach(function (c, i) {
+      var date = attr(c, 'date'), n = calendar ? +attr(c, 'n') : all('#d-' + date + ' .tile').length;
+      if (date <= today) firstWeek = Math.floor(i / 7);
+      if (date === today && !calendar) c.firstElementChild.textContent = 'Today';
+      if (!calendar) c.hidden = date < today || date > plus(today, 6);
+      if (date < today || c.hidden) c.removeAttribute('href');
+      else if (c.nodeName === 'A') {
+        c.href = '#d-' + date;
+        c.setAttribute('aria-label', (date === today ? 'Today, ' : '') + longDate(date) + ', ' + (n ? plural(n, 'event') : 'nothing listed'));
+      }
+    });
+    strip.addEventListener('click', function (e) {
+      var c = e.target.closest('a[href]');
+      if (!c) return;
+      e.preventDefault();
+      pick(attr(c, 'date'));
+      saveHash(picked);
+      document.getElementById('status').textContent = longDate(picked);
+    });
+    if (calendar) {
+      if (!days().length) addLater();
+      turnPage(0);
+      all('.pager button').forEach(function (b) {
+        b.addEventListener('click', function () { turnPage(+attr(b, 'step')); showDays(); });
+      });
+    }
+    /* Open on today, or on the next day with something still to come. */
+    days().some(function (day) {
+      var date = attr(day, 'date');
+      if (!all('.tile', day).some(function (t) { return !isOver(t, date); })) return false;
+      picked = date;
+      return true;
     });
   }
 
+  /* ---- Everything that depends on the filters or the location ---- */
+  function count(sel) {
+    return all(sel).filter(function (t) {
+      var day = t.closest('.day');
+      return matches(t) && !(day && isOver(t, attr(day, 'date')));
+    }).length;
+  }
+  function chip(text, clear) {
+    var b = make('button', 'chip', text);
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Remove filter: ' + text);
+    b.addEventListener('click', function () {
+      clear();
+      update();
+      document.querySelector('[data-sheet]').focus();
+    });
+    document.getElementById('active').appendChild(b);
+  }
+  function label(key) {
+    var text = option(key, state[key]).nextElementSibling.textContent;
+    return key === 'dist' ? 'Within ' + text : key === 'age' ? 'Ages ' + text : text;
+  }
+
+  function render() {
+    var active = document.getElementById('active'), none = document.getElementById('none'), places = 0, n = 0, found = [];
+    if (strip) showDays();
+    all('.group:not(.day)').forEach(function (g) {
+      if (!g.querySelector('.tile')) return;
+      n = arrange(g);
+      g.hidden = !n;
+      places += n;
+    });
+    all('#seasonal .tile').forEach(writeMiles);
+    all('[data-set]').forEach(function (b) {
+      var set = attr(b, 'set').split('=');
+      b.setAttribute('aria-pressed', set[1] ? state[set[0]] === set[1] : !state.env && !state.free);
+    });
+    if (!active) return;
+
+    active.textContent = '';
+    Object.keys(state).forEach(function (key) { chip(label(key), function () { delete state[key]; }); });
+    if (loc) chip('Near ' + (loc.zip || 'you'), function () { setLoc(null); });
+    active.parentNode.classList.toggle('has', !!active.firstChild);
+    all('[data-sheet]').forEach(function (b) { b.classList.toggle('set', filtered()); });
+    if (none) none.hidden = !!places;
+
+    if (strip) found.push(plural(count('.day .tile'), 'event'));
+    if (places || !strip) found.push(plural(places, 'place'));
+    document.getElementById('go').textContent = 'Show ' + found.join(', ');
+    document.getElementById('nearNote').textContent = loc ? 'Sorted by distance from ' + (loc.zip || 'you') + '.'
+      : attr(main, 'name') ? 'Now: the middle of ' + attr(main, 'name') + '.' : '';
+    all('[data-f="dist"]').forEach(function (f) { f.hidden = !loc && !attr(main, 'name'); });
+    return found.join(', ');
+  }
+  function update() {
+    document.getElementById('status').textContent = render();
+    saveHash();
+  }
+
+  function query() {
+    return Object.keys(state).map(function (k) { return k + '=' + encodeURIComponent(state[k]); }).join('&');
+  }
+  function saveHash(base) {
+    var q = query();
+    if (details && details.open) return;
+    if (base === undefined) base = location.hash.slice(1).split('?')[0];
+    history.replaceState(null, '', location.pathname + location.search +
+      (base || q ? '#' + (base || 'list') + (q ? '?' + q : '') : ''));
+  }
+
+  /* ---- The filter sheet ---- */
+  /* 942xx zips are state offices and PO boxes, all downtown. */
   var ZIPS = {
-    '94203':[38.382,-121.443],'94204':[38.581,-121.494],'94205':[38.581,-121.494],
-    '94206':[38.581,-121.494],'94207':[38.581,-121.494],'94208':[38.581,-121.494],
-    '94209':[38.581,-121.494],'94211':[38.581,-121.494],'94229':[38.581,-121.494],
-    '94230':[38.581,-121.494],'94232':[38.581,-121.494],'94234':[38.581,-121.494],
-    '94235':[38.581,-121.494],'94236':[38.581,-121.494],'94237':[38.581,-121.494],
-    '94239':[38.581,-121.494],'94240':[38.581,-121.494],'94244':[38.581,-121.494],
-    '94245':[38.581,-121.494],'94247':[38.581,-121.494],'94248':[38.581,-121.494],
-    '94249':[38.581,-121.494],'94252':[38.581,-121.494],'94254':[38.581,-121.494],
-    '94256':[38.581,-121.494],'94257':[38.581,-121.494],'94258':[38.581,-121.494],
-    '94259':[38.581,-121.494],'94261':[38.581,-121.494],'94262':[38.581,-121.494],
-    '94263':[38.581,-121.494],'94267':[38.581,-121.494],'94268':[38.581,-121.494],
-    '94269':[38.581,-121.494],'94271':[38.581,-121.494],'94273':[38.581,-121.494],
-    '94274':[38.581,-121.494],'94277':[38.581,-121.494],'94278':[38.581,-121.494],
-    '94279':[38.581,-121.494],'94280':[38.581,-121.494],'94282':[38.581,-121.494],
-    '94283':[38.581,-121.494],'94284':[38.581,-121.494],'94285':[38.581,-121.494],
-    '94287':[38.581,-121.494],'94288':[38.581,-121.494],'94289':[38.581,-121.494],
-    '94290':[38.581,-121.494],'94291':[38.581,-121.494],'94293':[38.581,-121.494],
-    '94294':[38.581,-121.494],'94295':[38.581,-121.494],'94296':[38.581,-121.494],
-    '94297':[38.581,-121.494],'94298':[38.581,-121.494],'94299':[38.581,-121.494],
     '95608':[38.636,-121.328],'95609':[38.605,-121.337],'95610':[38.686,-121.273],
     '95611':[38.686,-121.273],'95615':[38.357,-121.568],'95621':[38.677,-121.309],
     '95624':[38.437,-121.302],'95626':[38.686,-121.472],'95628':[38.625,-121.260],
@@ -184,648 +409,217 @@
     '95668':[38.820,-121.377],'95674':[38.793,-121.512]
   };
 
-  function buildLocPrompt() {
-    var locBar = document.getElementById('locBar');
-    if (!locBar) return;
+  function setLoc(value) {
+    loc = value;
+    if (!loc && !attr(main, 'name')) delete state.dist;
+    try {
+      if (loc) localStorage.setItem('owtk.loc', JSON.stringify(loc));
+      else localStorage.removeItem('owtk.loc');
+    } catch (e) {}
+  }
 
-    if (userLoc) {
-      var label = userLoc.zip
-        ? '<svg class="loc-ico" aria-hidden="true"><use href="#i-pin"/></svg> Using zip code ' + esc(userLoc.zip)
-        : '<svg class="loc-ico" aria-hidden="true"><use href="#i-pin"/></svg> Using your location';
-      locBar.innerHTML = '<span class="loc-status">' + label + '</span>' +
-        '<button class="loc-clear-btn">Reset</button>';
-      locBar.querySelector('.loc-clear-btn').addEventListener('click', function () {
-        userLoc = null;
-        try { localStorage.removeItem('owtk.loc'); } catch (e) {}
-        sortCards();
-        sortSeasonal();
-        apply();
-        buildLocPrompt();
-        if (typeof reRenderEvents === 'function') reRenderEvents();
+  if (sheet) {
+    all('[data-sheet]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        all('input[type=radio]', sheet).forEach(function (i) { i.checked = i.value === (state[i.name] || ''); });
+        sheet.showModal();
       });
-    } else {
-      var html = '';
-      if ('geolocation' in navigator) {
-        html += '<button class="loc-btn">' +
-          '<svg class="loc-ico" aria-hidden="true"><use href="#i-pin"/></svg> Use my location</button>' +
-          '<span class="loc-or">or</span>';
+    });
+    sheet.addEventListener('change', function (e) {
+      if (e.target.type !== 'radio') return;
+      if (e.target.value) state[e.target.name] = e.target.value;
+      else delete state[e.target.name];
+      update();
+    });
+
+    var zip = document.getElementById('zip'), note = document.getElementById('nearNote');
+    document.getElementById('near').addEventListener('submit', function (e) {
+      var code = zip.value.replace(/\D/g, ''), at = /^942/.test(code) ? [38.581, -121.494] : ZIPS[code];
+      e.preventDefault();
+      if (code.length === 5 && at) {
+        zip.removeAttribute('aria-invalid');
+        setLoc({ lat: at[0], lon: at[1], zip: code });
+        update();
+      } else {
+        zip.setAttribute('aria-invalid', 'true');
+        note.textContent = code.length === 5 ? code + ' isn’t covered yet. Try a Sacramento County zip.' : 'Enter a five-digit zip.';
+        zip.focus();
       }
-      html += '<form class="zip-form">' +
-        '<input class="zip-input" type="text" inputmode="numeric" pattern="[0-9]{5}"' +
-        ' maxlength="5" placeholder="Zip code" aria-label="Zip code">' +
-        '<button class="loc-btn zip-go" type="submit">Go</button>' +
-        '</form>';
-      locBar.innerHTML = html;
-
-      var geoBtn = locBar.querySelector('.loc-btn:not(.zip-go)');
-      if (geoBtn) geoBtn.addEventListener('click', requestLocation);
-
-      var zipInp = locBar.querySelector('.zip-input');
-      zipInp.addEventListener('input', function () {
-        zipInp.classList.remove('zip-err');
-        zipInp.removeAttribute('aria-invalid');
-        var old = locBar.querySelector('.zip-error');
-        if (old) old.remove();
-      });
-
-      locBar.querySelector('.zip-form').addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        var inp = locBar.querySelector('.zip-input');
-        var code = (inp.value || '').replace(/\D/g, '');
-        if (code.length !== 5) { inp.focus(); return; }
-        var coords = ZIPS[code];
-        if (!coords) {
-          /* Keep what they typed, explain the coverage, offer the city list. */
-          inp.classList.add('zip-err');
-          inp.setAttribute('aria-invalid', 'true');
-          var err = locBar.querySelector('.zip-error');
-          if (!err) {
-            err = document.createElement('p');
-            err.className = 'zip-error';
-            err.setAttribute('role', 'alert');
-            locBar.querySelector('.zip-form').appendChild(err);
-          }
-          err.innerHTML = '&ldquo;' + esc(code) + '&rdquo; isn&rsquo;t covered yet &mdash; ' +
-            'we serve Sacramento County zips. Try one near Sacramento, Rancho Cordova, ' +
-            'Folsom, Citrus Heights or Elk Grove, or ' +
-            '<a href="../">pick your city &rarr;</a>';
-          inp.focus();
-          return;
-        }
-        applyLocation({ lat: coords[0], lon: coords[1], zip: code });
-      });
-    }
-  }
-
-  function applyLocation(loc) {
-    userLoc = loc;
-    try { localStorage.setItem('owtk.loc', JSON.stringify(userLoc)); } catch (e) {}
-    sortCards();
-    sortSeasonal();
-    apply();
-    buildLocPrompt();
-    if (typeof reRenderEvents === 'function') reRenderEvents();
-  }
-
-  function requestLocation() {
-    var locBar = document.getElementById('locBar');
-    var btn = locBar ? locBar.querySelector('.loc-btn:not(.zip-go)') : null;
-    if (btn) { btn.textContent = 'Locating…'; btn.disabled = true; }
-
-    navigator.geolocation.getCurrentPosition(
-      function (pos) {
-        applyLocation({ lat: pos.coords.latitude, lon: pos.coords.longitude });
-      },
-      function () {
-        if (btn) { btn.textContent = 'Location unavailable'; btn.disabled = true; }
-      },
-      { enableHighAccuracy: false, timeout: 8000 }
-    );
-  }
-
-  // Expose for the events IIFE to call
-  window._sacmoms = { userLoc: function () { return userLoc; }, haversine: haversine,
-                      showMiles: showMiles, esc: esc, filterQuery: filterQuery,
-                      syncHash: syncHash, estate: estate };
-
-  function matches(card) {
-    for (var k in state) {
-      if (state[k] === 'all') continue;
-      if ((card.getAttribute('data-' + k) || '').split(/\s+/).indexOf(state[k]) === -1) return false;
-    }
-    return true;
-  }
-
-  function apply() {
-    var n = 0;
-    cards.forEach(function (c) { var ok = matches(c); c.hidden = !ok; if (ok) n++; });
-    var filtered = state.age !== 'all' || state.env !== 'all';
-    countEl.textContent = filtered ? n + (n === 1 ? ' place' : ' places') + ' match'
-                                   : 'Showing all ' + n + ' places';
-    emptyEl.hidden = n !== 0;
-    resetEl.hidden = !filtered;
-    document.querySelectorAll('[data-group]').forEach(function (g) {
-      var key = g.getAttribute('data-group');
-      g.querySelectorAll('.chip').forEach(function (b) {
-        b.classList.toggle('is-on', b.getAttribute('data-v') === state[key]);
-      });
+    });
+    document.getElementById('geo').hidden = !navigator.geolocation;
+    document.getElementById('geo').addEventListener('click', function () {
+      note.textContent = 'Finding you…';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        setLoc({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+        update();
+      }, function () { note.textContent = 'Location is unavailable. Try a zip code.'; }, { timeout: 8000 });
     });
   }
 
-  document.querySelectorAll('[data-group]').forEach(function (g) {
-    var key = g.getAttribute('data-group');
-    g.addEventListener('click', function (e) {
-      var btn = e.target.closest('.chip');
-      if (!btn || !g.contains(btn)) return;
-      state[key] = btn.getAttribute('data-v');
-      apply();
-      syncHash();
+  all('[data-set]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var set = attr(b, 'set').split('=');
+      delete state.env;
+      delete state.free;
+      if (set[1]) state[set[0]] = set[1];
+      update();
     });
   });
-
-  resetEl.addEventListener('click', function () {
-    state = { age: 'all', env: 'all' };
-    apply();
-    syncHash();
-  });
-
-  /* The "Places" quick link must not drop the filter params, so it scrolls
-     manually and rewrites the hash instead of navigating. */
-  document.querySelectorAll('a.quick-link[href="#list"]').forEach(function (a) {
-    a.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      var sec = document.getElementById('list');
-      if (sec) {
-        try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-        catch (e) { sec.scrollIntoView(); }
-      }
-      syncHash('list');
-    });
-  });
-
-  if (userLoc) { sortCards(); sortSeasonal(); }
-  buildLocPrompt();
-  apply();
-})();
-
-/* ---- This week ---- */
-(function () {
-  var stripEl = document.getElementById('daystrip');
-  var evEl    = document.getElementById('events');
-  var weekMt  = document.getElementById('weekEmpty');
-  if (!stripEl || !evEl || typeof EVENTS === 'undefined') return;
-
-  var DAYS  = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  var SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-  function ymd(d) {
-    return d.getFullYear() + '-' +
-      ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-  }
-
-  var today = new Date(); today.setHours(0, 0, 0, 0);
-  var week = [];
-  for (var i = 0; i < 7; i++) {
-    var d = new Date(today); d.setDate(today.getDate() + i); week.push(d);
-  }
-  /* Weekly events can sit out part of the year (months) or single dates (skip).
-     Same rule as weekly_runs() in build.py. */
-  function runsOn(e, d) {
-    return e.day === d.getDay() &&
-      (!e.months || e.months.indexOf(d.getMonth() + 1) !== -1) &&
-      (!e.skip || e.skip.indexOf(ymd(d)) === -1);
-  }
-  function countFor(d) {
-    var n = 0, y = ymd(d);
-    for (var k = 0; k < EVENTS.length; k++)
-      if (runsOn(EVENTS[k], d) || EVENTS[k].date === y) n++;
-    return n;
-  }
-
-  var picked = 0;
-  for (var w = 0; w < week.length; w++) {
-    if (countFor(week[w])) { picked = w; break; }
-  }
-
-  var sm = window._sacmoms || {};
-  function esc(s) {
-    if (sm.esc) return sm.esc(s);
-    return String(s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-    });
-  }
-
-  function showMiles(d) {
-    return d < 10 ? String(Math.round(d * 10) / 10) : String(Math.round(d));
-  }
-
-  function hhmm(t) {
-    var p = t.split(':'), h = +p[0], m = p[1], ap = h >= 12 ? 'pm' : 'am';
-    h = h % 12; if (h === 0) h = 12;
-    return m === '00' ? h + ' ' + ap : h + ':' + m + ' ' + ap;
-  }
-
-  function evDist(e) {
-    var loc = sm.userLoc ? sm.userLoc() : null;
-    if (loc && e.lat && e.lon) return sm.haversine(loc.lat, loc.lon, e.lat, e.lon);
-    if (e.dist !== undefined) return e.dist;
-    return null;
-  }
-
-  function evDistLabel(e) {
-    var loc = sm.userLoc ? sm.userLoc() : null;
-    if (loc && e.lat && e.lon) return '';  // from user, no "from X" suffix
-    return ' from ' + TOWN.name;
-  }
-
-  function strip() {
-    stripEl.innerHTML = '';
-    week.forEach(function (d, i) {
-      var b = document.createElement('button');
-      b.className = 'day' + (i === picked ? ' is-on' : '');
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', i === picked ? 'true' : 'false');
-      b.setAttribute('aria-controls', 'events');
-      var label = i === 0 ? 'Today' : (i === 1 ? 'Tomorrow' : SHORT[d.getDay()]);
-      var n = countFor(d);
-      b.innerHTML = '<span class="day-name">' + label + '</span>' +
-                    '<span class="day-num">' + d.getDate() + '</span>' +
-                    (n ? '<span class="day-dot" aria-hidden="true"></span>' : '');
-      b.setAttribute('aria-label', label + ' ' + d.getDate() + ', ' +
-                     (n ? n + (n === 1 ? ' event' : ' events') : 'nothing listed'));
-      b.addEventListener('click', function () { picked = i; strip(); render(); });
-      stripEl.appendChild(b);
-    });
-  }
-
-  var shown = [];
-
-  /* ---- Event filters: age / setting / distance. These apply only to the
-     week section; the place filters above apply only to places. Each set is
-     labelled with its scope so the boundary is obvious. ---- */
-  /* Shared event-filter state, owned by the places IIFE (see window._sacmoms).
-     Same object reference, so chip clicks here are visible to filterQuery(). */
-  var estate = (window._sacmoms && window._sacmoms.estate) ||
-               { age: 'all', env: 'all', dist: 'all' };
-  var evCountEl = document.getElementById('evCount');
-
-  function paintEventChips() {
-    document.querySelectorAll('[data-egroup]').forEach(function (g) {
-      var key = g.getAttribute('data-egroup');
-      g.querySelectorAll('.chip').forEach(function (b) {
-        b.classList.toggle('is-on', b.getAttribute('data-v') === estate[key]);
-      });
-    });
-  }
-
-  function evMatches(e) {
-    if (estate.age !== 'all') {
-      var tags = (e.age_tags || '0-2 3-5 6-9 10+').split(' ');
-      if (tags.indexOf(estate.age) === -1) return false;
-    }
-    /* Unknown setting never hides an event: missing data is not a "no". */
-    if (estate.env !== 'all' && e.env && e.env !== estate.env) return false;
-    if (estate.dist !== 'all') {
-      var ed = evDist(e);
-      if (ed === null || !(ed <= +estate.dist)) return false;
-    }
-    return true;
-  }
-
-  document.querySelectorAll('[data-egroup]').forEach(function (g) {
-    var key = g.getAttribute('data-egroup');
-    g.addEventListener('click', function (ev) {
-      var btn = ev.target.closest('.chip');
-      if (!btn || !g.contains(btn)) return;
-      estate[key] = btn.getAttribute('data-v');
-      paintEventChips();
-      render();
-      if (window._sacmoms && window._sacmoms.syncHash) window._sacmoms.syncHash();
-    });
-  });
-  paintEventChips();
-
-  /* An event counts as ended only when the organiser published an end time
-     and it has passed. Without an end time we never guess. */
-  function evEnded(e, now) {
-    if (picked !== 0) return false;
-    /* After 8pm local, organisers are closed — everything today is done. */
-    if (now.getHours() >= 20) return true;
-    if (!e.until) return false;
-    var p = e.until.split(':');
-    var end = new Date(week[0]);
-    end.setHours(+p[0], +p[1], 0, 0);
-    return now > end;
-  }
-
-  function render() {
-    var d = week[picked];
-    var now = new Date();
-    var list = EVENTS.filter(function (e) { return runsOn(e, d) || e.date === ymd(d); })
-                     .filter(evMatches)
-                     .sort(function (a, b) {
-                       /* Upcoming sessions first, ended ones last. */
-                       var ea = evEnded(a, now) ? 1 : 0, eb = evEnded(b, now) ? 1 : 0;
-                       if (ea !== eb) return ea - eb;
-                       var ta = a.time || '99:99', tb = b.time || '99:99';
-                       return ta < tb ? -1 : (ta > tb ? 1 : 0);
-                     });
-    shown = list;
-
-    evEl.innerHTML = list.map(function (e, i) {
-      var when = e.time ? hhmm(e.time) + (e.until ? ' – ' + hhmm(e.until) : '') : '';
-      var dist = evDist(e);
-      var distChip = dist !== null
-        ? '<span class="ev-tag ev-dist">' + esc(showMiles(dist)) + ' mi</span>'
-        : '';
-      var ended = evEnded(e, now);
-      var media = e.photo
-        ? '<div class="ev-media"><img class="ev-img" src="' + esc(e.photo) + '" alt="" loading="lazy" width="400" height="300"></div>'
-        : '';
-      return '<article class="event' + (ended ? ' is-ended' : '') + '" data-i="' + i + '">' +
-        '<div class="ev-time' + (when ? '' : ' ev-time-unknown') + '">' +
-          (when ? esc(when) : esc(e.timeLabel || 'Time not confirmed')) + '</div>' +
-        media +
-        '<div class="ev-body">' +
-          '<h3>' + esc(e.title) + '</h3>' +
-          '<p class="ev-where">' + esc(e.venue) + ', ' + esc(e.city) + '</p>' +
-          '<p class="ev-blurb">' + esc(e.blurb) + '</p>' +
-          '<div class="ev-foot">' +
-            (ended ? '<span class="ev-tag ev-ended">Ended</span>' : '') +
-            distChip +
-            '<span class="ev-tag">' + esc(e.ages) + '</span>' +
-            '<button class="ev-more" type="button">Details</button>' +
-            '<a class="map" href="https://www.google.com/maps/search/?api=1&query=' +
-              encodeURIComponent(e.venue + ' ' + e.city) + '" target="_blank" rel="noopener">Directions</a>' +
-            (e.source ? '<a class="ev-src" href="' + esc(e.source) + '" target="_blank" rel="noopener">Official listing</a>' : '') +
-          '</div>' +
-        '</div></article>';
-    }).join('');
-
-    var filtered = estate.age !== 'all' || estate.env !== 'all' || estate.dist !== 'all';
-    if (evCountEl) {
-      evCountEl.textContent = filtered
-        ? list.length + (list.length === 1 ? ' event' : ' events') + ' match'
-        : '';
-    }
-
-    var when = picked === 0 ? 'today' : (picked === 1 ? 'tomorrow' : 'on ' + DAYS[d.getDay()]);
-    weekMt.innerHTML = '';
-    if (list.length === 0) {
-      weekMt.hidden = false;
-      var nxt = -1;
-      for (var j = 1; j < week.length; j++) {
-        var idx = (picked + j) % week.length;
-        if (countFor(week[idx])) { nxt = idx; break; }
-      }
-      weekMt.textContent = filtered
-        ? 'Nothing matches those event filters — try loosening one.'
-        : 'Nothing listed ' + when + '.' +
-          (nxt > -1 ? ' Next up: ' + (nxt === 0 ? 'today' : nxt === 1 ? 'tomorrow' : DAYS[week[nxt].getDay()]) + '.' : '');
-    } else if (picked === 0 && list.every(function (e) { return evEnded(e, now); })) {
-      /* Today is over: say so plainly and offer tomorrow. */
-      weekMt.hidden = false;
-      var tn = countFor(week[1]);
-      weekMt.innerHTML = 'That\u2019s everything for today.' +
-        (tn ? ' ' + tn + (tn === 1 ? ' event' : ' events') + ' tomorrow.' : '') +
-        ' <button type="button" class="linklike" id="seeTomorrow">See tomorrow &rarr;</button>';
-      var st = weekMt.querySelector('#seeTomorrow');
-      if (st) st.addEventListener('click', function () { pickDay(1, true); });
-    } else {
-      weekMt.hidden = true;
-    }
-  }
-
-  // Expose so the places IIFE can trigger a re-render after geolocation
-  window.reRenderEvents = function () { render(); };
 
   /* ---- Details ---- */
-  var dlg    = document.getElementById('evDialog');
-  var detail = document.getElementById('evDetail');
-
-  function keyFor(e) {
-    return (e.date || 'w' + e.day) + '-' +
-      String(e.title + '-' + e.venue).toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+  function button(text, href) {
+    var a = make('a', '', text);
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
   }
 
-  function longDate(e) {
-    var d = e.date ? new Date(e.date + 'T00:00:00') : week[picked];
-    return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' +
-      ['January','February','March','April','May','June','July',
-       'August','September','October','November','December'][d.getMonth()];
+  /* Google Calendar's own link. Times are the organiser's local times. Without
+     an end time it holds one hour, as Google does; without a time, the day. */
+  function calendarUrl(t, date, title, where) {
+    var time = attr(t, 't').split('-'), day = date.replace(/-/g, ''), dates, h;
+    if (time[0]) {
+      h = +time[0].slice(0, 2);
+      dates = day + 'T' + time[0].replace(':', '') + '00/' + day + 'T' +
+        (time[1] || pad((h + 1) % 24) + time[0].slice(2)).replace(':', '') + '00';
+    } else dates = day + '/' + plus(date, 1).replace(/-/g, '');
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) +
+      '&dates=' + dates + '&ctz=America/Los_Angeles&details=' +
+      encodeURIComponent(t.querySelector('.more p').textContent + '\n\n' + t.querySelector('h3 a').href) +
+      '&location=' + encodeURIComponent(where);
   }
-  var returnHash = '';  /* hash to restore when the event dialog closes */
 
-  /* Google Calendar template link for "Add to calendar". Times are the
-     organiser's local times, pinned with ctz=America/Los_Angeles. Without an
-     end time we hold one hour, the same default Google itself uses. */
-  function calUrl(e) {
-    var base = 'https://calendar.google.com/calendar/render?action=TEMPLATE';
-    var day = e.date ? e.date : ymd(week[picked]);
-    var dt = day.replace(/-/g, '');
-    var dates;
-    if (e.time) {
-      var t0 = e.time.replace(':', '');
-      var t1;
-      if (e.until) {
-        t1 = e.until.replace(':', '');
-      } else {
-        var p = e.time.split(':');
-        t1 = ('0' + ((+p[0] + 1) % 24)).slice(-2) + p[1];
-      }
-      dates = dt + 'T' + t0 + '00/' + dt + 'T' + t1 + '00';
-    } else {
-      var d0 = new Date(day + 'T00:00:00');
-      d0.setDate(d0.getDate() + 1);
-      dates = dt + '/' + ymd(d0).replace(/-/g, '');
+  function share(b, t, title) {
+    var url = location.origin + location.pathname + '#' + t.id;
+    if (navigator.share) navigator.share({ title: title, url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Link copied'; }, function () {});
+  }
+
+  var opened = '', pushed = false;   /* whose details, and did opening them add a history entry? */
+
+  function openTile(t, push) {
+    var day = t.closest('.day'), date = day && attr(day, 'date');
+    var title = t.querySelector('h3').textContent, img = t.querySelector('img');
+    var pic = document.getElementById('dPic'), thumbs = document.getElementById('dThumbs');
+    var body = document.getElementById('dBody'), buttons, where, b;
+
+    document.getElementById('dTitle').textContent = title;
+    pic.hidden = !img;
+    if (img) pic.src = img.src;
+    thumbs.textContent = '';
+    attr(t, 'gallery').split(',').filter(String).forEach(function (src, i) {
+      var th = make('button'), im = make('img');
+      th.type = 'button';
+      th.setAttribute('aria-label', 'Photo ' + (i + 1));
+      im.src = src;
+      im.alt = '';
+      th.appendChild(im);
+      th.addEventListener('click', function () { pic.src = im.src; });
+      thumbs.appendChild(th);
+    });
+
+    body.textContent = '';
+    if (date) body.appendChild(make('p', 'when', longDate(date) + ' · ' + t.querySelector('.plate').textContent));
+    [].forEach.call(t.children, function (c) {
+      if (!c.matches('.pic, .plate, h3')) body.appendChild(c.cloneNode(true));
+    });
+    buttons = body.querySelector('.acts');
+    if (date) {
+      where = t.querySelector('p').textContent;
+      if (where.indexOf(attr(t, 'city')) < 0) where += ', ' + attr(t, 'city');
+      buttons = make('div', 'acts');
+      buttons.appendChild(button('Directions', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(where)));
+      buttons.appendChild(button('Official listing', t.querySelector('h3 a').href));
+      buttons.appendChild(button('Add to calendar', calendarUrl(t, date, title, where)));
+      body.appendChild(buttons);
+      body.appendChild(make('p', 'fine', 'Schedules change, so check the listing before you set out.'));
     }
-    return base +
-      '&text=' + encodeURIComponent(e.title) +
-      '&dates=' + dates +
-      '&ctz=America/Los_Angeles' +
-      '&details=' + encodeURIComponent((e.blurb ? e.blurb + '\n\n' : '') + (e.source || '')) +
-      '&location=' + encodeURIComponent(e.venue + ', ' + e.city);
+    b = make('button', '', 'Share');
+    b.type = 'button';
+    b.addEventListener('click', function () { share(b, t, title); });
+    buttons.appendChild(b);
+
+    opened = t.id;
+    pushed = push;
+    if (push) history.pushState(null, '', '#' + t.id + (filtered() ? '?' + query() : ''));
+    if (!details.open) details.showModal();
+    details.scrollTop = 0;
   }
 
-  function openDetail(e, push) {
-    if (!dlg || !detail) return;
-    var when = e.time ? hhmm(e.time) + (e.until ? ' – ' + hhmm(e.until) : '')
-                      : (e.timeLabel || 'Time not confirmed');
-    var dist = evDist(e);
-    var label = evDistLabel(e);
-    detail.innerHTML =
-      '<h3 id="evDialogTitle">' + esc(e.title) + '</h3>' +
-      (e.photo ? '<div class="d-media"><img class="d-img" src="' + esc(e.photo) +
-        '" alt="" loading="lazy" width="800" height="450"></div>' : '') +
-      '<p class="d-when">' + esc(longDate(e)) + ' · ' + esc(when) + '</p>' +
-      '<p class="d-where">' + esc(e.venue) + ', ' + esc(e.city) + '</p>' +
-      (e.blurb ? '<p class="d-blurb">' + esc(e.blurb) + '</p>' : '') +
-      '<div class="d-tags">' +
-        (dist === null ? '' :
-          '<span class="ev-tag ev-dist">' + esc(showMiles(dist)) + ' mi' + esc(label) + '</span>') +
-        '<span class="ev-tag">' + esc(e.ages) + '</span></div>' +
-      '<div class="d-acts">' +
-        '<a class="map" href="https://www.google.com/maps/search/?api=1&query=' +
-          encodeURIComponent(e.venue + ' ' + e.city) +
-          '" target="_blank" rel="noopener">Directions</a>' +
-        (e.source ? '<a class="ev-src" href="' + esc(e.source) +
-          '" target="_blank" rel="noopener">Official listing</a>' : '') +
-        '<button type="button" class="ev-share">Share</button>' +
-        '<a class="ev-cal" href="' + calUrl(e) + '" target="_blank" rel="noopener">Add to calendar</a>' +
-      '</div>';
-    var shareBtn = detail.querySelector('.ev-share');
-    if (shareBtn) shareBtn.addEventListener('click', function () {
-      var url = location.origin + location.pathname + '#event=' + keyFor(e);
-      if (navigator.share) {
-        navigator.share({ title: e.title, url: url }).catch(function () {});
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () {
-          shareBtn.textContent = 'Link copied';
-        }, function () {});
-      }
+  if (details) {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('.tile h3 a');
+      if (!a || !a.closest('.tile').querySelector('.more') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      openTile(a.closest('.tile'), true);
     });
-    if (push) {
-      /* Keep the filter params on the dialog hash so they survive open/close. */
-      returnHash = location.hash;
-      var fq = (window._sacmoms && window._sacmoms.filterQuery)
-        ? window._sacmoms.filterQuery() : '';
-      try { history.pushState(null, '', '#event=' + keyFor(e) + fq); } catch (err) {}
-    }
-    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); }
-    else { dlg.setAttribute('open', ''); }
-  }
-
-  if (dlg) {
-    dlg.addEventListener('close', function () {
-      if (location.hash.indexOf('#event=') === 0) {
-        /* Restore where they were; a shared #event= link falls back to #list. */
-        var fq = (window._sacmoms && window._sacmoms.filterQuery)
-          ? window._sacmoms.filterQuery() : '';
-        var rh = (returnHash && returnHash.indexOf('#event=') !== 0)
-          ? returnHash : ('#list' + fq);
-        try { history.replaceState(null, '', rh); } catch (e) {}
-      }
+    details.addEventListener('close', function () {
+      if (pushed) {
+        pushed = false;
+        history.back();
+      } else if (hashId() === opened) saveHash('');
     });
-    dlg.addEventListener('click', function (ev) {
-      if (ev.target === dlg) dlg.close();
-    });
-  }
-
-  evEl.addEventListener('click', function (ev) {
-    if (ev.target.closest('a')) return;
-    var art = ev.target.closest('.event');
-    if (!art) return;
-    var e = shown[+art.getAttribute('data-i')];
-    if (e) openDetail(e, true);
-  });
-
-  /* ---- Seasonal cards: same dialog, built from the card's own markup. ----
-     The card carries everything: title, when, where, blurb, a hidden fuller
-     details paragraph, the main photo and a data-gallery list of extra
-     photos. No calendar link here -- a seasonal group spans several days with
-     different check-in times, so one calendar entry would be wrong for most
-     of them. Share copies the card's own anchor, which the banner links to. */
-  function openSeasonalDetail(card) {
-    if (!dlg || !detail) return;
-    var txt = function (sel) {
-      var el = card.querySelector(sel);
-      return el ? el.textContent : '';
-    };
-    var img = card.querySelector('.sc-img');
-    var mainPhoto = img ? img.getAttribute('src') : '';
-    var gallery = (card.getAttribute('data-gallery') || '')
-      .split(',').map(function (s) { return s.trim(); })
-      .filter(function (s) { return s; });
-    var srcLink = card.querySelector('.ev-src');
-    var mapLink = card.querySelector('.map');
-    var tagsHtml = [].slice.call(card.querySelectorAll('.sc-foot .ev-tag'))
-      .map(function (el) {
-        return '<span class="ev-tag' +
-          (el.classList.contains('ev-dist') ? ' ev-dist' : '') + '">' +
-          esc(el.textContent) + '</span>';
-      }).join('');
-    detail.innerHTML =
-      '<h3 id="evDialogTitle">' + esc(txt('h3')) + '</h3>' +
-      (mainPhoto ? '<div class="d-media"><img class="d-img" id="dMainImg" src="' + esc(mainPhoto) +
-        '" alt="" loading="lazy" width="800" height="450"></div>' : '') +
-      (gallery.length ? '<div class="d-gallery">' +
-        gallery.map(function (src) {
-          return '<img src="' + esc(src) + '" alt="" loading="lazy" data-full="' + esc(src) + '">';
-        }).join('') + '</div>' : '') +
-      '<p class="d-when">' + esc(txt('.sc-when')) + '</p>' +
-      '<p class="d-where">' + esc(txt('.sc-where')) + '</p>' +
-      (txt('.sc-blurb') ? '<p class="d-blurb">' + esc(txt('.sc-blurb')) + '</p>' : '') +
-      (txt('.sc-details') ? '<p class="d-blurb">' + esc(txt('.sc-details')) + '</p>' : '') +
-      '<div class="d-tags">' + tagsHtml + '</div>' +
-      '<div class="d-acts">' +
-        (mapLink ? '<a class="map" href="' + esc(mapLink.getAttribute('href')) +
-          '" target="_blank" rel="noopener">Directions</a>' : '') +
-        (srcLink ? '<a class="ev-src" href="' + esc(srcLink.getAttribute('href')) +
-          '" target="_blank" rel="noopener">Official listing</a>' : '') +
-        '<button type="button" class="ev-share">Share</button>' +
-      '</div>';
-    var mainImg = detail.querySelector('#dMainImg');
-    detail.querySelectorAll('.d-gallery img').forEach(function (thumb) {
-      thumb.addEventListener('click', function () {
-        if (mainImg) mainImg.src = thumb.getAttribute('data-full');
-        detail.querySelectorAll('.d-gallery img').forEach(function (t) { t.classList.remove('is-on'); });
-        thumb.classList.add('is-on');
+    all('dialog').forEach(function (d) {
+      d.addEventListener('click', function (e) {
+        if (e.target === d || e.target.closest('[data-close]')) d.close();
       });
     });
-    var shareBtn = detail.querySelector('.ev-share');
-    if (shareBtn) shareBtn.addEventListener('click', function () {
-      var url = location.origin + location.pathname + '#' + card.getAttribute('id');
-      if (navigator.share) {
-        navigator.share({ title: txt('h3'), url: url }).catch(function () {});
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () {
-          shareBtn.textContent = 'Link copied';
-        }, function () {});
-      }
-    });
-    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); }
-    else { dlg.setAttribute('open', ''); }
+  }
+  function hint() {
+    if (details) all('.tile h3 a').forEach(function (a) { a.setAttribute('aria-haspopup', 'dialog'); });
   }
 
-  document.querySelectorAll('.seasonal-grid').forEach(function (grid) {
-    /* Drop cards that ended since the last build. */
-    grid.querySelectorAll('.seasonal-card').forEach(function (c) {
-      if (c.getAttribute('data-ends') < ymd(new Date())) grid.removeChild(c);
-    });
-    if (!grid.children.length) grid.closest('.seasonal').hidden = true;
-    grid.addEventListener('click', function (ev) {
-      if (ev.target.closest('a')) return;
-      var card = ev.target.closest('.seasonal-card');
-      if (card) openSeasonalDetail(card);
-    });
-  });
-
+  /* The address can name a day (#2027-01-02, #today, #weekend) or something to
+     open: #event=..., #place=... or a coming-up event's own name. */
+  function hashId() { return decode(location.hash.slice(1)).split('?')[0]; }
   function fromHash() {
-    var m = /^#event=([^?&#]+)/.exec(location.hash);
-    if (!m) return;
-    for (var i = 0; i < EVENTS.length; i++) {
-      if (keyFor(EVENTS[i]) === m[1]) {
-        if (EVENTS[i].date) {
-          for (var j = 0; j < week.length; j++) {
-            if (ymd(week[j]) === EVENTS[i].date) { picked = j; break; }
-          }
-        }
-        strip(); render();
-        openDetail(EVENTS[i], false);
+    var id = hashId(), t, day, name;
+    var date = id === 'today' ? today : id === 'weekend' ? weekend() : id.replace(/^d-/, '');
+    /* Closing a dialog lands here too. Redrawing then would lose the focus. */
+    if (date !== picked && cells.some(function (c) { return c.href && attr(c, 'date') === date; })) pick(date);
+    if (details && id) {
+      if (calendar && /^event=/.test(id)) addLater();
+      t = document.getElementById(id);
+      if (!t && /^event=/.test(id)) {
+        /* It has passed, or the link is to a weekly event: open the next one. */
+        name = id.replace(/^event=(w\d|[\d-]{10})/, '');
+        t = all('.day .tile').filter(function (x) { return x.id.slice(16) === name; })[0];
+      }
+      if (t && t.classList.contains('tile')) {
+        day = t.closest('.day');
+        if (day && attr(day, 'date') !== picked) pick(attr(day, 'date'));
+        openTile(t, false);
         return;
       }
     }
-  }
-
-  window.addEventListener('hashchange', function () {
-    if (location.hash.indexOf('#event=') === 0) fromHash();
-    else if (dlg && dlg.open) dlg.close();
-  });
-
-  /* ---- Quick links: #today / #weekend pick the day and jump to this section ---- */
-  function pickDay(i, smooth) {
-    picked = i; strip(); render();
-    var sec = stripEl.closest ? stripEl.closest('section') : null;
-    if (sec) {
-      try { sec.scrollIntoView({behavior: smooth ? 'smooth' : 'auto', block: 'start'}); }
-      catch (e) { sec.scrollIntoView(); }
+    if (details && details.open) {
+      pushed = false;
+      details.close();
     }
   }
-  function weekendIndex() {
-    var dow = today.getDay();
-    return (dow === 0 || dow === 6) ? 0 : 6 - dow;  /* Sat/Sun -> today, else upcoming Saturday */
-  }
-  function applyQuickHash(smooth) {
-    var bridge = window._sacmoms || {};
-    if (/^#today(\?|$)/.test(location.hash)) { pickDay(0, smooth); if (bridge.syncHash) bridge.syncHash('today'); return true; }
-    if (/^#weekend(\?|$)/.test(location.hash)) { pickDay(weekendIndex(), smooth); if (bridge.syncHash) bridge.syncHash('weekend'); return true; }
-    return false;
-  }
-  window.addEventListener('hashchange', function () { applyQuickHash(true); });
 
-  strip();
+  /* ---- Classes ---- */
+  function classes() {
+    var cards = all('.class-card'), want = {}, n = 0;
+    all('select[data-for]').forEach(function (s) { want[attr(s, 'for')] = s.value; });
+    cards.forEach(function (c) {
+      c.hidden = !!(want.sport && attr(c, 'sport') !== want.sport || want.city && attr(c, 'city') !== want.city);
+      if (!c.hidden) n += 1;
+    });
+    function text(k) { return k + (k === 1 ? ' class' : ' classes'); }
+    document.querySelector('#clTotal').textContent = text(n);
+    document.querySelector('#clCount').textContent = n === cards.length ? 'Showing all ' + text(n) : 'Showing ' + n + ' of ' + text(cards.length);
+    document.querySelector('#clEmpty').hidden = !!n;
+  }
+
+  if (document.querySelector('#clTotal')) {
+    all('select[data-for]').forEach(function (s) { s.addEventListener('change', classes); });
+    classes();
+  }
+  hint();
   render();
   fromHash();
-  applyQuickHash(false);
+  window.addEventListener('hashchange', fromHash);
+  document.documentElement.className += ' on';
 })();

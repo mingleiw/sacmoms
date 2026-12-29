@@ -15,664 +15,103 @@
 
 <link rel="icon" href="../assets/favicon-48.png" sizes="48x48" type="image/png" />
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="../assets/style.css?v=db0dc7735b" />
-<script>document.documentElement.className += ' js';</script>
+<link rel="preload" href="../assets/fonts/national-park.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/style.css?v=e9b2550322" />
+<script>document.documentElement.className = 'js';</script>
+<script src="../assets/app.js?v=7bc4c88776" defer></script>
 </head>
 <body>
-
-<a class="skip" href="#list">Skip to places</a>
-
-<svg style="display:none" aria-hidden="true">
-  <symbol id="i-science" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="16" r="1" fill="currentColor"/><circle cx="14" cy="18" r="1.3" fill="currentColor"/></symbol>
-  <symbol id="i-zoo" viewBox="0 0 24 24"><path d="M12 20c-3.3 0-5.5-2-5.5-4.6 0-2.4 2.2-4.9 5.5-4.9s5.5 2.5 5.5 4.9C17.5 18 15.3 20 12 20Z" fill="none" stroke="currentColor" stroke-width="1.4"/><ellipse cx="5.5" cy="8.5" rx="2.2" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/><ellipse cx="18.5" cy="8.5" rx="2.2" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="15" r=".9" fill="currentColor"/><circle cx="14" cy="15" r=".9" fill="currentColor"/></symbol>
-  <symbol id="i-park" viewBox="0 0 24 24"><path d="M12 21v-5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 3 5.5 14h13L12 3Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 7.5 8.5 13h7L12 7.5Z" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.5 21v-6h5v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 9h18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
-  <symbol id="i-craft" viewBox="0 0 24 24"><path d="M3 20.5 6.5 9l8.5 8.5L3.5 21Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m14.5 6 3.5 3.5M16 3.5 20.5 8l-4 4L12 7.5l4-4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
-  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="17" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
-  <symbol id="i-pumpkin" viewBox="0 0 24 24"><path d="M12 7c-2.8 0-5 .8-6.4 2.2C4.2 10.6 3 12.8 3 15.2 3 18.5 6.6 21 12 21s9-2.5 9-5.8c0-2.4-1.2-4.6-2.6-6C17 7.8 14.8 7 12 7Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 7V3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 3.5c1.4-.7 3-.3 3.5.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12 7v14" fill="none" stroke="currentColor" stroke-width=".7" opacity=".3"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
-</svg>
-
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="../">
-      <img class="brand-logo" src="../assets/logo-lockup.png" width="640" height="230"
-           alt="SacMoms" />
-      <small class="brand-tag">Where to take the kids</small>
-    </a>
-    <nav class="nav"><div class="nav-drop"><button class="nav-drop-btn" type="button" aria-haspopup="true" aria-expanded="false">Explore <span class="caret" aria-hidden="true">&#9662;</span></button><div class="nav-menu" role="menu"><a href="../places/" role="menuitem">Places</a><a href="../classes/" role="menuitem">Classes</a><a href="../blog/" role="menuitem">Blog</a></div></div></nav>
-  </div>
+<a class="skip" href="#top">Skip to content</a>
+<header class="wrap top">
+  <a href="../"><img src="../assets/logo-lockup.png" width="600" height="163" alt="SacMoms" /></a>
+  <nav aria-label="Main"><a href="../places/" aria-current="page">Places</a><a href="../classes/">Classes</a><a href="../blog/">Blog</a></nav>
 </header>
-
 <main id="top">
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <h1 class="hero-title"><span class="hl">Places</span> to take the kids in Sacramento County</h1>
-      <p class="lede">41 places &mdash; parks, playgrounds, museums, zoos and more.</p>
-    </div>
-  </section>
-  <section class="places-all" id="list">
-    <div class="wrap">
-      <div class="cards">
-
-        <article class="card has-img" data-cat="science" data-age="3-5 6-9 10+" data-region="sac" data-env="indoor outdoor" data-lat="38.675163" data-lon="-121.390951">
-          <div class="card-media"><img class="card-img" src="../assets/photos/aerospace-museum-of-california.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-science"/></svg></span>
-            <div><h3>Aerospace Museum of California</h3><p class="en">McClellan</p></div>
-          </div>
-          <p class="desc">40+ historic aircraft on a 4-acre air park — climb into real cockpits, try the flight simulators, and stand under an F-14 Tomcat. The exhibit hall has hands-on STEM exhibits for kids.</p>
-          <ul class="meta"><li class="m-age">3 and up</li><li class="m-env">Indoors + out</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Adults $18, youth 3-17 $15, 2 and under free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Open Thursday through Sunday, 9am-5pm (last admission 4pm); closed Mon-Wed. Free parking.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Aerospace+Museum+of+California+McClellan+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.aerospaceca.org/plan-your-visit" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.aerospaceca.org/plan-your-visit" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.576707" data-lon="-121.44316">
-          <div class="card-media"><img class="card-img" src="../assets/photos/bertha-henschel-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Bertha Henschel Park</h3><p class="en">East Sacramento</p></div>
-          </div>
-          <p class="desc">Tot lot plus an adventure playground under a shade structure — and a free shallow wading pool with a mushroom fountain in summer.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Shade</dt><dd>Shaded</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The wading pool is summer only. The city planned to finish replacing the restroom building by late October 2026; we could not confirm it is open, so plan ahead.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Bertha+Henschel+Park+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cityofsacramento.gov/ypce/parks/park-directory/a-b/bertha-henschel-park.html" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="science" data-age="3-5 6-9 10+" data-region="sac" data-env="indoor" data-lat="38.57031" data-lon="-121.51177">
-          <div class="card-media"><img class="card-img" src="../assets/photos/california-automobile-museum.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-science"/></svg></span>
-            <div><h3>California Automobile Museum</h3><p class="en">Old Sacramento Waterfront</p></div>
-          </div>
-          <p class="desc">120+ cars spanning nearly 120 years of automotive history, from brass-era classics to modern tech. Docent tours, Model T photo ops, and Sunday ride-alongs in a museum car.</p>
-          <ul class="meta"><li class="m-age">3 and up</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Adults $14, youth 6-17 $8, 5 and under free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p><p class="fresh-notice">Closed New Year’s Day.</p>
-          <p class="note"><b>Before you go</b> Open Wednesday through Monday, 10am-5pm (last admission 4pm); closed Tuesdays. Big warehouse, not fully climate-controlled, so dress for the day.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=California+Automobile+Museum+Sacramento" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.calautomuseum.org/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.calautomuseum.org/visit" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="science" data-age="3-5 6-9 10+" data-region="sac" data-env="indoor" data-lat="38.5849" data-lon="-121.5049">
-          <div class="card-media"><img class="card-img" src="../assets/photos/california-state-railroad-museum.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-science"/></svg></span>
-            <div><h3>California State Railroad Museum</h3><p class="en">Old Sacramento</p></div>
-          </div>
-          <p class="desc">Restored locomotives and carriages you can walk through, on the Old Sacramento waterfront.</p>
-          <ul class="meta"><li class="m-age">3 and up</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Adults $12, ages 6–17 $6, 5 and under free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p><p class="fresh-notice">Closed New Year’s Day. Open only 11 am to 3 pm on Jan 3.</p>
-          <p class="note"><b>Before you go</b> Open daily 10 am to 5 pm, last entry 4:30. There are engines parked outside you can look at without a ticket, which is a decent warm-up while you decide whether to go in.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=California+State+Railroad+Museum+Sacramento" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.californiarailroad.museum/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.californiarailroad.museum/visit/general-information" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.4024" data-lon="-121.33917">
-          <div class="card-media"><img class="card-img" src="../assets/photos/derr-okamoto-community-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Derr-Okamoto Community Park</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Multiple playgrounds for different ages plus a water play area — family-friendly and popular for parties and events.</p>
-          <ul class="meta"><li class="m-age">Under 10</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The water play area is off for winter and runs May to September.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Derr-Okamoto+Community+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/590/Derr-Okamoto-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="3-5 6-9 10+" data-region="sac" data-env="outdoor" data-lat="38.687218" data-lon="-121.122776">
-          <div class="card-media"><img class="card-img" src="../assets/photos/econome-family-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Econome Family Park</h3><p class="en">Folsom</p></div>
-          </div>
-          <p class="desc">Two distinct playgrounds — a rope course and a giant ground-level slide — with covered picnic tables and restrooms.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Restrooms</dt><dd>Yes</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Open 7 am to an hour after sunset. The giant ground-level slide is the headline — arrive before the birthday-party rush on weekends.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Econome+Family+Park+Folsom+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/62/375" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="outdoors" data-age="0-2 3-5 6-9 10+" data-region="sac" data-env="outdoor" data-lat="38.4227" data-lon="-121.3697">
-          <div class="card-media"><img class="card-img" src="../assets/photos/elk-grove-regional-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-park"/></svg></span>
-            <div><h3>Elk Grove Regional Park</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Over 120 acres with playgrounds, a bike park and a lake you can fish in. The default local morning out.</p>
-          <ul class="meta"><li class="m-age">All ages</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Typical visit</dt><dd>Full morning</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p><p class="fresh-notice">The bike park is closed for maintenance through Jan 4.</p>
-          <p class="note"><b>Before you go</b> Big enough to fill a whole morning without driving anywhere else. Open sunrise to an hour after sunset.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Elk+Grove+Regional+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/574/Elk-Grove-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="indoor" data-lat="38.706331" data-lon="-121.273297">
-          <div class="card-media"><img class="card-img" src="../assets/photos/ely-s-play-house.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Ely’s Play House</h3><p class="en">Citrus Heights</p></div>
-          </div>
-          <p class="desc">6,000 sq ft with a two-level jungle gym, toddler zone and pretend kitchen and store.</p>
-          <ul class="meta"><li class="m-age">Ages 0–8</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>One child $14 up to 2 hours or $20 all day, one adult included; ages 9–12 months $8; extra adult $6</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Ages 0–8</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Ages 0–8. Hours vary by day and it hosts parties, so check open-play hours.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Elys+Play+House+Citrus+Heights+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.elysplayhouse.com/" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="indoor" data-lat="38.37674" data-lon="-121.35897">
-          <div class="card-media"><img class="card-img" src="../assets/photos/enchanted-elk-grove.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Enchanted Elk Grove</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Indoor playground with a trampoline, toddler areas and imaginative play — the rainy-day answer in Elk Grove.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$15 first child, $12 additional, under 1 $7</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Toddler area</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Open play Monday to Saturday, but only until 12:30 pm on Saturdays. Sundays are private parties.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Enchanted+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.enchantedindoorplayground.com/elkgrove" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.enchantedindoorplayground.com/elkgrove" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="indoor" data-lat="38.625102" data-lon="-121.498551">
-          <div class="card-media"><img class="card-img" src="../assets/photos/enchanted-natomas.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Enchanted Natomas</h3><p class="en">Natomas, Sacramento</p></div>
-          </div>
-          <p class="desc">Space-themed indoor playground with a 2-story climber, zip line, twin ball pits and a toddler trampoline.</p>
-          <ul class="meta"><li class="m-age">Ages 0–7</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$15/child</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Toddler area</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> For ages 0–7. Open play Monday to Saturday; Sundays are private parties.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Enchanted+Natomas+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.enchantedindoorplayground.com/natomas" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.enchantedindoorplayground.com/natomas" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.535" data-lon="-121.503">
-          <div class="card-media"><img class="card-img" src="../assets/photos/fairytale-town.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Fairytale Town</h3><p class="en">William Land Park, Sacramento</p></div>
-          </div>
-          <p class="desc">Storybook sets built at child scale — Jack and Jill&rsquo;s hill, Captain Hook&rsquo;s ship, farm animals to meet.</p>
-          <ul class="meta"><li class="m-age">Under 10</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$10 ages 2+, under 2 free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p><p class="fresh-notice">Open New Year’s Day. On Dec 31 the gate closes at 2 pm.</p>
-          <p class="note"><b>Before you go</b> On winter hours through February: Thursday to Sunday, 10 am to 4 pm, weather permitting. Daily hours return in March. It shares William Land Park with the zoo.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Fairytale+Town+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.fairytaletown.org/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.fairytaletown.org/plan-your-visit/" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.682571" data-lon="-121.167026">
-          <div class="card-media"><img class="card-img" src="../assets/photos/folsom-city-lions-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Folsom City Lions Park</h3><p class="en">Folsom</p></div>
-          </div>
-          <p class="desc">Western-town play structures with a wheelchair-accessible ‘Play for All’ toddler zone and shade — next to the zoo sanctuary, library and miniature train.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Toddler area</dd></div><div class="spec-row"><dt>Shade</dt><dd>Shaded</dd></div><div class="spec-row"><dt>Parking</dt><dd>Shared lot with the zoo</dd></div><div class="spec-row"><dt>Typical visit</dt><dd>Half day</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Open 7 am to an hour after sunset. Pair it with the Folsom Zoo Sanctuary next door; same parking lot, easy half day.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Folsom+City+Lions+Park+Folsom+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/67/375" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.673" data-lon="-121.12585">
-          <div class="card-media"><img class="card-img" src="../assets/photos/folsom-kids-castle-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Folsom Kids’ Castle Park</h3><p class="en">Next to Phillip C. Cohn Park, Folsom</p></div>
-          </div>
-          <p class="desc">Castle-themed playground rebuilt in 2026 with modern, durable materials in the original castle theme — plus a little-kids area, obstacle course, tire swing and a nature trail to a pond.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Toddler area</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The rebuilt castle reopened June 30, 2026. The city posts no hours, so check before a late visit.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Kids+Castle+Park+Folsom+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/68/375" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.534" data-lon="-121.5045">
-          <div class="card-media"><img class="card-img" src="../assets/photos/funderland.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Funderland</h3><p class="en">William Land Park, Sacramento</p></div>
-          </div>
-          <p class="desc">A small amusement park running since 1946, with rides scaled for the youngest riders in the family.</p>
-          <ul class="meta"><li class="m-age">Under 10</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Kids 34&quot; and over $25, under 34&quot; free, adults $18, seniors $10</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers · check height minimums</dd></div></dl>
-          <p class="fresh fresh-closed"><span class="fresh-dot" aria-hidden="true"></span>Closed for the season &middot; reopens Feb 5, 2027 &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Closed December and January, and due back Friday, Feb 5, weather permitting. Several rides have height minimums, so check them before you promise anything to a three-year-old.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Funderland+Amusement+Park+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.funderlandpark.com/" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.37642" data-lon="-121.44794">
-          <div class="card-media"><img class="card-img" src="../assets/photos/george-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>George Park</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Dinosaur-themed playground with a zipline, slack line and fossil footprints, plus a fenced sprayground in the warm months.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The sprayground is off for winter. It runs May–September, 10am–8pm.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=George+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/828/George-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.53876" data-lon="-121.24055">
-          <div class="card-media"><img class="card-img" src="../assets/photos/heron-landing-community-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Heron Landing Community Park</h3><p class="en">Rancho Cordova</p></div>
-          </div>
-          <p class="desc">Separate toddler and big-kid playgrounds, a rare built-in trampoline, huge sand area, web swing and a big interactive splash pad.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Toddler area</dd></div><div class="spec-row"><dt>Shade</dt><dd>No shade</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The splash pad is off for winter and expected back Memorial Day weekend. Almost no shade in summer.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Heron+Landing+Community+Park+Rancho+Cordova+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cordovarpd.gov/286/Heron-Landing-Community-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.38273" data-lon="-121.37772">
-          <div class="card-media"><img class="card-img" src="../assets/photos/kammerer-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Kammerer Park</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Music-themed playground: separate 2–5 area and older-kid tower, musical splash pad, outdoor instruments and piano-key benches.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Toddler area</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The musical splash pad is off for winter and runs May to September; the instruments play year-round.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Kammerer+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/877/Kammerer-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9 10+" data-region="sac" data-env="indoor" data-lat="38.588014" data-lon="-121.307752">
-          <div class="card-media"><img class="card-img" src="../assets/photos/kids-empire.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Kids Empire</h3><p class="en">Rancho Cordova</p></div>
-          </div>
-          <p class="desc">Massive multi-level padded maze with winding slides, a dance floor and a motorcycle track.</p>
-          <ul class="meta"><li class="m-age">All ages</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$22.90 ages 1–17</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>All ages</dd></div><div class="spec-row"><dt>Typical visit</dt><dd>All day</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> All-day admission with re-entry — leave for lunch and come back.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Kids+Empire+Rancho+Cordova+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.kidsempire.com/store-locator/kids-empire-rancho-cordova" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.kidsempire.com/store-locator/kids-empire-rancho-cordova" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.41872" data-lon="-121.4285">
-          <div class="card-media"><img class="card-img" src="../assets/photos/kloss-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Kloss Park</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">A fully accessible, fire-truck themed park with ramps up to the slides, wheelchair-accessible sand tables, and a wheelchair swing — next to a real fire station.</p>
-          <ul class="meta"><li class="m-age">Under 10</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The wheelchair swing needs a key, so call Cosumnes CSD ahead of time to arrange access.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Kloss+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/620/Kloss-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.38419" data-lon="-121.42073">
-          <div class="card-media"><img class="card-img" src="../assets/photos/machado-dairy-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Machado Dairy Park</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">A farm-themed playground honoring the Machado family dairy — a barn play structure, barnyard teeter-totters, and a giant cow statue.</p>
-          <ul class="meta"><li class="m-age">Under 10</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Shade</dt><dd>Some shade</dd></div><div class="spec-row"><dt>Typical visit</dt><dd>1–2 hours</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Also has an adult fitness area and shaded picnic spots, so it is easy to stretch the visit past an hour.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Machado+Dairy+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/661/Machado-Dairy-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.57713" data-lon="-121.46265">
-          <div class="card-media"><img class="card-img" src="../assets/photos/mckinley-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>McKinley Park</h3><p class="en">East Sacramento</p></div>
-          </div>
-          <p class="desc">Big-kid climbing structures under huge shade trees, plus a pond, rose garden, pool and restrooms — the East Sac classic.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Restrooms</dt><dd>Yes</dd></div><div class="spec-row"><dt>Shade</dt><dd>Shaded</dd></div><div class="spec-row"><dt>Parking</dt><dd>Fills up on weekends</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Weekend parking fills fast; come early and make the playground the main event.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=McKinley+Park+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cityofsacramento.gov/ypce/parks/park-directory/w-x/william-mckinley-park.html" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.4158" data-lon="-121.40407">
-          <div class="card-media"><img class="card-img" src="../assets/photos/miwok-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Miwok Park</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Elk Grove’s only all-wooden, community-built park — towering castle structures and wooden canoes that invite hours of imaginative play.</p>
-          <ul class="meta"><li class="m-age">Under 10</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Typical visit</dt><dd>Half day</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Built by Elk Grove residents. Open sunrise to an hour after sunset.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Miwok+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/640/Miwok-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.39784" data-lon="-121.43734">
-          <div class="card-media"><img class="card-img" src="../assets/photos/morse-community-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Morse Community Park</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Playgrounds for all ages with plenty of shade and grassy areas, plus a splash park in the warm months.</p>
-          <ul class="meta"><li class="m-age">Under 10</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Shade</dt><dd>Shaded</dd></div><div class="spec-row"><dt>Typical visit</dt><dd>Full day</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The splash park is off for winter and runs May to September.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Morse+Community+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/651/Morse-Community-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.4262" data-lon="-121.4453">
-          <div class="card-media"><img class="card-img" src="../assets/photos/oasis-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Oasis Park</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Twenty acres with modern play equipment, plus a splash park in the warm months.</p>
-          <ul class="meta"><li class="m-age">Under 10</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The splash park is off for winter and runs May to September. The playground is open sunrise to an hour after sunset.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Oasis+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/1219/Oasis-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.413206" data-lon="-121.399689">
-          <div class="card-media"><img class="card-img" src="../assets/photos/oneto-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Oneto Park</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">A quiet neighborhood park with a rope climbing structure and separate play areas for ages 2–5 and 5–12 — the hidden gem locals love.</p>
-          <ul class="meta"><li class="m-age">Under 10</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Parking</dt><dd>Residential streets</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> It is tucked into a residential pocket, so use the map directions; no crowds and no lines for the equipment.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Oneto+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/610/Oneto-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9 10+" data-region="sac" data-env="indoor" data-lat="38.586124" data-lon="-121.263449">
-          <div class="card-media"><img class="card-img" src="../assets/photos/peek-a-boo-factory.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Peek-a-Boo Factory</h3><p class="en">Rancho Cordova</p></div>
-          </div>
-          <p class="desc">Three-level play structure with timed ninja and Super Mario obstacle courses, a toddler area and arcades.</p>
-          <ul class="meta"><li class="m-age">All ages</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$20/child+adult</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Toddler area</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Popular party venue — open play is calmest on weekday mornings.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Peek-a-Boo+Factory+Rancho+Cordova+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.peekaboofactory.com/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.peekaboofactory.com/rancho-cordova/store-faq/" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9 10+" data-region="sac" data-env="indoor" data-lat="38.60799" data-lon="-121.38031">
-          <div class="card-media"><img class="card-img" src="../assets/photos/rebounderz-sacramento.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Rebounderz Sacramento</h3><p class="en">Sacramento</p></div>
-          </div>
-          <p class="desc">Massive trampoline arena with a ninja warrior course, trampoline dodgeball and an indoor playground for ages 2–12.</p>
-          <ul class="meta"><li class="m-age">Ages 2+</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$19.99 ages 5 and under, others from $24.99 (+3% fee)</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Ages 2+</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The little-kid playground makes it work for mixed ages — big kids get the arena.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Rebounderz+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.rebounderz.com/city/sacramento/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.rebounderz.com/city/sacramento/" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card" data-cat="outdoors" data-age="3-5 6-9 10+" data-region="sac" data-env="outdoor" data-lat="38.674347" data-lon="-121.629235">
-          <div class="card-media card-media-empty" aria-hidden="true"><svg width="44" height="44"><use href="#i-park"/></svg></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-park"/></svg></span>
-            <div><h3>River Fox Train</h3><p class="en">West Sacramento</p></div>
-          </div>
-          <p class="desc">Guided railbike rides beside the Sacramento River and through Yolo farmland, about an hour, with electric assist when your legs give out. The same depot also runs themed train rides.</p>
-          <ul class="meta"><li class="m-age">Ages 3+</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>From $137.80 per two-seat railbike</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Ages 3+ seated riders</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Kids need to be 3 to have their own seat; under 3 rides in a front carrier. Drivers must be 16+. Check in 30 minutes early and wear closed-toe shoes. Non-refundable. Book ahead.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=River+Fox+Train+West+Sacramento" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.riverfoxtrain.com/railbikes/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://fareharbor.com/embeds/book/sacramentorivertrain/" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9 10+" data-region="sac" data-env="outdoor" data-lat="38.70911" data-lon="-121.29187">
-          <div class="card-media"><img class="card-img" src="../assets/photos/rusch-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Rusch Park</h3><p class="en">Citrus Heights</p></div>
-          </div>
-          <p class="desc">Two playgrounds plus tree-covered picnic areas, a pool and a skate park — something for every age at once.</p>
-          <ul class="meta"><li class="m-age">All ages</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Shade</dt><dd>Shaded</dd></div><div class="spec-row"><dt>Parking</dt><dd>Playgrounds on opposite sides — park near your pick</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Big park and spread out — the two playgrounds sit on opposite sides, so pick your parking accordingly.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Rusch+Park+Citrus+Heights+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.sunriseparks.com/rusch-community-park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="3-5 6-9 10+" data-region="sac" data-env="outdoor" data-lat="38.51963" data-lon="-121.47172">
-          <div class="card-media"><img class="card-img" src="../assets/photos/sacramento-adventure-playground.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Sacramento Adventure Playground</h3><p class="en">Sacramento</p></div>
-          </div>
-          <p class="desc">Free adventure playground run by Fairytale Town: kids build forts, climb, use real tools and help care for animals.</p>
-          <ul class="meta"><li class="m-age">Ages 6–15</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Ages 6+ · under-5 area</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p><p class="fresh-notice">Closed Jan 1. Extra play day on Monday, Jan 4.</p>
-          <p class="note"><b>Before you go</b> After-school hours only: Wed–Fri 2:15–6:30pm, Sat 11–4. Ages 6–15 with a 5 & under area; registration required.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Sacramento+Adventure+Playground+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://sacadventureplay.org/" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="making" data-age="0-2 3-5 6-9" data-region="sac" data-env="indoor" data-lat="38.5893" data-lon="-121.2917">
-          <div class="card-media"><img class="card-img" src="../assets/photos/sacramento-children-rsquo-s-museum.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-craft"/></svg></span>
-            <div><h3>Sacramento Children&rsquo;s Museum</h3><p class="en">Rancho Cordova</p></div>
-          </div>
-          <p class="desc">Hands-on water tables, air tubes and a pint-sized grocery store to play shop in. Built for birth to about eight.</p>
-          <ul class="meta"><li class="m-age">Under 9</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$10 ages 1+, under 1 free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p><p class="fresh-notice">Closed New Year’s Day.</p>
-          <p class="note"><b>Before you go</b> Closed Mondays. Tuesday to Friday 10 am to 3 pm, weekends 10 am to 4 pm. Older kids run out of things quickly, so it suits the under-eights.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Sacramento+Children%27s+Museum+Rancho+Cordova" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://sackids.org/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://sackids.org/tickets/" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="animals" data-age="0-2 3-5 6-9 10+" data-region="sac" data-env="outdoor" data-lat="38.5365" data-lon="-121.503">
-          <div class="card-media"><img class="card-img" src="../assets/photos/sacramento-zoo.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-zoo"/></svg></span>
-            <div><h3>Sacramento Zoo</h3><p class="en">William Land Park, Sacramento</p></div>
-          </div>
-          <p class="desc">More than 140 species in a shaded park setting, next door to Fairytale Town.</p>
-          <ul class="meta"><li class="m-age">All ages</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Varies by date</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Shade</dt><dd>Shaded</dd></div><div class="spec-row"><dt>Typical visit</dt><dd>Half day</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Last entry is 3 pm and the grounds close at 4, so go in the morning. Prices change by date and are lower if you plan ahead.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Sacramento+Zoo" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.saczoo.org/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.saczoo.org/plan-your-visit" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="science" data-age="0-2 3-5 6-9 10+" data-region="sac" data-env="indoor" data-lat="38.59334" data-lon="-121.505463">
-          <div class="card-media"><img class="card-img" src="../assets/photos/smud-museum-of-science-and-curiosity.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-science"/></svg></span>
-            <div><h3>SMUD Museum of Science and Curiosity</h3><p class="en">400 Jibboom St, Sacramento</p></div>
-          </div>
-          <p class="desc">100+ hands-on STEAM exhibits in a renovated 1912 power station, plus the UC Davis Multiverse Theater planetarium with a 46-foot dome. Pilot a Mars rover in Destination Space or tinker in the Design Lab.</p>
-          <ul class="meta"><li class="m-age">All ages</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Adults $19.95, ages 2–17 $16.95, under 2 free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>All ages</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Closed Tuesdays. Open 10am–4pm other weekdays and 10am–5pm weekends. $6/day city parking lot (pay at the kiosk or ParkMobile, code 6848).</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=SMUD+Museum+of+Science+and+Curiosity+Sacramento" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://visitmosac.org/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://visitmosac.org/visit/tickets/" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="indoor" data-lat="38.40596" data-lon="-121.371248">
-          <div class="card-media"><img class="card-img" src="../assets/photos/space-to-play.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Space To Play</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Indoor playground plus children’s art studio — sensory toys, gel floor tiles, open play and parties.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$17/child with one adult, $15 additional sibling, under 1 $5; extra adult $5</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Weekdays only, 9 am to 7 pm. Socks required. There is a separate soft-play area for under-twos.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Space+To+Play+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.spacetoplayeg.com/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.spacetoplayeg.com/pricing-and-plans" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.687231" data-lon="-121.263833">
-          <div class="card-media"><img class="card-img" src="../assets/photos/tempo-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Tempo Park</h3><p class="en">Citrus Heights</p></div>
-          </div>
-          <p class="desc">Two play areas and swings with restrooms and covered picnic, set among big trees and creek trails.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div class="spec-row"><dt>Restrooms</dt><dd>Yes</dd></div><div class="spec-row"><dt>Shade</dt><dd>Limited shade</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The playground itself is unshaded — the trees are along the trails.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Tempo+Park+Citrus+Heights+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.sunriseparks.com/tempo-community-park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="3-5 6-9 10+" data-region="sac" data-env="indoor" data-lat="38.4135" data-lon="-121.383">
-          <div class="card-media"><img class="card-img" src="../assets/photos/the-alley.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>The Alley</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Bowling, arcade and an indoor playground under one roof.</p>
-          <ul class="meta"><li class="m-age">3 and up</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Bowling: $5/game + $4 shoes Wed; $25–$57 per lane per hour Thu–Sun</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> A solid rainy-day answer, but plan around the days: open Wednesday to Sunday, from 4 pm on weekdays and noon on weekends. The indoor playground is for ages 2–12.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=The+Alley+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.thealleyeg.com" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="3-5 6-9 10+" data-region="sac" data-env="indoor" data-lat="38.597696" data-lon="-121.427202">
-          <div class="card-media"><img class="card-img" src="../assets/photos/urban-air-trampoline-and-adventure-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Urban Air Trampoline and Adventure Park</h3><p class="en">Arden, Sacramento</p></div>
-          </div>
-          <p class="desc">Wall-to-wall trampolines, Sky Rider, warrior course — the big-energy burn-off.</p>
-          <ul class="meta"><li class="m-age">Ages 3+</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$34.99 Unlimited Play (+$1.99 online fee per order)</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Their own grip socks are required ($4.99 if you need a pair).</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Urban+Air+Trampoline+Park+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.urbanair.com/california-sacramento/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.urbanair.com/california-sacramento/" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="water" data-age="3-5 6-9 10+" data-region="sac" data-env="outdoor" data-lat="38.418" data-lon="-121.429">
-          <div class="card-media"><img class="card-img" src="../assets/photos/wackford-aquatic-complex.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-wave"/></svg></span>
-            <div><h3>Wackford Aquatic Complex</h3><p class="en">Elk Grove</p></div>
-          </div>
-          <p class="desc">Pools, slides and an interactive splash playground for the little ones.</p>
-          <ul class="meta"><li class="m-age">3 and up</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$8 ages 5+, $5 ages 2–4, under 2 free</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl>
-          <p class="fresh fresh-closed"><span class="fresh-dot" aria-hidden="true"></span>Closed for the season &middot; recreation swim returns May 29, 2027 &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Recreation swim is a summer thing: weekends and holidays from May 29 to September 6, plus weekdays from June 1 to August 11.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Wackford+Aquatic+Complex+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cosumnescsd.gov/262/Recreation-Swim" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://www.cosumnescsd.gov/262/Recreation-Swim" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="indoor" data-lat="38.611515" data-lon="-121.260374">
-          <div class="card-media"><img class="card-img" src="../assets/photos/wacky-tacky.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>Wacky Tacky</h3><p class="en">Rancho Cordova</p></div>
-          </div>
-          <p class="desc">Slides, tunnels and multi-level play structures plus themed attractions like Jungle Bungle and ball-shooting zones.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$18/child, under 12 months $10</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Open 7 days: 10 am to 6 pm on weekdays, 11:30 am to 5:30 pm on weekends.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=Wacky+Tacky+Rancho+Cordova+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://rancho.wackytacky.net/open-play/" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://rancho.wackytacky.net/open-play/" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="water" data-age="0-2 3-5 6-9" data-region="sac" data-env="outdoor" data-lat="38.584921" data-lon="-121.299716">
-          <div class="card-media"><img class="card-img" src="../assets/photos/white-rock-community-splash-park.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-wave"/></svg></span>
-            <div><h3>White Rock Community Splash Park</h3><p class="en">Rancho Cordova</p></div>
-          </div>
-          <p class="desc">A big splash park with a dump bucket, water jets and slides. The spray area is free.</p>
-          <ul class="meta"><li class="m-age">Under 12</li><li class="m-env">Outdoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>Free spray area; slides need a paid wristband</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl>
-          <p class="fresh fresh-closed"><span class="fresh-dot" aria-hidden="true"></span>Closed for the season &middot; expected back Memorial Day weekend 2027 &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> The slides need a wristband and a minimum height: 42 inches for the small one, 46 for the long one.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=White+Rock+Community+Park+Rancho+Cordova+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://www.cordovarpd.gov/187/White-Rock-Splash-Park" target="_blank" rel="noopener">Official site</a></div>
-        </article>
-
-        <article class="card has-img" data-cat="play" data-age="0-2 3-5 6-9" data-region="sac" data-env="indoor" data-lat="38.657762" data-lon="-121.129986">
-          <div class="card-media"><img class="card-img" src="../assets/photos/wonderplay-zone.webp" alt="" width="400" height="225" loading="lazy"></div>
-          <div class="card-top">
-            <span class="ico" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"/></svg></span>
-            <div><h3>WonderPlay Zone</h3><p class="en">Folsom</p></div>
-          </div>
-          <p class="desc">Jungle safari-themed structures and an ocean soft-play zone, with a parent co-working space.</p>
-          <ul class="meta"><li class="m-age">5 months to 7 years</li><li class="m-env">Indoors</li></ul>
-          <dl class="spec"><div class="spec-row"><dt>Price</dt><dd>$19.50 first child, $14 additional, under 6 months free with a paid sibling</dd></div><div class="spec-row"><dt>Toddlers</dt><dd>5 months to 7 years</dd></div></dl>
-          <p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>Open &middot; Last checked Dec 28, 2026</p>
-          <p class="note"><b>Before you go</b> Open play daily, 9 am to 4 pm. Kids need grip socks, and grown-ups need socks too.</p>
-          <div class="card-acts"><a class="map" href="https://www.google.com/maps/search/?api=1&query=WonderPlay+Zone+Folsom+CA" target="_blank" rel="noopener">Directions</a><a class="offsite" href="https://mywonderplay.com" target="_blank" rel="noopener">Official site</a><a class="tickets" href="https://mywonderplay.com/adventure-playtime/" target="_blank" rel="noopener">Tickets</a></div>
-        </article>
-
-      </div>
-    </div>
-  </section>
+<div class="label"><div class="wrap"><h1 style="--n:6">Places <small>to take the kids in Sacramento County</small></h1></div></div>
+<nav class="hill" aria-label="Kinds of places"><div class="wrap picks needs-js wait"><button type="button" data-set="" aria-pressed="true">All</button><button type="button" data-set="env=indoor" aria-pressed="false">Indoors</button><button type="button" data-set="env=outdoor" aria-pressed="false">Outdoors</button><button type="button" data-set="free=1" aria-pressed="false">Free</button></div></nav>
+<section class="wrap list full wait" id="list">
+<div class="bar"><div id="active"></div><button class="pill needs-js" type="button" data-sheet aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg> Filter</button></div>
+<p class="sr" id="status" role="status"></p>
+<section class="group"><h2>41 places</h2>
+<div class="tiles small">
+<article class="tile" id="place=aerospace-museum-of-california" data-at="38.675163,-121.390951" data-age="3-5 6-9 10+" data-env="indoor outdoor"><div class="pic"><img src="../assets/photos/aerospace-museum-of-california.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.aerospaceca.org/plan-your-visit" target="_blank" rel="noopener">Aerospace Museum of California</a></h3><p>McClellan</p><p>3&nbsp;and&nbsp;up</p><div class="more"><p>McClellan &middot; Indoors + out</p><p>40+ historic aircraft on a 4-acre air park — climb into real cockpits, try the flight simulators, and stand under an F-14 Tomcat. The exhibit hall has hands-on STEM exhibits for kids.</p><dl class="spec"><div><dt>Price</dt><dd>Adults $18, youth 3-17 $15, 2 and under free</dd></div><div><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl><p><b>Before you go</b> Open Thursday through Sunday, 9am-5pm (last admission 4pm); closed Mon-Wed. Free parking.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Aerospace+Museum+of+California+McClellan+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.aerospaceca.org/plan-your-visit" target="_blank" rel="noopener">Official site</a><a href="https://www.aerospaceca.org/plan-your-visit" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=bertha-henschel-park" data-at="38.576707,-121.44316" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/bertha-henschel-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cityofsacramento.gov/ypce/parks/park-directory/a-b/bertha-henschel-park.html" target="_blank" rel="noopener">Bertha Henschel Park</a></h3><p>Sacramento</p><p>Under&nbsp;12&nbsp;&middot; Free</p><div class="more"><p>East Sacramento &middot; Outdoors</p><p>Tot lot plus an adventure playground under a shade structure — and a free shallow wading pool with a mushroom fountain in summer.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Shade</dt><dd>Shaded</dd></div></dl><p><b>Before you go</b> The wading pool is summer only. The city planned to finish replacing the restroom building by late October 2026; we could not confirm it is open, so plan ahead.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Bertha+Henschel+Park+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cityofsacramento.gov/ypce/parks/park-directory/a-b/bertha-henschel-park.html" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=california-automobile-museum" data-at="38.57031,-121.51177" data-age="3-5 6-9 10+" data-env="indoor"><div class="pic"><img src="../assets/photos/california-automobile-museum.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.calautomuseum.org/" target="_blank" rel="noopener">California Automobile Museum</a></h3><p>Sacramento</p><p>3&nbsp;and&nbsp;up</p><p class="flag">Closed New Year’s Day.</p><div class="more"><p>Old Sacramento Waterfront &middot; Indoors</p><p>120+ cars spanning nearly 120 years of automotive history, from brass-era classics to modern tech. Docent tours, Model T photo ops, and Sunday ride-alongs in a museum car.</p><dl class="spec"><div><dt>Price</dt><dd>Adults $14, youth 6-17 $8, 5 and under free</dd></div><div><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl><p><b>Before you go</b> Open Wednesday through Monday, 10am-5pm (last admission 4pm); closed Tuesdays. Big warehouse, not fully climate-controlled, so dress for the day.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=California+Automobile+Museum+Sacramento" target="_blank" rel="noopener">Directions</a><a href="https://www.calautomuseum.org/" target="_blank" rel="noopener">Official site</a><a href="https://www.calautomuseum.org/visit" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=california-state-railroad-museum" data-at="38.5849,-121.5049" data-age="3-5 6-9 10+" data-env="indoor"><div class="pic"><img src="../assets/photos/california-state-railroad-museum.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.californiarailroad.museum/" target="_blank" rel="noopener">California State Railroad Museum</a></h3><p>Sacramento</p><p>3&nbsp;and&nbsp;up</p><p class="flag">Closed New Year’s Day. Open only 11 am to 3 pm on Jan 3.</p><div class="more"><p>Old Sacramento &middot; Indoors</p><p>Restored locomotives and carriages you can walk through, on the Old Sacramento waterfront.</p><dl class="spec"><div><dt>Price</dt><dd>Adults $12, ages 6–17 $6, 5 and under free</dd></div><div><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl><p><b>Before you go</b> Open daily 10 am to 5 pm, last entry 4:30. There are engines parked outside you can look at without a ticket, which is a decent warm-up while you decide whether to go in.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=California+State+Railroad+Museum+Sacramento" target="_blank" rel="noopener">Directions</a><a href="https://www.californiarailroad.museum/" target="_blank" rel="noopener">Official site</a><a href="https://www.californiarailroad.museum/visit/general-information" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=derr-okamoto-community-park" data-at="38.4024,-121.33917" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/derr-okamoto-community-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/590/Derr-Okamoto-Park" target="_blank" rel="noopener">Derr-Okamoto Community Park</a></h3><p>Elk Grove</p><p>Under&nbsp;10&nbsp;&middot; Free</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>Multiple playgrounds for different ages plus a water play area — family-friendly and popular for parties and events.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl><p><b>Before you go</b> The water play area is off for winter and runs May to September.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Derr-Okamoto+Community+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/590/Derr-Okamoto-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=econome-family-park" data-at="38.687218,-121.122776" data-age="3-5 6-9 10+" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/econome-family-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/62/375" target="_blank" rel="noopener">Econome Family Park</a></h3><p>Folsom</p><p>Under&nbsp;12&nbsp;&middot; Free</p><div class="more"><p>Folsom &middot; Outdoors</p><p>Two distinct playgrounds — a rope course and a giant ground-level slide — with covered picnic tables and restrooms.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Restrooms</dt><dd>Yes</dd></div></dl><p><b>Before you go</b> Open 7 am to an hour after sunset. The giant ground-level slide is the headline — arrive before the birthday-party rush on weekends.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Econome+Family+Park+Folsom+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/62/375" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=elk-grove-regional-park" data-at="38.4227,-121.3697" data-age="0-2 3-5 6-9 10+" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/elk-grove-regional-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/574/Elk-Grove-Park" target="_blank" rel="noopener">Elk Grove Regional Park</a></h3><p>Elk Grove</p><p>All&nbsp;ages&nbsp;&middot; Free</p><p class="flag">The bike park is closed for maintenance through Jan 4.</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>Over 120 acres with playgrounds, a bike park and a lake you can fish in. The default local morning out.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Typical visit</dt><dd>Full morning</dd></div></dl><p><b>Before you go</b> Big enough to fill a whole morning without driving anywhere else. Open sunrise to an hour after sunset.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Elk+Grove+Regional+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/574/Elk-Grove-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=ely-s-play-house" data-at="38.706331,-121.273297" data-age="0-2 3-5 6-9" data-env="indoor"><div class="pic"><img src="../assets/photos/ely-s-play-house.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.elysplayhouse.com/" target="_blank" rel="noopener">Ely’s Play House</a></h3><p>Citrus Heights</p><p>Ages&nbsp;0–8</p><div class="more"><p>Citrus Heights &middot; Indoors</p><p>6,000 sq ft with a two-level jungle gym, toddler zone and pretend kitchen and store.</p><dl class="spec"><div><dt>Price</dt><dd>One child $14 up to 2 hours or $20 all day, one adult included; ages 9–12 months $8; extra adult $6</dd></div><div><dt>Toddlers</dt><dd>Ages 0–8</dd></div></dl><p><b>Before you go</b> Ages 0–8. Hours vary by day and it hosts parties, so check open-play hours.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Elys+Play+House+Citrus+Heights+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.elysplayhouse.com/" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=enchanted-elk-grove" data-at="38.37674,-121.35897" data-age="0-2 3-5 6-9" data-env="indoor"><div class="pic"><img src="../assets/photos/enchanted-elk-grove.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.enchantedindoorplayground.com/elkgrove" target="_blank" rel="noopener">Enchanted Elk Grove</a></h3><p>Elk Grove</p><p>Under&nbsp;12</p><div class="more"><p>Elk Grove &middot; Indoors</p><p>Indoor playground with a trampoline, toddler areas and imaginative play — the rainy-day answer in Elk Grove.</p><dl class="spec"><div><dt>Price</dt><dd>$15 first child, $12 additional, under 1 $7</dd></div><div><dt>Toddlers</dt><dd>Toddler area</dd></div></dl><p><b>Before you go</b> Open play Monday to Saturday, but only until 12:30 pm on Saturdays. Sundays are private parties.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Enchanted+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.enchantedindoorplayground.com/elkgrove" target="_blank" rel="noopener">Official site</a><a href="https://www.enchantedindoorplayground.com/elkgrove" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=enchanted-natomas" data-at="38.625102,-121.498551" data-age="0-2 3-5 6-9" data-env="indoor"><div class="pic"><img src="../assets/photos/enchanted-natomas.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.enchantedindoorplayground.com/natomas" target="_blank" rel="noopener">Enchanted Natomas</a></h3><p>Sacramento</p><p>Ages&nbsp;0–7</p><div class="more"><p>Natomas, Sacramento &middot; Indoors</p><p>Space-themed indoor playground with a 2-story climber, zip line, twin ball pits and a toddler trampoline.</p><dl class="spec"><div><dt>Price</dt><dd>$15/child</dd></div><div><dt>Toddlers</dt><dd>Toddler area</dd></div></dl><p><b>Before you go</b> For ages 0–7. Open play Monday to Saturday; Sundays are private parties.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Enchanted+Natomas+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.enchantedindoorplayground.com/natomas" target="_blank" rel="noopener">Official site</a><a href="https://www.enchantedindoorplayground.com/natomas" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=fairytale-town" data-at="38.535,-121.503" data-age="0-2 3-5 6-9" data-env="outdoor"><div class="pic"><img src="../assets/photos/fairytale-town.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.fairytaletown.org/" target="_blank" rel="noopener">Fairytale Town</a></h3><p>Sacramento</p><p>Under&nbsp;10</p><p class="flag">Open New Year’s Day. On Dec 31 the gate closes at 2 pm.</p><div class="more"><p>William Land Park, Sacramento &middot; Outdoors</p><p>Storybook sets built at child scale — Jack and Jill&rsquo;s hill, Captain Hook&rsquo;s ship, farm animals to meet.</p><dl class="spec"><div><dt>Price</dt><dd>$10 ages 2+, under 2 free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl><p><b>Before you go</b> On winter hours through February: Thursday to Sunday, 10 am to 4 pm, weather permitting. Daily hours return in March. It shares William Land Park with the zoo.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Fairytale+Town+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.fairytaletown.org/" target="_blank" rel="noopener">Official site</a><a href="https://www.fairytaletown.org/plan-your-visit/" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=folsom-city-lions-park" data-at="38.682571,-121.167026" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/folsom-city-lions-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/67/375" target="_blank" rel="noopener">Folsom City Lions Park</a></h3><p>Folsom</p><p>Under&nbsp;12&nbsp;&middot; Free</p><div class="more"><p>Folsom &middot; Outdoors</p><p>Western-town play structures with a wheelchair-accessible ‘Play for All’ toddler zone and shade — next to the zoo sanctuary, library and miniature train.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Toddler area</dd></div><div><dt>Shade</dt><dd>Shaded</dd></div><div><dt>Parking</dt><dd>Shared lot with the zoo</dd></div><div><dt>Typical visit</dt><dd>Half day</dd></div></dl><p><b>Before you go</b> Open 7 am to an hour after sunset. Pair it with the Folsom Zoo Sanctuary next door; same parking lot, easy half day.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Folsom+City+Lions+Park+Folsom+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/67/375" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=folsom-kids-castle-park" data-at="38.673,-121.12585" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/folsom-kids-castle-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/68/375" target="_blank" rel="noopener">Folsom Kids’ Castle Park</a></h3><p>Folsom</p><p>Under&nbsp;12&nbsp;&middot; Free</p><div class="more"><p>Next to Phillip C. Cohn Park, Folsom &middot; Outdoors</p><p>Castle-themed playground rebuilt in 2026 with modern, durable materials in the original castle theme — plus a little-kids area, obstacle course, tire swing and a nature trail to a pond.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Toddler area</dd></div></dl><p><b>Before you go</b> The rebuilt castle reopened June 30, 2026. The city posts no hours, so check before a late visit.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Kids+Castle+Park+Folsom+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/68/375" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=funderland" data-at="38.534,-121.5045" data-age="0-2 3-5 6-9" data-env="outdoor"><div class="pic"><img src="../assets/photos/funderland.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.funderlandpark.com/" target="_blank" rel="noopener">Funderland</a></h3><p>Sacramento</p><p>Under&nbsp;10</p><p class="flag">Closed for the season &middot; reopens Feb 5, 2027</p><div class="more"><p>William Land Park, Sacramento &middot; Outdoors</p><p>A small amusement park running since 1946, with rides scaled for the youngest riders in the family.</p><dl class="spec"><div><dt>Price</dt><dd>Kids 34&quot; and over $25, under 34&quot; free, adults $18, seniors $10</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers · check height minimums</dd></div></dl><p><b>Before you go</b> Closed December and January, and due back Friday, Feb 5, weather permitting. Several rides have height minimums, so check them before you promise anything to a three-year-old.</p><p class="fine">Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Funderland+Amusement+Park+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.funderlandpark.com/" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=george-park" data-at="38.37642,-121.44794" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/george-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/828/George-Park" target="_blank" rel="noopener">George Park</a></h3><p>Elk Grove</p><p>Under&nbsp;12&nbsp;&middot; Free</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>Dinosaur-themed playground with a zipline, slack line and fossil footprints, plus a fenced sprayground in the warm months.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl><p><b>Before you go</b> The sprayground is off for winter. It runs May–September, 10am–8pm.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=George+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/828/George-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=heron-landing-community-park" data-at="38.53876,-121.24055" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/heron-landing-community-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cordovarpd.gov/286/Heron-Landing-Community-Park" target="_blank" rel="noopener">Heron Landing Community Park</a></h3><p>Rancho Cordova</p><p>Under&nbsp;12&nbsp;&middot; Free</p><div class="more"><p>Rancho Cordova &middot; Outdoors</p><p>Separate toddler and big-kid playgrounds, a rare built-in trampoline, huge sand area, web swing and a big interactive splash pad.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Toddler area</dd></div><div><dt>Shade</dt><dd>No shade</dd></div></dl><p><b>Before you go</b> The splash pad is off for winter and expected back Memorial Day weekend. Almost no shade in summer.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Heron+Landing+Community+Park+Rancho+Cordova+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cordovarpd.gov/286/Heron-Landing-Community-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=kammerer-park" data-at="38.38273,-121.37772" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/kammerer-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/877/Kammerer-Park" target="_blank" rel="noopener">Kammerer Park</a></h3><p>Elk Grove</p><p>Under&nbsp;12&nbsp;&middot; Free</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>Music-themed playground: separate 2–5 area and older-kid tower, musical splash pad, outdoor instruments and piano-key benches.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Toddler area</dd></div></dl><p><b>Before you go</b> The musical splash pad is off for winter and runs May to September; the instruments play year-round.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Kammerer+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/877/Kammerer-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=kids-empire" data-at="38.588014,-121.307752" data-age="0-2 3-5 6-9 10+" data-env="indoor"><div class="pic"><img src="../assets/photos/kids-empire.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.kidsempire.com/store-locator/kids-empire-rancho-cordova" target="_blank" rel="noopener">Kids Empire</a></h3><p>Rancho Cordova</p><p>All&nbsp;ages</p><div class="more"><p>Rancho Cordova &middot; Indoors</p><p>Massive multi-level padded maze with winding slides, a dance floor and a motorcycle track.</p><dl class="spec"><div><dt>Price</dt><dd>$22.90 ages 1–17</dd></div><div><dt>Toddlers</dt><dd>All ages</dd></div><div><dt>Typical visit</dt><dd>All day</dd></div></dl><p><b>Before you go</b> All-day admission with re-entry — leave for lunch and come back.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Kids+Empire+Rancho+Cordova+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.kidsempire.com/store-locator/kids-empire-rancho-cordova" target="_blank" rel="noopener">Official site</a><a href="https://www.kidsempire.com/store-locator/kids-empire-rancho-cordova" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=kloss-park" data-at="38.41872,-121.4285" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/kloss-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/620/Kloss-Park" target="_blank" rel="noopener">Kloss Park</a></h3><p>Elk Grove</p><p>Under&nbsp;10&nbsp;&middot; Free</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>A fully accessible, fire-truck themed park with ramps up to the slides, wheelchair-accessible sand tables, and a wheelchair swing — next to a real fire station.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl><p><b>Before you go</b> The wheelchair swing needs a key, so call Cosumnes CSD ahead of time to arrange access.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Kloss+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/620/Kloss-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=machado-dairy-park" data-at="38.38419,-121.42073" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/machado-dairy-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/661/Machado-Dairy-Park" target="_blank" rel="noopener">Machado Dairy Park</a></h3><p>Elk Grove</p><p>Under&nbsp;10&nbsp;&middot; Free</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>A farm-themed playground honoring the Machado family dairy — a barn play structure, barnyard teeter-totters, and a giant cow statue.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Shade</dt><dd>Some shade</dd></div><div><dt>Typical visit</dt><dd>1–2 hours</dd></div></dl><p><b>Before you go</b> Also has an adult fitness area and shaded picnic spots, so it is easy to stretch the visit past an hour.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Machado+Dairy+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/661/Machado-Dairy-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=mckinley-park" data-at="38.57713,-121.46265" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/mckinley-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cityofsacramento.gov/ypce/parks/park-directory/w-x/william-mckinley-park.html" target="_blank" rel="noopener">McKinley Park</a></h3><p>Sacramento</p><p>Under&nbsp;12&nbsp;&middot; Free</p><div class="more"><p>East Sacramento &middot; Outdoors</p><p>Big-kid climbing structures under huge shade trees, plus a pond, rose garden, pool and restrooms — the East Sac classic.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Restrooms</dt><dd>Yes</dd></div><div><dt>Shade</dt><dd>Shaded</dd></div><div><dt>Parking</dt><dd>Fills up on weekends</dd></div></dl><p><b>Before you go</b> Weekend parking fills fast; come early and make the playground the main event.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=McKinley+Park+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cityofsacramento.gov/ypce/parks/park-directory/w-x/william-mckinley-park.html" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=miwok-park" data-at="38.4158,-121.40407" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/miwok-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/640/Miwok-Park" target="_blank" rel="noopener">Miwok Park</a></h3><p>Elk Grove</p><p>Under&nbsp;10&nbsp;&middot; Free</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>Elk Grove’s only all-wooden, community-built park — towering castle structures and wooden canoes that invite hours of imaginative play.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Typical visit</dt><dd>Half day</dd></div></dl><p><b>Before you go</b> Built by Elk Grove residents. Open sunrise to an hour after sunset.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Miwok+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/640/Miwok-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=morse-community-park" data-at="38.39784,-121.43734" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/morse-community-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/651/Morse-Community-Park" target="_blank" rel="noopener">Morse Community Park</a></h3><p>Elk Grove</p><p>Under&nbsp;10&nbsp;&middot; Free</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>Playgrounds for all ages with plenty of shade and grassy areas, plus a splash park in the warm months.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Shade</dt><dd>Shaded</dd></div><div><dt>Typical visit</dt><dd>Full day</dd></div></dl><p><b>Before you go</b> The splash park is off for winter and runs May to September.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Morse+Community+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/651/Morse-Community-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=oasis-park" data-at="38.4262,-121.4453" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/oasis-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/1219/Oasis-Park" target="_blank" rel="noopener">Oasis Park</a></h3><p>Elk Grove</p><p>Under&nbsp;10&nbsp;&middot; Free</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>Twenty acres with modern play equipment, plus a splash park in the warm months.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl><p><b>Before you go</b> The splash park is off for winter and runs May to September. The playground is open sunrise to an hour after sunset.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Oasis+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/1219/Oasis-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=oneto-park" data-at="38.413206,-121.399689" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/oneto-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/610/Oneto-Park" target="_blank" rel="noopener">Oneto Park</a></h3><p>Elk Grove</p><p>Under&nbsp;10&nbsp;&middot; Free</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>A quiet neighborhood park with a rope climbing structure and separate play areas for ages 2–5 and 5–12 — the hidden gem locals love.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Parking</dt><dd>Residential streets</dd></div></dl><p><b>Before you go</b> It is tucked into a residential pocket, so use the map directions; no crowds and no lines for the equipment.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Oneto+Park+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/610/Oneto-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=peek-a-boo-factory" data-at="38.586124,-121.263449" data-age="0-2 3-5 6-9 10+" data-env="indoor"><div class="pic"><img src="../assets/photos/peek-a-boo-factory.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.peekaboofactory.com/" target="_blank" rel="noopener">Peek-a-Boo Factory</a></h3><p>Rancho Cordova</p><p>All&nbsp;ages</p><div class="more"><p>Rancho Cordova &middot; Indoors</p><p>Three-level play structure with timed ninja and Super Mario obstacle courses, a toddler area and arcades.</p><dl class="spec"><div><dt>Price</dt><dd>$20/child+adult</dd></div><div><dt>Toddlers</dt><dd>Toddler area</dd></div></dl><p><b>Before you go</b> Popular party venue — open play is calmest on weekday mornings.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Peek-a-Boo+Factory+Rancho+Cordova+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.peekaboofactory.com/" target="_blank" rel="noopener">Official site</a><a href="https://www.peekaboofactory.com/rancho-cordova/store-faq/" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=rebounderz-sacramento" data-at="38.60799,-121.38031" data-age="0-2 3-5 6-9 10+" data-env="indoor"><div class="pic"><img src="../assets/photos/rebounderz-sacramento.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.rebounderz.com/city/sacramento/" target="_blank" rel="noopener">Rebounderz Sacramento</a></h3><p>Sacramento</p><p>Ages&nbsp;2+</p><div class="more"><p>Sacramento &middot; Indoors</p><p>Massive trampoline arena with a ninja warrior course, trampoline dodgeball and an indoor playground for ages 2–12.</p><dl class="spec"><div><dt>Price</dt><dd>$19.99 ages 5 and under, others from $24.99 (+3% fee)</dd></div><div><dt>Toddlers</dt><dd>Ages 2+</dd></div></dl><p><b>Before you go</b> The little-kid playground makes it work for mixed ages — big kids get the arena.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Rebounderz+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.rebounderz.com/city/sacramento/" target="_blank" rel="noopener">Official site</a><a href="https://www.rebounderz.com/city/sacramento/" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=river-fox-train" data-at="38.674347,-121.629235" data-age="3-5 6-9 10+" data-env="outdoor"><div class="pic art"><svg class="ico" aria-hidden="true"><use href="#i-park"/></svg></div><b class="plate mi" hidden></b><h3><a href="https://www.riverfoxtrain.com/railbikes/" target="_blank" rel="noopener">River Fox Train</a></h3><p>West Sacramento</p><p>Ages&nbsp;3+</p><div class="more"><p>West Sacramento &middot; Outdoors</p><p>Guided railbike rides beside the Sacramento River and through Yolo farmland, about an hour, with electric assist when your legs give out. The same depot also runs themed train rides.</p><dl class="spec"><div><dt>Price</dt><dd>From $137.80 per two-seat railbike</dd></div><div><dt>Toddlers</dt><dd>Ages 3+ seated riders</dd></div></dl><p><b>Before you go</b> Kids need to be 3 to have their own seat; under 3 rides in a front carrier. Drivers must be 16+. Check in 30 minutes early and wear closed-toe shoes. Non-refundable. Book ahead.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=River+Fox+Train+West+Sacramento" target="_blank" rel="noopener">Directions</a><a href="https://www.riverfoxtrain.com/railbikes/" target="_blank" rel="noopener">Official site</a><a href="https://fareharbor.com/embeds/book/sacramentorivertrain/" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=rusch-park" data-at="38.70911,-121.29187" data-age="0-2 3-5 6-9 10+" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/rusch-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.sunriseparks.com/rusch-community-park" target="_blank" rel="noopener">Rusch Park</a></h3><p>Citrus Heights</p><p>All&nbsp;ages&nbsp;&middot; Free</p><div class="more"><p>Citrus Heights &middot; Outdoors</p><p>Two playgrounds plus tree-covered picnic areas, a pool and a skate park — something for every age at once.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Shade</dt><dd>Shaded</dd></div><div><dt>Parking</dt><dd>Playgrounds on opposite sides — park near your pick</dd></div></dl><p><b>Before you go</b> Big park and spread out — the two playgrounds sit on opposite sides, so pick your parking accordingly.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Rusch+Park+Citrus+Heights+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.sunriseparks.com/rusch-community-park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=sacramento-adventure-playground" data-at="38.51963,-121.47172" data-age="3-5 6-9 10+" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/sacramento-adventure-playground.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://sacadventureplay.org/" target="_blank" rel="noopener">Sacramento Adventure Playground</a></h3><p>Sacramento</p><p>Ages&nbsp;6–15&nbsp;&middot; Free</p><p class="flag">Closed Jan 1. Extra play day on Monday, Jan 4.</p><div class="more"><p>Sacramento &middot; Outdoors</p><p>Free adventure playground run by Fairytale Town: kids build forts, climb, use real tools and help care for animals.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Ages 6+ · under-5 area</dd></div></dl><p><b>Before you go</b> After-school hours only: Wed–Fri 2:15–6:30pm, Sat 11–4. Ages 6–15 with a 5 & under area; registration required.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Sacramento+Adventure+Playground+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a href="https://sacadventureplay.org/" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=sacramento-children-s-museum" data-at="38.5893,-121.2917" data-age="0-2 3-5 6-9" data-env="indoor"><div class="pic"><img src="../assets/photos/sacramento-children-rsquo-s-museum.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://sackids.org/" target="_blank" rel="noopener">Sacramento Children&rsquo;s Museum</a></h3><p>Rancho Cordova</p><p>Under&nbsp;9</p><p class="flag">Closed New Year’s Day.</p><div class="more"><p>Rancho Cordova &middot; Indoors</p><p>Hands-on water tables, air tubes and a pint-sized grocery store to play shop in. Built for birth to about eight.</p><dl class="spec"><div><dt>Price</dt><dd>$10 ages 1+, under 1 free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl><p><b>Before you go</b> Closed Mondays. Tuesday to Friday 10 am to 3 pm, weekends 10 am to 4 pm. Older kids run out of things quickly, so it suits the under-eights.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Sacramento+Children%27s+Museum+Rancho+Cordova" target="_blank" rel="noopener">Directions</a><a href="https://sackids.org/" target="_blank" rel="noopener">Official site</a><a href="https://sackids.org/tickets/" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=sacramento-zoo" data-at="38.5365,-121.503" data-age="0-2 3-5 6-9 10+" data-env="outdoor"><div class="pic"><img src="../assets/photos/sacramento-zoo.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.saczoo.org/" target="_blank" rel="noopener">Sacramento Zoo</a></h3><p>Sacramento</p><p>All&nbsp;ages</p><div class="more"><p>William Land Park, Sacramento &middot; Outdoors</p><p>More than 140 species in a shaded park setting, next door to Fairytale Town.</p><dl class="spec"><div><dt>Price</dt><dd>Varies by date</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Shade</dt><dd>Shaded</dd></div><div><dt>Typical visit</dt><dd>Half day</dd></div></dl><p><b>Before you go</b> Last entry is 3 pm and the grounds close at 4, so go in the morning. Prices change by date and are lower if you plan ahead.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Sacramento+Zoo" target="_blank" rel="noopener">Directions</a><a href="https://www.saczoo.org/" target="_blank" rel="noopener">Official site</a><a href="https://www.saczoo.org/plan-your-visit" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=smud-museum-of-science-and-curiosity" data-at="38.59334,-121.505463" data-age="0-2 3-5 6-9 10+" data-env="indoor"><div class="pic"><img src="../assets/photos/smud-museum-of-science-and-curiosity.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://visitmosac.org/" target="_blank" rel="noopener">SMUD Museum of Science and Curiosity</a></h3><p>Sacramento</p><p>All&nbsp;ages</p><div class="more"><p>400 Jibboom St, Sacramento &middot; Indoors</p><p>100+ hands-on STEAM exhibits in a renovated 1912 power station, plus the UC Davis Multiverse Theater planetarium with a 46-foot dome. Pilot a Mars rover in Destination Space or tinker in the Design Lab.</p><dl class="spec"><div><dt>Price</dt><dd>Adults $19.95, ages 2–17 $16.95, under 2 free</dd></div><div><dt>Toddlers</dt><dd>All ages</dd></div></dl><p><b>Before you go</b> Closed Tuesdays. Open 10am–4pm other weekdays and 10am–5pm weekends. $6/day city parking lot (pay at the kiosk or ParkMobile, code 6848).</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=SMUD+Museum+of+Science+and+Curiosity+Sacramento" target="_blank" rel="noopener">Directions</a><a href="https://visitmosac.org/" target="_blank" rel="noopener">Official site</a><a href="https://visitmosac.org/visit/tickets/" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=space-to-play" data-at="38.40596,-121.371248" data-age="0-2 3-5 6-9" data-env="indoor"><div class="pic"><img src="../assets/photos/space-to-play.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.spacetoplayeg.com/" target="_blank" rel="noopener">Space To Play</a></h3><p>Elk Grove</p><p>Under&nbsp;12</p><div class="more"><p>Elk Grove &middot; Indoors</p><p>Indoor playground plus children’s art studio — sensory toys, gel floor tiles, open play and parties.</p><dl class="spec"><div><dt>Price</dt><dd>$17/child with one adult, $15 additional sibling, under 1 $5; extra adult $5</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl><p><b>Before you go</b> Weekdays only, 9 am to 7 pm. Socks required. There is a separate soft-play area for under-twos.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Space+To+Play+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.spacetoplayeg.com/" target="_blank" rel="noopener">Official site</a><a href="https://www.spacetoplayeg.com/pricing-and-plans" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=tempo-park" data-at="38.687231,-121.263833" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/tempo-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.sunriseparks.com/tempo-community-park" target="_blank" rel="noopener">Tempo Park</a></h3><p>Citrus Heights</p><p>Under&nbsp;12&nbsp;&middot; Free</p><div class="more"><p>Citrus Heights &middot; Outdoors</p><p>Two play areas and swings with restrooms and covered picnic, set among big trees and creek trails.</p><dl class="spec"><div><dt>Price</dt><dd>Free</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div><div><dt>Restrooms</dt><dd>Yes</dd></div><div><dt>Shade</dt><dd>Limited shade</dd></div></dl><p><b>Before you go</b> The playground itself is unshaded — the trees are along the trails.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Tempo+Park+Citrus+Heights+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.sunriseparks.com/tempo-community-park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=the-alley" data-at="38.4135,-121.383" data-age="3-5 6-9 10+" data-env="indoor"><div class="pic"><img src="../assets/photos/the-alley.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.thealleyeg.com" target="_blank" rel="noopener">The Alley</a></h3><p>Elk Grove</p><p>3&nbsp;and&nbsp;up</p><div class="more"><p>Elk Grove &middot; Indoors</p><p>Bowling, arcade and an indoor playground under one roof.</p><dl class="spec"><div><dt>Price</dt><dd>Bowling: $5/game + $4 shoes Wed; $25–$57 per lane per hour Thu–Sun</dd></div><div><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl><p><b>Before you go</b> A solid rainy-day answer, but plan around the days: open Wednesday to Sunday, from 4 pm on weekdays and noon on weekends. The indoor playground is for ages 2–12.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=The+Alley+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.thealleyeg.com" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=urban-air-trampoline-and-adventure-park" data-at="38.597696,-121.427202" data-age="3-5 6-9 10+" data-env="indoor"><div class="pic"><img src="../assets/photos/urban-air-trampoline-and-adventure-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.urbanair.com/california-sacramento/" target="_blank" rel="noopener">Urban Air Trampoline and Adventure Park</a></h3><p>Sacramento</p><p>Ages&nbsp;3+</p><div class="more"><p>Arden, Sacramento &middot; Indoors</p><p>Wall-to-wall trampolines, Sky Rider, warrior course — the big-energy burn-off.</p><dl class="spec"><div><dt>Price</dt><dd>$34.99 Unlimited Play (+$1.99 online fee per order)</dd></div><div><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl><p><b>Before you go</b> Their own grip socks are required ($4.99 if you need a pair).</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Urban+Air+Trampoline+Park+Sacramento+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.urbanair.com/california-sacramento/" target="_blank" rel="noopener">Official site</a><a href="https://www.urbanair.com/california-sacramento/" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=wackford-aquatic-complex" data-at="38.418,-121.429" data-age="3-5 6-9 10+" data-env="outdoor"><div class="pic"><img src="../assets/photos/wackford-aquatic-complex.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cosumnescsd.gov/262/Recreation-Swim" target="_blank" rel="noopener">Wackford Aquatic Complex</a></h3><p>Elk Grove</p><p>3&nbsp;and&nbsp;up</p><p class="flag">Closed for the season &middot; recreation swim returns May 29, 2027</p><div class="more"><p>Elk Grove &middot; Outdoors</p><p>Pools, slides and an interactive splash playground for the little ones.</p><dl class="spec"><div><dt>Price</dt><dd>$8 ages 5+, $5 ages 2–4, under 2 free</dd></div><div><dt>Toddlers</dt><dd>Ages 3+</dd></div></dl><p><b>Before you go</b> Recreation swim is a summer thing: weekends and holidays from May 29 to September 6, plus weekdays from June 1 to August 11.</p><p class="fine">Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Wackford+Aquatic+Complex+Elk+Grove+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cosumnescsd.gov/262/Recreation-Swim" target="_blank" rel="noopener">Official site</a><a href="https://www.cosumnescsd.gov/262/Recreation-Swim" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=wacky-tacky" data-at="38.611515,-121.260374" data-age="0-2 3-5 6-9" data-env="indoor"><div class="pic"><img src="../assets/photos/wacky-tacky.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://rancho.wackytacky.net/open-play/" target="_blank" rel="noopener">Wacky Tacky</a></h3><p>Rancho Cordova</p><p>Under&nbsp;12</p><div class="more"><p>Rancho Cordova &middot; Indoors</p><p>Slides, tunnels and multi-level play structures plus themed attractions like Jungle Bungle and ball-shooting zones.</p><dl class="spec"><div><dt>Price</dt><dd>$18/child, under 12 months $10</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl><p><b>Before you go</b> Open 7 days: 10 am to 6 pm on weekdays, 11:30 am to 5:30 pm on weekends.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Wacky+Tacky+Rancho+Cordova+CA" target="_blank" rel="noopener">Directions</a><a href="https://rancho.wackytacky.net/open-play/" target="_blank" rel="noopener">Official site</a><a href="https://rancho.wackytacky.net/open-play/" target="_blank" rel="noopener">Tickets</a></div></div></article>
+<article class="tile" id="place=white-rock-community-splash-park" data-at="38.584921,-121.299716" data-age="0-2 3-5 6-9" data-env="outdoor" data-free="1"><div class="pic"><img src="../assets/photos/white-rock-community-splash-park.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://www.cordovarpd.gov/187/White-Rock-Splash-Park" target="_blank" rel="noopener">White Rock Community Splash Park</a></h3><p>Rancho Cordova</p><p>Under&nbsp;12&nbsp;&middot; Free</p><p class="flag">Closed for the season &middot; expected back Memorial Day weekend 2027</p><div class="more"><p>Rancho Cordova &middot; Outdoors</p><p>A big splash park with a dump bucket, water jets and slides. The spray area is free.</p><dl class="spec"><div><dt>Price</dt><dd>Free spray area; slides need a paid wristband</dd></div><div><dt>Toddlers</dt><dd>Good for toddlers</dd></div></dl><p><b>Before you go</b> The slides need a wristband and a minimum height: 42 inches for the small one, 46 for the long one.</p><p class="fine">Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=White+Rock+Community+Park+Rancho+Cordova+CA" target="_blank" rel="noopener">Directions</a><a href="https://www.cordovarpd.gov/187/White-Rock-Splash-Park" target="_blank" rel="noopener">Official site</a></div></div></article>
+<article class="tile" id="place=wonderplay-zone" data-at="38.657762,-121.129986" data-age="0-2 3-5 6-9" data-env="indoor"><div class="pic"><img src="../assets/photos/wonderplay-zone.webp" alt="" width="400" height="300" loading="lazy" /></div><b class="plate mi" hidden></b><h3><a href="https://mywonderplay.com" target="_blank" rel="noopener">WonderPlay Zone</a></h3><p>Folsom</p><p>5 months to 7 years</p><div class="more"><p>Folsom &middot; Indoors</p><p>Jungle safari-themed structures and an ocean soft-play zone, with a parent co-working space.</p><dl class="spec"><div><dt>Price</dt><dd>$19.50 first child, $14 additional, under 6 months free with a paid sibling</dd></div><div><dt>Toddlers</dt><dd>5 months to 7 years</dd></div></dl><p><b>Before you go</b> Open play daily, 9 am to 4 pm. Kids need grip socks, and grown-ups need socks too.</p><p class="fine">Open &middot; Last checked Dec 28, 2026</p><div class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=WonderPlay+Zone+Folsom+CA" target="_blank" rel="noopener">Directions</a><a href="https://mywonderplay.com" target="_blank" rel="noopener">Official site</a><a href="https://mywonderplay.com/adventure-playtime/" target="_blank" rel="noopener">Tickets</a></div></div></article>
+</div></section>
+<p class="none" id="none" hidden>No places match.</p>
+</section>
+<dialog id="details" aria-labelledby="dTitle">
+  <button class="x" type="button" data-close aria-label="Close">&times;</button>
+  <img id="dPic" alt="" width="800" height="450" />
+  <div id="dThumbs"></div>
+  <div class="in"><h2 id="dTitle"></h2><div id="dBody"></div></div>
+</dialog>
+<dialog id="sheet" aria-labelledby="sTitle"><div class="in">
+  <button class="x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="sTitle">Filter</h2>
+<fieldset data-f="age"><legend>Age</legend><div class="opts"><label><input type="radio" name="age" value="" checked /><span>Any</span></label><label><input type="radio" name="age" value="0-2" /><span>0&ndash;2</span></label><label><input type="radio" name="age" value="3-5" /><span>3&ndash;5</span></label><label><input type="radio" name="age" value="6-9" /><span>6&ndash;9</span></label><label><input type="radio" name="age" value="10+" /><span>10+</span></label></div></fieldset>
+<fieldset data-f="env"><legend>Setting</legend><div class="opts"><label><input type="radio" name="env" value="" checked /><span>Any</span></label><label><input type="radio" name="env" value="indoor" /><span>Indoors</span></label><label><input type="radio" name="env" value="outdoor" /><span>Outdoors</span></label></div></fieldset>
+<fieldset data-f="free"><legend>Cost</legend><div class="opts"><label><input type="radio" name="free" value="" checked /><span>Any</span></label><label><input type="radio" name="free" value="1" /><span>Free</span></label></div></fieldset>
+<fieldset data-f="dist"><legend>Within</legend><div class="opts"><label><input type="radio" name="dist" value="" checked /><span>Any</span></label><label><input type="radio" name="dist" value="5" /><span>5 mi</span></label><label><input type="radio" name="dist" value="10" /><span>10 mi</span></label><label><input type="radio" name="dist" value="20" /><span>20 mi</span></label></div></fieldset>
+  <form id="near"><h3>Distance from</h3>
+    <div><button class="pill" type="button" id="geo">My location</button>
+    <input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="Zip code" aria-label="Zip code" autocomplete="postal-code" />
+    <button class="pill">Go</button></div>
+    <p id="nearNote" role="status"></p></form>
+  <button class="go" type="button" id="go" data-close>Show results</button>
+</div></dialog>
+<svg hidden aria-hidden="true">
+<symbol id="i-park" viewBox="0 0 24 24"><path d="M12 21v-9M12 16l3-3M7.5 15A4.5 4.5 0 0 1 6 6.5a6 6 0 0 1 11.6-.4A4.5 4.5 0 0 1 17 15z"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></symbol>
+</svg>
 </main>
-
-<footer class="site-footer">
-  <div class="wrap footer-inner">
-    <p class="footer-contact"><a href="mailto:hello@sacmoms.com">Contact us</a>
-      &mdash; event tips and corrections welcome.</p>
-    <p class="footer-copy">&copy; 2026 SacMoms</p>
+<footer>
+  <div class="scene" aria-hidden="true"><i></i></div>
+  <div class="wrap">
+    <nav aria-label="Cities"><a href="../elk-grove/">Elk Grove</a><a href="../sacramento/">Sacramento</a><a href="../rancho-cordova/">Rancho Cordova</a><a href="../folsom/">Folsom</a><a href="../citrus-heights/">Citrus Heights</a></nav>
+    <nav aria-label="More"><a href="../places/" aria-current="page">Places</a><a href="../classes/">Classes</a><a href="../blog/">Blog</a><a href="../contact/">Contact</a></nav>
+    <p><a href="mailto:hello@sacmoms.com">hello@sacmoms.com</a> &mdash; event tips and corrections welcome.</p>
+    <p>&copy; 2026 SacMoms</p>
   </div>
 </footer>
-
-<script>
-(function () {
-  var drops = document.querySelectorAll('.nav-drop');
-  function closeAll() {
-    drops.forEach(function (d) {
-      d.classList.remove('open');
-      d.querySelector('.nav-drop-btn').setAttribute('aria-expanded', 'false');
-    });
-  }
-  drops.forEach(function (drop) {
-    var btn = drop.querySelector('.nav-drop-btn');
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var wasOpen = drop.classList.contains('open');
-      closeAll();
-      if (!wasOpen) {
-        drop.classList.add('open');
-        btn.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-  document.addEventListener('click', closeAll);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeAll();
-  });
-})();
-</script>
-
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "96be0c24d1da427b89065462a3b5fc07"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -9,9 +9,9 @@ site's earlier scope; they are filtered out at build time, not deleted.
 
 ## Generated files — never edit by hand
 
-`index.html`, every `<city-slug>/` directory, `sitemap.xml` and `robots.txt` are
-written by `build.py`. Editing them directly works until the next build, then
-silently disappears.
+`index.html`, every `<city-slug>/` directory, `places/`, `classes/`, `blog/`,
+`contact/`, `sitemap.xml` and `robots.txt` are written by `build.py`. Editing them
+directly works until the next build, then silently disappears.
 
 Source of truth is `data/*.json` plus `templates/`.
 
@@ -34,8 +34,8 @@ live somewhere they don't.
 
 ## Rules that are not style preferences
 
-**Events need a `source` URL.** Every listing renders a "Where this came from"
-link so a parent can verify it. No source, no listing. This exists because
+**Events need a `source` URL.** Every listing links to it so a parent can verify
+it. No source, no listing. This exists because
 invented listings were shipped once already, and a fabricated storytime sends a
 family on a real drive.
 
@@ -54,9 +54,9 @@ once via `scripts/import_marin_mommies.py` (2026-09-16, 40 events); re-run
 manually when they go stale. One-off dated events (Maker Faire, Goblin
 Jamboree, museum free days) live in `data/dated_events_curated.json`,
 hand-maintained, loaded by `build.py` alongside the scraper files.
-`build.py` folds the
-next 7 days of dated events into the page JSON; `assets/app.js` matches them
-by `e.date`.
+`build.py` writes
+each day's events into the page as HTML; `assets/app.js` only shows, hides and
+sorts them.
 
 **No opening hours, prices or one-off dates.** They change constantly and there
 is no editor here to retire a stale value. Cards carry only slow-changing facts
@@ -64,7 +64,9 @@ plus a map link, which is always current. Map links are Google Maps *search*
 links, never specific URLs, so they cannot 404.
 
 **Event JSON-LD must match the page.** `events_jsonld` in `build.py` describes
-exactly the events the page renders, over the same 7-day window — never more.
+exactly the events the page shows, over the same window (7 days on a city page,
+14 on its calendar) — never more. A city page's HTML also holds `SPARE_DAYS` for
+the day after a build; the markup leaves them out.
 No guessed clock times (date-only `startDate` when the hour is not sourced) and
 no UTC offset (Sacramento switches PDT/PST; a fixed offset is wrong half the
 year). Structured data that disagrees with the visible page is an SEO liability,
@@ -91,9 +93,10 @@ coordinates into it without setting `"locked": true` and checking them.
 
 **Event details live in a dialog, not generated pages.** Dated storytimes
 rotate daily, so a page per event would 404 within a week of being indexed and
-would be thin content besides. The crawlable surface is the `Event` JSON-LD on
-the city page. Cards clamp the blurb to three lines; the dialog shows all of it.
-Without JS the button is hidden and the clamp is lifted, so nothing is lost.
+would be thin content besides. The crawlable surface is the city and calendar
+pages, whose HTML and `Event` JSON-LD hold every event. A tile shows time, venue,
+distance and ages; the rest of it (`.more`) shows in the dialog. Without JS it
+shows in the tile, so nothing is lost.
 
 **Weather is an enhancement, never a dependency.** Any failure — blocked request,
 bad status, unexpected shape, timeout — leaves it unknown, and the shortlist
@@ -106,14 +109,22 @@ are hand-entered approximations: fine for 5 miles versus 40, not surveyed.
 
 ## Load-bearing details
 
-- `[hidden] { display: none !important; }` in `style.css` — cards are
-  `display:flex`, which would otherwise override the `hidden` attribute and break
+- **Fields starting with `_` never reach a page.** `public()` strips them. The
+  `_jev` field in `data/` is written by a tool outside this repo.
+- **`.wait` hides what `app.js` arranges until it has run** (`style.css`), because
+  the script picks the day to open on. Without it everything below jumps after
+  first paint: that was a CLS of 0.71 on phones.
+- **Today is the visitor's, not the build's.** The nightly build runs in the
+  evening, so `app.js` drops past days and ended events before showing anything.
+- `[hidden] { display: none !important; }` in `style.css` — some tiles are
+  `display:grid`, which would otherwise override the `hidden` attribute and break
   filtering entirely.
-- Distances are baked into `data-dist` at build time. `assets/app.js` never
-  computes geography; it re-ranks using those numbers. The full list therefore
-  renders correctly with JavaScript off.
+- Distances from the town are baked into `data-mi` at build time, so the full list
+  is in order with JavaScript off. `assets/app.js` only works out others once a
+  visitor gives a zip or their location.
 - `localStorage` access is wrapped in `try/catch` — private browsing throws.
-- Event text is escaped before insertion; venue names contain apostrophes.
+- Event text is escaped by `build.py`; `app.js` only sets `textContent`. Venue names
+  contain apostrophes.
 - `scripts/daily_refresh.sh` is `set -e`, and the scrapers exit non-zero when
   their source yields nothing. Only the **Sacramento** scrapers may gate that
   run; the Marin ones are called with `|| echo warning` because they feed data
@@ -129,7 +140,8 @@ are hand-entered approximations: fine for 5 miles versus 40, not surveyed.
 ## The page and the script must not drift
 
 `build.py` aborts if a generated city page is missing any element id that
-`assets/app.js` looks up with `getElementById`. Do not weaken this.
+`assets/app.js` looks up with `getElementById`. Do not weaken this. Elements that
+only other pages have are looked up with `querySelector`.
 
 It exists because they drifted once, silently. A stale `build.py` was committed
 over a newer one while `assets/` was left untouched, which dropped the
@@ -157,13 +169,12 @@ aborts if any of this regresses, and the nightly job then pushes nothing.
   drop a hand-added copy of the same event.
 - **Weekly events** take `months` (a program that runs part of the year, set from
   the museum's page by `refresh_scm_events.py`) and `skip` (dates the venue says
-  it is closed). `weekly_runs()` in `build.py`, `runsOn()` in `app.js` and
-  `weeklyOn()` in `calendar.js` are the same rule; change them together.
+  it is closed). `weekly_runs()` in `build.py` is the only copy of the rule.
 - **Classes** need a session ending in a full date (`Jan 5 – Jan 26, 2027`) or
   `Ongoing enrollment`. Ended ones drop off the page and its count.
-- **Homepage slides** live in `data/carousel.json` and carry no dates. They name
-  a curated event by `group` and `title`, and expire with it.
-- **Seasons** are read off the date. Only holidays (`HOLIDAYS`) keep their label.
+- **Homepage picks** live in `data/carousel.json` and carry no dates. They name
+  a curated event by `group` and `title`, and expire with it. The week's own
+  events come before them.
 - **Places**: `status: "closed"` with `reopens` for a seasonal closure, `notice`
   with `until` for a dated one. Only change `last_checked` after actually
   checking the official site.
@@ -171,17 +182,20 @@ aborts if any of this regresses, and the nightly job then pushes nothing.
 ## Why there are thresholds in build.py
 
 `MIN_PLACES` (4) and `MAX_MILES` (25) decide whether a city gets a page at all.
-`LIST_MILES` (40) caps what a page lists.
+A page lists every place in its own city, then the closest few elsewhere
+(`pick_places()`: `MIN_NEARBY`, topped up to `CITY_TOTAL` or `VARIANT_TOTAL`,
+never past `LIST_MILES`). `/places/` is the only full list. A place's city is the
+last part of `where`; set `city` when `where` is a neighbourhood.
+`UNCHANGED_PAGES` holds back `/sacramento/free/`, which keeps its original list
+and copy on purpose.
 
 These are not tuning knobs. They exist because pages that carry the same content
 in a different order are the doorway-page pattern search engines demote — and the
 stated long-term plan is ads, so indexability is load-bearing.
 
-**They are currently inert, and that is the biggest open issue in the repo.** All
-9 Sacramento places sit within 40 miles of all 5 Sacramento towns, so `LIST_MILES`
-excludes nothing; and events match on `region`, so every city page ships a
-byte-identical `EVENTS` payload. The five pages differ only in sort order and
-printed distances. Tolerable at five pages, not as the count grows.
+Events still match on `region`, so all five pages carry the same events with
+different distances (the calendar list puts the city's own first). Folsom and
+Citrus Heights have few places of their own and share most of their nearby ones.
 
 So: **do not add city pages until the pages differ in substance.** The fixes are
 per-town event matching (by distance, not region) and more dispersed places. A
@@ -193,7 +207,8 @@ page*.
 `python3 -m unittest discover tests` covers the expiry rules above with made-up
 dates. There is no CI. What else has caught real bugs:
 
-- Horizontal overflow at 320px — the header has broken twice this way.
+- Horizontal overflow at 320px — the header has broken twice this way. Tablet
+  widths (600–899px) have their own layout, so look there too.
 - A city page other than the first one (orders and descriptions must differ).
 - The raw HTML with JS off: distances must ascend.
 - Every root link resolving to a real generated file.

@@ -320,3 +320,32 @@ about scale silently stops working when the scale changes**, without erroring.
 Fixing it means making pages differ in substance: match events by distance from
 the town rather than by region, and add places outside the Sacramento core. Until
 then, city count should not grow.
+
+## Redesign, December 2026
+
+The brief was "too much text." The parent this is for is on a phone, probably came
+from a search, and wants to know what there is to do today or this weekend.
+
+**The look is a Sacramento Valley fruit-crate label:** a yellow sunburst, big
+lettering, green hills, and the Tower Bridge from the logo. Two rules make it work
+as an interface and not just a picture:
+
+- **The dark green hill is where you choose** a day, a city or a kind of place.
+  Under it are photos of things to do.
+- **Yellow plates are times and dates. Green plates are distances.**
+
+And the rest follows from the brief:
+
+- **Things to do first.** A city page opens on today's events, or the next day that
+  still has some, with one of each title before any repeats. Places come after. A
+  calendar's open day puts what is over ten miles away after the rest.
+- **A tile says what, when, where and for whom.** Everything else waits for a tap:
+  details open in a dialog, every filter is in one sheet, long lists end in
+  "N more".
+- **One kind of tile** for events, places and posts (`tile()` in `build.py`), as a
+  grid, a sideways shelf or compact rows. A venue without a photo gets an icon on a
+  pale sunburst, never a photo of somewhere else.
+- **Complete without JavaScript.** Every tile is a link with its details as text.
+  `app.js` arranges what is there and writes no listings of its own.
+
+This replaces decision 7 above: there is no ranked shortlist, just today.
