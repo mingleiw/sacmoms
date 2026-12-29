@@ -64,7 +64,8 @@ plus a map link, which is always current. Map links are Google Maps *search*
 links, never specific URLs, so they cannot 404.
 
 **Event JSON-LD must match the page.** `events_jsonld` in `build.py` describes
-exactly the events the page renders, over the same 7-day window — never more.
+exactly the events the page renders, over the same window (7 days on a city page,
+14 on its calendar) — never more.
 No guessed clock times (date-only `startDate` when the hour is not sourced) and
 no UTC offset (Sacramento switches PDT/PST; a fixed offset is wrong half the
 year). Structured data that disagrees with the visible page is an SEO liability,
@@ -105,6 +106,12 @@ pages it appears on, in what order, and what distance is printed. Current values
 are hand-entered approximations: fine for 5 miles versus 40, not surveyed.
 
 ## Load-bearing details
+
+- **Fields starting with `_` never reach a page.** `public()` strips them. The
+  `_jev` field in `data/` is written by a tool outside this repo.
+- **Space is held open for what `app.js` fills in** (`.loc-bar:empty`,
+  `.daystrip:empty`, `.events.is-loading` in `style.css`). Without it everything
+  below jumps after first paint: that was a CLS of 0.71 on phones.
 
 - `[hidden] { display: none !important; }` in `style.css` — cards are
   `display:flex`, which would otherwise override the `hidden` attribute and break
@@ -171,17 +178,20 @@ aborts if any of this regresses, and the nightly job then pushes nothing.
 ## Why there are thresholds in build.py
 
 `MIN_PLACES` (4) and `MAX_MILES` (25) decide whether a city gets a page at all.
-`LIST_MILES` (40) caps what a page lists.
+A page lists every place in its own city, then the closest few elsewhere
+(`pick_places()`: `MIN_NEARBY`, topped up to `CITY_TOTAL` or `VARIANT_TOTAL`,
+never past `LIST_MILES`). `/places/` is the only full list. A place's city is the
+last part of `where`; set `city` when `where` is a neighbourhood.
+`UNCHANGED_PAGES` holds back `/sacramento/free/`, which keeps its original list
+and copy on purpose.
 
 These are not tuning knobs. They exist because pages that carry the same content
 in a different order are the doorway-page pattern search engines demote — and the
 stated long-term plan is ads, so indexability is load-bearing.
 
-**They are currently inert, and that is the biggest open issue in the repo.** All
-9 Sacramento places sit within 40 miles of all 5 Sacramento towns, so `LIST_MILES`
-excludes nothing; and events match on `region`, so every city page ships a
-byte-identical `EVENTS` payload. The five pages differ only in sort order and
-printed distances. Tolerable at five pages, not as the count grows.
+Events still match on `region`, so all five pages carry the same events with
+different distances (the calendar list puts the city's own first). Folsom and
+Citrus Heights have few places of their own and share most of their nearby ones.
 
 So: **do not add city pages until the pages differ in substance.** The fixes are
 per-town event matching (by distance, not region) and more dispersed places. A

@@ -6,6 +6,7 @@ import contextlib
 import datetime
 import io
 import os
+import re
 import sys
 import unittest
 from unittest import mock
@@ -151,6 +152,38 @@ class Seasonal(unittest.TestCase):
             with on('2027-02-01'):
                 self.assertEqual(quiet(build.carousel_slides, dated), [])
         self.assertEqual(build.carousel_html([]), '')
+
+
+class Local(unittest.TestCase):
+    TOWN = {'name': 'Folsom', 'lat': 38.678, 'lon': -121.174, 'region': 'sac'}
+
+    def test_internal_fields_never_reach_a_page(self):
+        self.assertEqual(build.public([{'title': 'A', '_jev': {'verdict': 'ERROR'}}]), [{'title': 'A'}])
+
+    def test_own_places_come_first_and_nearby_is_capped(self):
+        def place(name, where, off, **k):
+            return dict({'name': name, 'where': where, 'lat': 38.678 + off, 'lon': -121.174}, **k)
+        places = [place('far', 'Folsom', .1), place('near', 'Old Town', .05, city='Folsom'),
+                  place('west', 'West Folsom', .01)]
+        places += [place('other%d' % i, 'Park, Sacramento', .02) for i in range(20)]
+        local, nearby = build.pick_places(self.TOWN, places, 12)
+        self.assertEqual([p['name'] for _, p in local], ['near', 'far'])
+        self.assertEqual(nearby[0][1]['name'], 'west')
+        self.assertEqual(len(nearby), 10)
+
+    def test_calendar_page_lists_what_its_jsonld_describes(self):
+        def e(title, date, city='Folsom', **k):
+            return ev(title, date, city=city, region='sac', ages='All ages', blurb='', **k)
+        dated = [e('Past', '2027-01-04'), e('Elsewhere', '2027-01-06', city='Galt', time='09:00'),
+                 e('Tale & Song', '2027-01-06', time='10:30', until='11:00', price='Free'),
+                 e('Too late', '2027-01-19')]
+        with on('2027-01-05'):
+            page = build.calendar_page(self.TOWN, build.load('places.json'), [], dated, 'https://x/')
+        self.assertEqual(page.count('<h1>'), 1)
+        self.assertEqual(re.findall('<h4>(.*?)</h4>', page), ['Tale &amp; Song', 'Elsewhere'])
+        self.assertIn('10:30 am – 11 am', page)
+        self.assertIn('Folsom · All ages · Free', page)
+        self.assertEqual(page.count('"@type": "Event"'), 2)
 
 
 class Output(unittest.TestCase):

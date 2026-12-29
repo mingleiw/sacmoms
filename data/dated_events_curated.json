@@ -399,7 +399,8 @@
   "blurb": "Sacramento Bird Alliance leads free birding walks at Effie Yeaw Nature Center on the third Saturday of the month (September through June).",
   "source": "https://www.effieyeawnature.org/event-details/family-birding-at-effie-yeaw-nature-center-2027-01-16-09-00",
   "group": "effie-yeaw-nature-center",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Free"
  },
  {
   "date": "2027-01-03",
@@ -461,7 +462,8 @@
   "group": "fairytale-town",
   "region": "sac",
   "seasonal": "winter",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Free with paid park admission"
  },
  {
   "date": "2027-01-23",
@@ -475,7 +477,8 @@
   "group": "sacramento-children-rsquo-s-museum",
   "region": "sac",
   "seasonal": "winter",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Included with museum entry"
  },
  {
   "date": "2027-01-24",
@@ -489,7 +492,8 @@
   "group": "sacramento-children-rsquo-s-museum",
   "region": "sac",
   "seasonal": "winter",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Included with museum entry"
  },
  {
   "date": "2027-01-26",
@@ -503,7 +507,8 @@
   "group": "sacramento-children-rsquo-s-museum",
   "region": "sac",
   "seasonal": "winter",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Included with museum entry"
  },
  {
   "date": "2027-01-27",
@@ -517,7 +522,8 @@
   "group": "sacramento-children-rsquo-s-museum",
   "region": "sac",
   "seasonal": "winter",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Included with museum entry"
  },
  {
   "date": "2027-01-28",
@@ -531,7 +537,8 @@
   "group": "sacramento-children-rsquo-s-museum",
   "region": "sac",
   "seasonal": "winter",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Included with museum entry"
  },
  {
   "date": "2027-01-29",
@@ -545,7 +552,8 @@
   "group": "sacramento-children-rsquo-s-museum",
   "region": "sac",
   "seasonal": "winter",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Included with museum entry"
  },
  {
   "date": "2027-01-30",
@@ -559,7 +567,8 @@
   "group": "sacramento-children-rsquo-s-museum",
   "region": "sac",
   "seasonal": "winter",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Included with museum entry"
  },
  {
   "date": "2027-01-31",
@@ -573,7 +582,8 @@
   "group": "sacramento-children-rsquo-s-museum",
   "region": "sac",
   "seasonal": "winter",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Included with museum entry"
  },
  {
   "date": "2026-12-29",
@@ -586,7 +596,8 @@
   "ages": "6-15 (5 & under area too)",
   "blurb": "Extra winter-break play day. Free after-school adventure play: build, climb, and create at the Fairytale Town-operated playground. Ages 6-15 plus a dedicated 5 & under area. One-time parent registration; parents need not stay.",
   "source": "https://sacadventureplay.org/",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Free"
  },
  {
   "date": "2026-12-31",
@@ -599,7 +610,8 @@
   "ages": "6-15 (5 & under area too)",
   "blurb": "Closes an hour early for New Year’s Eve. Free after-school adventure play: build, climb, and create at the Fairytale Town-operated playground. Ages 6-15 plus a dedicated 5 & under area. One-time parent registration; parents need not stay.",
   "source": "https://sacadventureplay.org/",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Free"
  },
  {
   "date": "2027-01-04",
@@ -612,7 +624,8 @@
   "ages": "6-15 (5 & under area too)",
   "blurb": "Extra winter-break play day. Free after-school adventure play: build, climb, and create at the Fairytale Town-operated playground. Ages 6-15 plus a dedicated 5 & under area. One-time parent registration; parents need not stay.",
   "source": "https://sacadventureplay.org/",
-  "origin": "curated"
+  "origin": "curated",
+  "price": "Free"
  },
  {
   "date": "2027-01-20",

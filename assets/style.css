@@ -18,6 +18,21 @@
    signature detail, and it reads the same on every card.
    ========================================================== */
 
+/* Stand-ins sized like the web fonts, so text keeps its place when those load.
+   Arial on Apple and Windows, Roboto on Android. */
+@font-face {
+  font-family: 'Nunito Fallback'; font-weight: 400; src: local('Arial'), local('Roboto');
+  size-adjust: 100.6%; ascent-override: 100.5%; descent-override: 35.1%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Nunito Fallback'; font-weight: 600; src: local('Arial Bold'), local('Roboto Bold');
+  size-adjust: 95.4%; ascent-override: 106%; descent-override: 37%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Baloo Fallback'; font-weight: 500 600; src: local('Arial Bold'), local('Roboto Bold');
+  size-adjust: 91.7%; ascent-override: 117.5%; descent-override: 57.1%; line-gap-override: 0%;
+}
+
 :root {
   --sky:    #EAF3FA;   /* page — outdoors, not cream */
   --sky-2:  #DCEBF6;
@@ -43,8 +58,8 @@
   --line:   rgba(35, 49, 61, .13);
   --line-2: rgba(35, 49, 61, .26);
 
-  --display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
-  --text:    'Nunito', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --display: 'Baloo 2', 'Baloo Fallback', system-ui, sans-serif;
+  --text:    'Nunito', 'Nunito Fallback', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
   --wrap: 1100px;
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -103,7 +118,8 @@ section[id], #seasonal { scroll-margin-top: 80px; }
 }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
 .brand { display: flex; align-items: center; gap: 12px; }
-.brand-logo { flex: none; width: auto; height: 42px; display: block; }
+/* Both dimensions, so the header is its final size before the file arrives (640x230). */
+.brand-logo { flex: none; width: 117px; height: 42px; display: block; }
 /* Tagline sits beside the lockup, divided by a rule rather than more type weight. */
 .brand-tag {
   font-size: 13px; font-weight: 600; color: var(--ink-2); line-height: 1.2;
@@ -148,7 +164,7 @@ section[id], #seasonal { scroll-margin-top: 80px; }
 
 @media (max-width: 560px) {
   .header-inner { min-height: 56px; }
-  .brand-logo { height: 34px; }
+  .brand-logo { width: 95px; height: 34px; }
   .brand-tag { display: none; }
   .brand { gap: 8px; }
   .nav { gap: 4px; font-size: 14px; }
@@ -158,7 +174,7 @@ section[id], #seasonal { scroll-margin-top: 80px; }
 @media (max-width: 420px) {
   .wrap { padding-inline: 16px; }
   .nav > a + a { display: none; }
-  .brand-logo { height: 30px; }
+  .brand-logo { width: 83px; height: 30px; }
   .nav { font-size: 13px; }
   .nav a { padding: 4px 8px; }
   .nav-full { display: none; }
@@ -203,6 +219,14 @@ section[id], #seasonal { scroll-margin-top: 80px; }
 /* ---------- Zip error ---------- */
 .zip-error { color: #b3261e; font-size: 13px; line-height: 1.5; margin: 8px 0 0; max-width: 46ch; }
 .zip-error a { font-weight: 600; text-decoration: underline; }
+
+/* ---------- City intro, place groups, plain link rows ---------- */
+.city-intro { max-width: 68ch; }
+.more-links { margin: 0 0 16px; font-size: 15px; color: var(--ink-2); }
+.more-links a, .home-about a { color: var(--sea); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.place-group + .place-group { margin-top: 40px; }
+.place-group h2 { font-size: 26px; margin-bottom: 16px; }
+.list-section .more-links { margin: 28px 0 0; }
 
 /* ---------- Location ---------- */
 .loc-hint { margin: 16px 0 0; font-size: 14px; color: var(--ink-2); }
@@ -514,7 +538,13 @@ html:not(.js) .ev-blurb { -webkit-line-clamp: none; line-clamp: none; overflow: 
 
 /* ---- Location bar ---- */
 .loc-bar { margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.loc-bar:empty { display: none; }
+/* app.js fills these after first paint. Holding their space open keeps
+   everything below from jumping (it was most of a 0.71 CLS). */
+html:not(.js) .loc-bar:empty { display: none; }
+.js .loc-bar:empty { min-height: 41px; }
+.js .daystrip:empty { min-height: 94px; }
+.js .events.is-loading { min-height: 80vh; }
+.js #calMonths:empty { min-height: 100vh; }
 .loc-btn { font: inherit; font-size: 14px; font-weight: 600; color: var(--chalk); background: var(--sea); border: 0; padding: 8px 16px; border-radius: var(--r-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
 .loc-btn:active { transform: scale(.98); }
 .loc-ico { width: 16px; height: 16px; flex: none; }
@@ -755,6 +785,20 @@ a, button { -webkit-tap-highlight-color: transparent; }
 /* Calendar event cards reuse .event, .ev-time, .ev-body etc from the week section */
 .cal-events-list .event { background: var(--chalk); }
 
+/* Day-by-day list under the calendar */
+.cal-section .section-head h1 { font-size: clamp(28px, 4.6vw, 40px); }
+.cal-section:has(+ .day-list) { padding-bottom: 40px; }
+.day-list { padding: 40px 0 64px; background: var(--sky-2); }
+.day-list h2 { font-size: 26px; }
+.day-group h3 { margin: 28px 0 8px; font-size: 20px; }
+.day-group li { display: flex; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); }
+.day-group p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.day-group .day-when { flex: none; width: 150px; font-weight: 600; color: var(--sea); }
+.day-group h4 { margin: 0; font-size: 16px; line-height: 1.35; }
+.day-group a { display: inline-block; padding: 4px 0; font-size: 14px; font-weight: 600; color: var(--sea); text-decoration: underline; text-underline-offset: 2px; }
+.day-list .more-links { margin: 32px 0 0; }
+@media (max-width: 560px) { .day-group li { flex-direction: column; } .day-group .day-when { width: auto; } }
+
 /* Calendar CTA on city page */
 .cal-cta {
   display: inline-flex; align-items: center; gap: 8px;
@@ -777,6 +821,12 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .cal-events-list .event { flex-direction: column; gap: 8px; }
   .cal-events-list .ev-time { width: auto; }
 }
+
+/* ---------- Homepage: what the site covers ---------- */
+.home-about { padding: 0 0 56px; }
+.home-about h2 { font-size: 26px; margin-bottom: 12px; }
+.home-about p { margin: 0 0 12px; max-width: 68ch; }
+.home-links li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
 
 /* ---------- Homepage: carousel hero, headline, city cards ---------- */
 .home-seasonal { padding: 20px 0 0; }
@@ -898,6 +948,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .week .section-head { margin-bottom: 16px; }
   .week .section-sub { margin-top: 4px; }
   .daystrip { margin-bottom: 16px; }
+  .js .daystrip:empty { min-height: 61px; }
   .day { padding: 7px 12px; }
   .day-name { font-size: 12px; line-height: 1.2; }
   .day-num { font-size: 19px; }

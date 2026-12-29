@@ -73,43 +73,36 @@ Two thresholds in `build.py`:
 | --- | --- | --- |
 | `MIN_PLACES` | 4 | A city needs this many places within `MAX_MILES` to get a page at all |
 | `MAX_MILES` | 25 | The radius that qualification is measured over |
-| `LIST_MILES` | 40 | A city page only lists places within this far |
+| `LIST_MILES` | 30 | Nothing farther than this is listed on a city page |
+| `MIN_NEARBY` | 6 | Places outside the city listed on every page, closest first |
+| `CITY_TOTAL` / `VARIANT_TOTAL` | 12 / 8 | Cities with few places of their own get more nearby ones, up to this total |
 
 All 5 Sacramento-region towns qualify; none are skipped.
 
-### The guards are currently inert — read this before adding cities
+Each city page, and its indoor, outdoor and free pages, lists its own places first
+("In Elk Grove") and then a short nearby selection. The full list is only on
+`/places/`. Intros and descriptions are generated from the same data, so they
+cannot go stale. `/sacramento/free/` is the exception: `UNCHANGED_PAGES` keeps its
+original list and copy.
 
-These thresholds exist because publishing many pages that carry the same content
-in a different order is the doorway-page pattern search engines demote, and the
-stated long-term plan is ads, so indexability is load-bearing.
-
-Under the old Bay Area scope they did real work. Under `FOCUS_REGION = 'sac'` they
-do not. All 9 Sacramento places are within 40 miles of all 5 Sacramento towns, so
-`LIST_MILES` excludes nothing, and every city page carries:
-
-- the **same 9 places**, differing only in sort order and the printed distances
-- the **same 35 events** — a byte-identical `EVENTS` payload, because `build.py`
-  matches dated and weekly events on `region`, not on proximity to the town
-
-Folsom, Rancho Cordova and Citrus Heights currently share an identical top-four.
-That is the pattern the thresholds were added to prevent, now happening.
-
-It is defensible at five pages: the distance ordering is genuinely the answer a
-parent wants, and five near-identical pages is not a doorway farm. It stops being
-defensible as city count grows. **Before adding cities, make the pages differ in
-substance, not order** — the honest fixes are per-town events (match events by
-distance from the town, not by region) and places dense enough that `LIST_MILES`
-starts excluding some. Lowering the thresholds is not a fix; it is the symptom.
+This exists because pages that carry the same content in a different order are the
+doorway-page pattern search engines demote. Events are still matched on `region`,
+so all five pages share an event set and differ in distance and order. **Before
+adding cities**, match events by distance too, and add places outside the
+Sacramento core.
 
 ## Adding a place
 
 Add an object to `data/places.json` and rebuild. It appears automatically on
-every city page within `LIST_MILES` of it.
+its own city's page, and on others it is among the closest to.
 
 ```jsonc
 {
   "name": "Fairytale Town",
-  "where": "William Land Park, Sacramento",   // shown under the name
+  "where": "William Land Park, Sacramento",   // shown under the name; the part
+                                // after the last comma is the place's city
+  "city": "Sacramento",         // OPTIONAL. Only when "where" doesn't end in the
+                                // city ("Old Sacramento", "East Sacramento")
   "desc": "Storybook sets built at child scale…",
   "note": "Shares the park with the zoo…",     // the "Before you go" line
   "cta": "Map, hours &amp; tickets",
@@ -150,6 +143,8 @@ Add to `data/events.json`. Events show on city pages whose region matches.
   "venue": "Laguna Gateway Center", "city": "Elk Grove",
   "region": "sac", "ages": "All ages",
   "blurb": "Year-round Saturday market…",
+  "price": "Free",              // OPTIONAL. Only what the source says; shown in
+                                // the calendar page's day-by-day list
   "source": "https://…"         // REQUIRED
 }
 ```
@@ -315,7 +310,8 @@ traffic tracks whether these pages are worth indexing, and that is exactly what
 ### Structured data
 
 Each city page carries schema.org `Event` markup (`events_jsonld` in `build.py`)
-for the same 7-day window it renders, so storytimes and markets are eligible for
+for the same 7-day window it renders, and each calendar page for the 14 days it
+lists, so storytimes and markets are eligible for
 event rich results. Two rules keep it from becoming a liability, because
 structured data that disagrees with the visible page is worse than none:
 
@@ -356,11 +352,8 @@ a page* problem, not a structured-data problem.
 
 ## Possible next steps
 
-- [ ] **Make city pages differ in substance, not just order** — the five pages
-      currently carry the same 9 places and a byte-identical event payload. Match
-      events by distance from the town rather than by `region`, and add places
-      outside the Sacramento core so `LIST_MILES` starts excluding some. This
-      gates any increase in city count; see *Which cities get a page*.
+- [ ] Match events by distance from the town rather than by `region`. This gates any
+      increase in city count; see *Which cities get a page*.
 - [ ] More Sacramento-region places, especially outside the central cluster —
       9 places across 5 cities is what makes the pages duplicate each other
 - [ ] Storytimes for the Elk Grove library after its **10 October 2026** grand

@@ -614,6 +614,7 @@
  {
   "name": "California State Railroad Museum",
   "where": "Old Sacramento",
+  "city": "Sacramento",
   "desc": "Restored locomotives and carriages you can walk through, on the Old Sacramento waterfront.",
   "note": "Open daily 10 am to 5 pm, last entry 4:30. There are engines parked outside you can look at without a ticket, which is a decent warm-up while you decide whether to go in.",
   "cta": "Map, hours &amp; tickets",
@@ -644,6 +645,7 @@
  {
   "name": "California Automobile Museum",
   "where": "Old Sacramento Waterfront",
+  "city": "Sacramento",
   "desc": "120+ cars spanning nearly 120 years of automotive history, from brass-era classics to modern tech. Docent tours, Model T photo ops, and Sunday ride-alongs in a museum car.",
   "note": "Open Wednesday through Monday, 10am-5pm (last admission 4pm); closed Tuesdays. Big warehouse, not fully climate-controlled, so dress for the day.",
   "cta": "Map, hours & tickets",
@@ -756,6 +758,7 @@
  {
   "name": "McKinley Park",
   "where": "East Sacramento",
+  "city": "Sacramento",
   "desc": "Big-kid climbing structures under huge shade trees, plus a pond, rose garden, pool and restrooms — the East Sac classic.",
   "note": "Weekend parking fills fast; come early and make the playground the main event.",
   "cta": "Map & directions",
@@ -784,6 +787,7 @@
  {
   "name": "Bertha Henschel Park",
   "where": "East Sacramento",
+  "city": "Sacramento",
   "desc": "Tot lot plus an adventure playground under a shade structure — and a free shallow wading pool with a mushroom fountain in summer.",
   "note": "The wading pool is summer only. The city planned to finish replacing the restroom building by late October 2026; we could not confirm it is open, so plan ahead.",
   "cta": "Map & directions",

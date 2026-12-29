@@ -12,7 +12,6 @@
   var countEl = document.getElementById('count');
   var emptyEl = document.getElementById('empty');
   var resetEl = document.getElementById('reset');
-  var cardsEl = document.getElementById('cards');
 
   var state = { age: 'all', env: 'all' };
   /* Event-filter state lives here, next to the place filters, so the hash
@@ -111,7 +110,7 @@
       var mi = showMiles(cardDist(c));
       var el = c.querySelector('.m-dist');
       if (el) el.textContent = mi + ' mi';
-      cardsEl.appendChild(c);
+      c.parentNode.appendChild(c);  /* stays in its own group: in town, or nearby */
     });
   }
 
@@ -299,6 +298,9 @@
   function apply() {
     var n = 0;
     cards.forEach(function (c) { var ok = matches(c); c.hidden = !ok; if (ok) n++; });
+    document.querySelectorAll('.place-group').forEach(function (g) {
+      g.hidden = !g.querySelector('.card:not([hidden])');
+    });
     var filtered = state.age !== 'all' || state.env !== 'all';
     countEl.textContent = filtered ? n + (n === 1 ? ' place' : ' places') + ' match'
                                    : 'Showing all ' + n + ' places';
@@ -512,6 +514,7 @@
                      });
     shown = list;
 
+    evEl.classList.remove('is-loading');
     evEl.innerHTML = list.map(function (e, i) {
       var when = e.time ? hhmm(e.time) + (e.until ? ' – ' + hhmm(e.until) : '') : '';
       var dist = evDist(e);
@@ -520,7 +523,7 @@
         : '';
       var ended = evEnded(e, now);
       var media = e.photo
-        ? '<div class="ev-media"><img class="ev-img" src="' + esc(e.photo) + '" alt="" loading="lazy" width="400" height="300"></div>'
+        ? '<div class="ev-media"><img class="ev-img" src="' + esc(e.photo) + '" alt=""' + (i ? ' loading="lazy"' : '') + ' width="400" height="300"></div>'
         : '';
       return '<article class="event' + (ended ? ' is-ended' : '') + '" data-i="' + i + '">' +
         '<div class="ev-time' + (when ? '' : ' ev-time-unknown') + '">' +

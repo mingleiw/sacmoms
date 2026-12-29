@@ -195,7 +195,7 @@
     }
   }
 
-  function selectDate(dateStr) {
+  function selectDate(dateStr, stay) {
     if (selectedDate === dateStr) {
       selectedDate = null;
       clearSelection();
@@ -233,7 +233,7 @@
         ' <span class="cal-events-count">' + events.length +
         (events.length === 1 ? ' event' : ' events') + '</span></h4>';
       html += '<div class="cal-events-list">';
-      html += rows.map(function (w) {
+      html += rows.map(function (w, i) {
         var e = w.e, ended = w.ended;
         var when = e.time ? hhmm(e.time) + (e.until ? ' – ' + hhmm(e.until) : '') : '';
         var dist = evDist(e);
@@ -245,11 +245,11 @@
           : '';
         var endedTag = ended ? '<span class="ev-tag ev-ended">Ended</span>' : '';
         var media = e.photo
-          ? '<div class="ev-media"><img class="ev-img" src="' + esc(e.photo) + '" alt="" loading="lazy" width="400" height="300"></div>'
+          ? '<div class="ev-media"><img class="ev-img" src="' + esc(e.photo) + '" alt=""' + (i ? ' loading="lazy"' : '') + ' width="400" height="300"></div>'
           : '';
         return '<article class="event' + (ended ? ' is-ended' : '') + '">' +
           '<div class="ev-time' + (when ? '' : ' ev-time-unknown') + '">' +
-            (when ? esc(when) : 'Time TBC') + '</div>' +
+            esc(when || e.timeLabel || 'Time not confirmed') + '</div>' +
           media +
           '<div class="ev-body">' +
             '<h3>' + esc(e.title) + '</h3>' +
@@ -271,7 +271,9 @@
     }
     panel.hidden = false;
 
-    /* Scroll the panel into view if it's below the fold */
+    /* Scroll the panel into view if it's below the fold, but only for a tap:
+       on load it would carry the reader past the heading. */
+    if (stay) return;
     try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     catch (err) { panel.scrollIntoView(); }
   }
@@ -285,8 +287,13 @@
 
   renderMonths();
 
+  /* The build leaves out past days. This covers the hours before the next one. */
+  document.querySelectorAll('.day-group').forEach(function (g) {
+    if (g.getAttribute('data-date') < todayStr) g.hidden = true;
+  });
+
   /* Auto-select today if it has events */
   if (countForDate(todayStr) > 0) {
-    selectDate(todayStr);
+    selectDate(todayStr, true);
   }
 })();
