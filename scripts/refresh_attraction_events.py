@@ -165,6 +165,13 @@ ZOO_KNOWN = {
         "All ages", None, None),
 }
 
+# Times the zoo announced outside its special-events page, good for that one
+# date only: (calendar title, date) -> (time, until).
+ZOO_TIMES = {
+    # instagram.com/sacramentozoo/p/Dgkxz9CjIOE/
+    ("Noon Year's Eve", "2026-12-31"): ("11:00", "12:00"),
+}
+
 
 def zoo_dates(line, year):
     """Parse 'Mon. D' / 'Mon. D & D2' / 'Mon. D, Mon2. D2' lists from a zoo line.
@@ -220,9 +227,11 @@ def refresh_zoo(today):
                 continue
             if dt.date(y, mo, d) < today:
                 continue
-            entries.append(entry(dt.date(y, mo, d).isoformat(), title,
+            iso = dt.date(y, mo, d).isoformat()
+            start, end = ZOO_TIMES.get((title, iso), (t0, t1))
+            entries.append(entry(iso, title,
                                  "Sacramento Zoo", "Sacramento", ZOO_URL,
-                                 blurb, t0 or "", t1 or "", ages))
+                                 blurb, start or "", end or "", ages))
     # Nature Explorers: "the second Saturday of every month" — next occurrences
     for k in range(0, 4):
         base = today + dt.timedelta(days=30 * k)
