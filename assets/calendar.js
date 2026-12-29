@@ -79,10 +79,18 @@
     }
   }
 
+  /* Weekly events can sit out part of the year (months) or single dates (skip).
+     Same rule as weekly_runs() in build.py. */
+  function weeklyOn(d) {
+    return (weeklyByDay[d.getDay()] || []).filter(function (e) {
+      return (!e.months || e.months.indexOf(d.getMonth() + 1) !== -1) &&
+        (!e.skip || e.skip.indexOf(ymd(d)) === -1);
+    });
+  }
+
   function eventsForDate(dateStr) {
     var d = new Date(dateStr + 'T00:00:00');
-    var dow = d.getDay();
-    var list = (datedIndex[dateStr] || []).concat(weeklyByDay[dow] || []);
+    var list = (datedIndex[dateStr] || []).concat(weeklyOn(d));
     list.sort(function (a, b) {
       var ta = a.time || '99:99', tb = b.time || '99:99';
       return ta < tb ? -1 : (ta > tb ? 1 : 0);
@@ -92,8 +100,7 @@
 
   function countForDate(dateStr) {
     var d = new Date(dateStr + 'T00:00:00');
-    var dow = d.getDay();
-    return (datedIndex[dateStr] || []).length + (weeklyByDay[dow] || []).length;
+    return (datedIndex[dateStr] || []).length + weeklyOn(d).length;
   }
 
   var selectedDate = null;

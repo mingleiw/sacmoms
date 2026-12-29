@@ -211,6 +211,8 @@ through the library's public LibCal calendar:
 - `build.py` folds the next 7 days of dated events into each town page of the
   matching region alongside the weekly events. `assets/app.js` matches them by
   date (`e.date`) while weekly events keep matching by day-of-week (`e.day`).
+- Closures, cancellations and full sessions that venues publish as calendar
+  entries are dropped by `drop_unavailable()` in `build.py`, for every source.
 - A daily cron (`scripts/daily_refresh.sh`) runs the scrapers, rebuilds, commits
   and pushes. Each script exits non-zero without touching its file when its
   source yields zero storytimes, so a bad scrape reports instead of publishing an

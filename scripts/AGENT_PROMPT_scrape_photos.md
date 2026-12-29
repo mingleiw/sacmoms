@@ -55,9 +55,9 @@ For each: visit the URL, find the best photo, save as `assets/photos/<slug>.webp
 | 12 | Sacramento Adventure Playground | https://www.cityofsacramento.org/ParksandRec/Parks/Park-Directory/South-Area/William-Land-Regional-Park | `sacramento-adventure-playground` |
 | 13 | Heron Landing Community Park | https://www.cityofranchocordova.org/government/community-services/parks-recreation/parks | `heron-landing-community-park` |
 | 14 | White Rock Community Splash Park | https://www.cityofranchocordova.org/government/community-services/parks-recreation/parks | `white-rock-community-splash-park` |
-| 15 | Folsom Kids' Castle Park | https://www.folsom.ca.us/government/parks-recreation/parks-trails/parks | `folsom-kids-castle-park` |
-| 16 | Folsom City Lions Park | https://www.folsom.ca.us/government/parks-recreation/parks-trails/parks | `folsom-city-lions-park` |
-| 17 | Econome Family Park | https://www.folsom.ca.us/government/parks-recreation/parks-trails/parks | `econome-family-park` |
+| 15 | Folsom Kids' Castle Park | https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/68/375 | `folsom-kids-castle-park` |
+| 16 | Folsom City Lions Park | https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/67/375 | `folsom-city-lions-park` |
+| 17 | Econome Family Park | https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/62/375 | `econome-family-park` |
 | 18 | Tempo Park | https://www.citrusheights.net/161/Parks | `tempo-park` |
 | 19 | Rusch Park | https://www.citrusheights.net/161/Parks | `rusch-park` |
 | 20 | Kammerer Park | https://www.elkgrovecity.org/recreation/parks-trails/kammerer-park | `kammerer-park` |

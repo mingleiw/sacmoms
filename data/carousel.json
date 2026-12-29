@@ -1,0 +1,33 @@
+[
+ {
+  "group": "california-state-railroad-museum",
+  "title": "California Dreams Community Event",
+  "venue": "California State Railroad Museum",
+  "alt": "Museum staff and a Southern Pacific locomotive at the California State Railroad Museum"
+ },
+ {
+  "group": "effie-yeaw-nature-center",
+  "title": "Meet the Cranes!",
+  "venue": "Effie Yeaw Nature Center",
+  "alt": "Quail on the ground at Effie Yeaw Nature Center"
+ },
+ {
+  "group": "smud-museum-of-science-and-curiosity",
+  "title": "Homeschool Day: Engineering",
+  "venue": "Museum of Science and Curiosity",
+  "alt": "The Museum of Science and Curiosity building in Sacramento"
+ },
+ {
+  "group": "fairytale-town",
+  "title": "Kinder Ready Club – Kickoff",
+  "venue": "Fairytale Town",
+  "alt": "The stone entrance gate at Fairytale Town"
+ },
+ {
+  "group": "sacramento-children-rsquo-s-museum",
+  "title": "Sock Skating at SCM",
+  "label": "Sock Skating",
+  "venue": "Sacramento Children’s Museum",
+  "alt": "A child playing with colorful blocks"
+ }
+]

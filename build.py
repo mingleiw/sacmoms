@@ -79,6 +79,10 @@ def show_miles(d):
     return ('%.1f' % d) if d < 10 else str(int(round(d)))
 
 
+def today_iso():
+    return str(datetime.date.today())
+
+
 def fmt_checked(iso):
     # 2026-09-17 -> Sep 17, 2026
     try:
@@ -104,7 +108,91 @@ SEASONAL_CONFIG = {
         'title': 'Fall',
         'sub': 'Fall fun near %s',
     },
+    'winter': {
+        'icon': 'i-craft',
+        'title': 'Winter',
+        'sub': 'Winter events near %s',
+    },
+    'spring': {
+        'icon': 'i-park',
+        'title': 'Spring',
+        'sub': 'Spring events near %s',
+    },
+    'summer': {
+        'icon': 'i-wave',
+        'title': 'Summer',
+        'sub': 'Summer events near %s',
+    },
 }
+
+# Holidays keep the label they were given; plain seasons are read off the date,
+# because a hand-typed 'fall' stayed on the page into January.
+HOLIDAYS = {'halloween'}
+
+
+def season_for(e):
+    if e.get('seasonal') in HOLIDAYS:
+        return e['seasonal']
+    return ('winter', 'spring', 'summer', 'fall')[int(e['date'][5:7]) % 12 // 3]
+
+
+# ---------------------------------------------------------------- availability
+# A venue's own calendar also lists its closures and its full sessions. Neither
+# is something to do, so main() drops them before any page, payload or JSON-LD
+# is built. Titles are matched broadly; blurbs only on phrases that can't be
+# about something else ("the lot is full of leaves").
+UNAVAILABLE_TITLE = re.compile(
+    r'\b(closed(?! caption)|closure|cancell?ed|postponed|sold[ -]?out|'
+    r'fully booked|wait-?list(ed)?|registration (is )?full|no (storytime|class|program)s?)\b', re.I)
+UNAVAILABLE_BLURB = re.compile(
+    r'\b(is|are|has been|now) (now )?(cancell?ed|postponed|sold[ -]?out|fully booked)\b|'
+    r'\bregistration (is )?(now )?closed\b|\bwill be closed (on|for)\b', re.I)
+
+
+def unavailable(e):
+    """Why an event can't be attended, or '' if it can.
+
+    Scrapers that know a session is full set e['unavailable'] themselves."""
+    if e.get('unavailable'):
+        return e['unavailable']
+    m = (UNAVAILABLE_TITLE.search(e.get('title') or '')
+         or UNAVAILABLE_BLURB.search(e.get('blurb') or ''))
+    return m.group(0).lower() if m else ''
+
+
+def drop_unavailable(events):
+    """Remove closures, cancellations and full sessions.
+
+    A full session also takes out any hand-added copy of itself: same date and
+    either the same listing URL or the same title and venue."""
+    def keys(e):
+        d = e.get('date')
+        return {(d, e.get('source')),
+                (d, slugify(e.get('title') or ''), slugify(e.get('venue') or ''))}
+    gone = set()
+    for e in events:
+        if e.get('unavailable') and e.get('date'):
+            gone |= keys(e)
+    kept = []
+    for e in events:
+        why = unavailable(e)
+        if not why and e.get('date') and keys(e) & gone:
+            why = 'listed as unavailable by its source'
+        if why:
+            print('unavailable: dropped %r %s (%s)' % (e.get('title'), e.get('date', 'weekly'), why))
+        else:
+            kept.append(e)
+    return kept
+
+
+def weekly_runs(e, d):
+    """Does weekly event e happen on date d? Mirrored by runsOn() in the JS.
+
+    'months' limits a program to part of the year; 'skip' lists dates the venue
+    says it is closed."""
+    return (d.weekday() == (e['day'] - 1) % 7
+            and d.month in e.get('months', range(1, 13))
+            and str(d) not in e.get('skip', ()))
 
 GROUPS = [('sf', 'San Francisco'), ('marin', 'Marin & North Bay'), ('east', 'East Bay'),
           ('peninsula', 'Peninsula'), ('south', 'South Bay'), ('sac', 'Sacramento area')]
@@ -338,6 +426,15 @@ def place_card(p, dist=None, up='../'):
     if (p.get('status') or '').lower() == 'open' and p.get('last_checked'):
         fresh = ('<p class="fresh"><span class="fresh-dot" aria-hidden="true"></span>'
                  'Open &middot; Last checked %s</p>' % fmt_checked(p['last_checked']))
+    elif (p.get('status') or '').lower() == 'closed' and p.get('reopens', '') > today_iso():
+        fresh = ('<p class="fresh fresh-closed"><span class="fresh-dot" aria-hidden="true"></span>'
+                 'Closed for the season &middot; %s &middot; Last checked %s</p>'
+                 % (html.escape(p.get('reopens_label') or 'reopens ' + fmt_checked(p['reopens'])),
+                    fmt_checked(p['last_checked'])))
+    # A dated notice (a closure, holiday hours) removes itself once it is over.
+    notice = p.get('notice') or {}
+    if notice.get('until', '') >= today_iso():
+        fresh += '<p class="fresh-notice">%s</p>' % html.escape(notice['text'])
     # Directions goes to Google Maps; hours and tickets live on the venue's
     # own site, so that link is separate instead of pretending Maps has them.
     acts = ['<a class="map" href="https://www.google.com/maps/search/?api=1&query=%s" '
@@ -487,7 +584,7 @@ def events_jsonld(ev, town, week_dates):
             dates = [e['date']] if e['date'] in week_dates else []
         elif 'day' in e:
             dates = [d for d in sorted(week_dates)
-                     if datetime.date.fromisoformat(d).weekday() == (e['day'] - 1) % 7]
+                     if weekly_runs(e, datetime.date.fromisoformat(d))]
         else:
             continue
         for d in dates:
@@ -597,7 +694,7 @@ def group_seasonal(events, town):
             'source': first.get('source', ''),
             'time': first.get('time', ''),
             'until': first.get('until', ''),
-            'seasonal': first['seasonal'],
+            'seasonal': season_for(first),
             'dates': dates,
             'date_label': format_date_range(dates),
         }
@@ -619,14 +716,15 @@ def seasonal_section_html(groups, town_name):
     by_season = {}
     for g in groups:
         by_season.setdefault(g['seasonal'], []).append(g)
-    out = ''
+    # One anchor around every season: two seasons at once used to emit the id twice.
+    out = '\n  <div id="seasonal">'
     for season, items in by_season.items():
         cfg = SEASONAL_CONFIG.get(season, {
             'icon': 'i-park', 'title': season.title(),
             'sub': 'Special events near %s',
         })
         out += '''
-  <section class="seasonal seasonal-%s" id="seasonal">
+  <section class="seasonal seasonal-%s">
     <div class="wrap">
       <div class="section-head seasonal-head">
         <h2><svg class="seasonal-icon" width="28" height="28"><use href="#%s"/></svg> %s</h2>
@@ -675,7 +773,7 @@ def seasonal_section_html(groups, town_name):
             gallery = SEASONAL_GALLERY.get(group_key, [])
             gallery_attr = (' data-gallery="%s"' % ','.join('../' + p for p in gallery)) if gallery else ''
             details_html = ('<p class="sc-details" hidden>%s</p>' % html.escape(g['details'])) if g.get('details') else ''
-            out += '''        <article class="seasonal-card%s"%s id="%s"%s>
+            out += '''        <article class="seasonal-card%s"%s id="%s" data-ends="%s"%s>
           %s
           <h3>%s</h3>
           <p class="sc-when">%s</p>
@@ -688,7 +786,7 @@ def seasonal_section_html(groups, town_name):
             %s
           </div>
         </article>
-''' % (' has-img' if sc_photo else '', geo_attr, html.escape(group_key), gallery_attr,
+''' % (' has-img' if sc_photo else '', geo_attr, html.escape(group_key), g['dates'][-1], gallery_attr,
        sc_img,
        html.escape(g['title']), when,
        html.escape(g['venue']), html.escape(g['city']),
@@ -700,7 +798,7 @@ def seasonal_section_html(groups, town_name):
     </div>
   </section>
 '''
-    return out
+    return out + '  </div>\n'
 
 
 def check_app_contract(page_html, slug):
@@ -970,6 +1068,21 @@ def class_session_end(session):
     return '%s-%02d-%02d' % (m.group(3), _MONTHS[m.group(1)], int(m.group(2)))
 
 
+def current_classes(classes):
+    """Classes that have not finished. A session that has no readable end date and
+    isn't 'Ongoing...' aborts the build, or it could never expire."""
+    out = []
+    for c in classes:
+        ends = class_session_end(c.get('session', ''))
+        if not ends and not (c.get('session') or '').lower().startswith('ongoing'):
+            raise SystemExit('build aborted: class %r has no readable end date in session %r '
+                             "(want 'Jan 5 – Jan 26, 2027' or 'Ongoing enrollment')"
+                             % (c.get('name'), c.get('session')))
+        if not ends or ends >= today_iso():
+            out.append(c)
+    return out
+
+
 def class_card_html(c):
     icon = SPORT_ICONS.get(c.get('sport', '').lower(), 'i-play')
     price_cls = ' cl-free' if c.get('price', '').lower() == 'free' else ''
@@ -1009,16 +1122,20 @@ def class_card_html(c):
        html.escape(c.get('source', '')))
 
 
+def class_count(n):
+    return '%d class%s' % (n, '' if n == 1 else 'es')
+
+
 def classes_page(base):
-    classes = CLASSES
-    if not classes:
-        return None
+    # Always written, even with nothing to list: skipping it would leave
+    # yesterday's page, ended classes and all, on the live site.
+    classes = current_classes(CLASSES)
 
     sports = sorted({c.get('sport', '').lower() for c in classes if c.get('sport')})
     cities = sorted({c.get('city', '') for c in classes if c.get('city')})
 
     title = 'Kids classes in %s · %s' % (FOCUS_LABEL, SITE_NAME)
-    desc = ('Sports, swim lessons and activities for kids in %s — '
+    desc = ('Sports, dance, music and art classes for kids in %s — '
             'schedules, prices and registration links.' % FOCUS_LABEL)
 
     out = HEAD.format(title=html.escape(title, quote=True),
@@ -1042,7 +1159,7 @@ def classes_page(base):
   <section class="hero">
     <div class="wrap hero-inner">
       <h1 class="hero-title"><span class="hl">Kids classes</span> in %s</h1>
-      <p class="lede">%d classes &mdash; sports, swim lessons &amp; activities with registration links.</p>
+      <p class="lede"><span id="clTotal">%s</span> &mdash; current and upcoming sessions, with registration links. Spots fill, so check the listing.</p>
     </div>
   </section>
 
@@ -1058,45 +1175,42 @@ def classes_page(base):
           <div class="cl-filter-row">%s</div>
         </div>
       </div>
-      <p class="cl-count" id="clCount">Showing all %d classes</p>
+      <p class="cl-count" id="clCount">Showing all %s</p>
       <div class="classes-grid" id="clGrid">
 %s
       </div>
-      <p class="empty" id="clEmpty" hidden>No classes match those filters.</p>
+      <p class="empty" id="clEmpty"%s>%s</p>
     </div>
   </section>
 </main>
 ''' % (html.escape(FOCUS_LABEL),
-       len(classes),
+       class_count(len(classes)),
        sport_chips,
        city_chips,
-       len(classes),
-       ''.join(class_card_html(c) for c in classes))
+       class_count(len(classes)),
+       ''.join(class_card_html(c) for c in classes),
+       ' hidden' if classes else '',
+       'No classes match those filters.' if classes else
+       'No current sessions right now. New ones are added as registration opens.')
 
     out += '''<script>
 (function () {
   var chips = document.querySelectorAll('.filter-chip');
-  var cards = document.querySelectorAll('.class-card');
   var countEl = document.getElementById('clCount');
   var emptyEl = document.getElementById('clEmpty');
   var active = {};
-  // Ended sessions stay listed (dimmed, badged, sorted last), the same
-  // treatment as ended events, judged against the viewer's own date.
+  function label(n) { return n + (n === 1 ? ' class' : ' classes'); }
+  // The build already leaves out finished sessions. This covers the hours
+  // before the next one, judged against the viewer's own date.
   var d = new Date();
   var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-  var grid = document.getElementById('clGrid');
-  var ended = [];
-  cards.forEach(function (card) {
-    if (card.dataset.ends && card.dataset.ends < today) {
-      card.classList.add('is-ended');
-      var meta = card.querySelector('.cl-meta');
-      var tag = document.createElement('span');
-      tag.className = 'cl-ended'; tag.textContent = 'Ended';
-      meta.insertBefore(tag, meta.firstChild);
-      ended.push(card);
-    }
+  document.querySelectorAll('.class-card').forEach(function (card) {
+    if (card.dataset.ends && card.dataset.ends < today) card.remove();
   });
-  ended.forEach(function (card) { grid.appendChild(card); });
+  var cards = document.querySelectorAll('.class-card');
+  document.getElementById('clTotal').textContent = label(cards.length);
+  countEl.textContent = 'Showing all ' + label(cards.length);
+  emptyEl.hidden = cards.length > 0;
   chips.forEach(function (chip) {
     chip.addEventListener('click', function () {
       var f = chip.dataset.filter;
@@ -1114,8 +1228,8 @@ def classes_page(base):
         card.hidden = !show;
         if (show) n++;
       });
-      countEl.textContent = n === cards.length ? 'Showing all ' + n + ' classes'
-        : 'Showing ' + n + ' of ' + cards.length + ' classes';
+      countEl.textContent = n === cards.length ? 'Showing all ' + label(n)
+        : 'Showing ' + n + ' of ' + label(cards.length);
       emptyEl.hidden = n > 0;
     });
   });
@@ -1396,7 +1510,7 @@ def city_page(town, places, events, dated, base):
     <div class="wrap">
       <div class="section-head">
         <h2>Places near %s</h2>
-        <p class="section-sub">Open year-round, closest first</p>%s
+        <p class="section-sub">Closest first</p>%s
       </div>
 %s
       <div class="cards" id="cards">
@@ -1420,7 +1534,53 @@ def city_page(town, places, events, dated, base):
     return slug, out
 
 
-def root_page(towns_with_pages, places, base):
+def carousel_slides(dated):
+    """Homepage slides from data/carousel.json, dated from the events themselves.
+
+    A slide names an event; its dates come from that event's remaining sessions.
+    When none are left (or it sells out) the slide goes with it, so there is no
+    second copy of a date to forget about."""
+    slides = []
+    for c in load('carousel.json'):
+        dates = sorted(e['date'] for e in dated
+                       if e.get('seasonal') and e.get('group') == c['group']
+                       and e['title'] == c['title'] and e['date'] >= today_iso())
+        if dates:
+            slides.append(dict(c, ends=dates[-1], when=format_date_range(dates)))
+        else:
+            print('carousel: no slide for %r: over, unavailable, or the title does not match its event' % c['title'])
+    return slides
+
+
+def carousel_html(slides):
+    if not slides:
+        return ''
+    items = ''
+    for i, c in enumerate(slides):
+        items += '''
+            <a class="carousel-slide" href="sacramento/#%s" data-ends="%s" aria-label="%s, %s">
+              <img src="assets/photos/%s.webp" alt="%s" width="980" height="490" %s />
+              <span class="carousel-cap"><strong>%s</strong><span>%s &middot; %s</span></span>
+            </a>''' % (html.escape(c['group']), c['ends'], html.escape(c.get('label', c['title'])),
+                       html.escape(c['venue']), html.escape(c['group']), html.escape(c['alt']),
+                       'loading="lazy"' if i else 'fetchpriority="high"',
+                       html.escape(c.get('label', c['title'])), html.escape(c['venue']), c['when'])
+    return '''  <section class="home-seasonal">
+    <div class="wrap">
+      <div class="carousel" id="seasonCarousel" aria-roledescription="carousel" aria-label="Seasonal highlights">
+        <div class="carousel-viewport">
+          <div class="carousel-track">%s
+          </div>
+        </div>
+        <div class="carousel-dots" role="tablist" aria-label="Choose slide"></div>
+      </div>
+    </div>
+  </section>
+
+''' % items
+
+
+def root_page(towns_with_pages, places, slides, base):
     # Count only places a visitor can actually reach from some city page. Using
     # len(places) advertised the whole file, including Bay Area places that
     # FOCUS_REGION means no page lists -- a number nothing on the site backs up.
@@ -1466,39 +1626,7 @@ def root_page(towns_with_pages, places, base):
 
     out += '''
 <main id="top">
-  <section class="home-seasonal">
-    <div class="wrap">
-      <div class="carousel" id="seasonCarousel" aria-roledescription="carousel" aria-label="Seasonal highlights">
-        <div class="carousel-viewport">
-          <div class="carousel-track">
-            <a class="carousel-slide" href="sacramento/#california-state-railroad-museum" aria-label="California Dreams Community Event, California State Railroad Museum">
-              <img src="assets/photos/california-state-railroad-museum.webp" alt="Museum staff and a Southern Pacific locomotive at the California State Railroad Museum" width="980" height="490" fetchpriority="high" />
-              <span class="carousel-cap"><strong>California Dreams Community Event</strong><span>California State Railroad Museum &middot; Jan 3</span></span>
-            </a>
-            <a class="carousel-slide" href="sacramento/#effie-yeaw-nature-center" aria-label="Meet the Cranes!, Effie Yeaw Nature Center">
-              <img src="assets/photos/effie-yeaw-nature-center.webp" alt="Quail on the ground at Effie Yeaw Nature Center" width="980" height="490" loading="lazy" />
-              <span class="carousel-cap"><strong>Meet the Cranes!</strong><span>Effie Yeaw Nature Center &middot; Jan 10</span></span>
-            </a>
-            <a class="carousel-slide" href="sacramento/#smud-museum-of-science-and-curiosity" aria-label="Homeschool Day: Engineering, Museum of Science and Curiosity">
-              <img src="assets/photos/smud-museum-of-science-and-curiosity.webp" alt="The Museum of Science and Curiosity building in Sacramento" width="980" height="490" loading="lazy" />
-              <span class="carousel-cap"><strong>Homeschool Day: Engineering</strong><span>Museum of Science and Curiosity &middot; Jan 13</span></span>
-            </a>
-            <a class="carousel-slide" href="sacramento/#fairytale-town" aria-label="Kinder Ready Club Kickoff, Fairytale Town">
-              <img src="assets/photos/fairytale-town.webp" alt="The stone entrance gate at Fairytale Town" width="980" height="490" loading="lazy" />
-              <span class="carousel-cap"><strong>Kinder Ready Club Kickoff</strong><span>Fairytale Town &middot; Jan 16</span></span>
-            </a>
-            <a class="carousel-slide" href="sacramento/#sacramento-children-rsquo-s-museum" aria-label="Sock Skating, Sacramento Children&rsquo;s Museum">
-              <img src="assets/photos/sacramento-children-rsquo-s-museum.webp" alt="A child playing with colorful blocks" width="980" height="490" loading="lazy" />
-              <span class="carousel-cap"><strong>Sock Skating</strong><span>Sacramento Children&rsquo;s Museum &middot; Jan 23&ndash;31</span></span>
-            </a>
-          </div>
-        </div>
-        <div class="carousel-dots" role="tablist" aria-label="Choose slide"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="hero hero-home">
+''' + carousel_html(slides) + '''  <section class="hero hero-home">
     <div class="wrap">
       <h1 class="hero-title"><span class="hl">Where to take the kids</span> <span class="hl">in ''' + FOCUS_LABEL + '''</span></h1>
       <p class="hero-tag">%d places and events, nearest first</p>
@@ -1521,7 +1649,15 @@ def root_page(towns_with_pages, places, base):
   var root = document.getElementById('seasonCarousel');
   if (!root) return;
   var track = root.querySelector('.carousel-track');
+  // Slides carry their event's last date, so one that ended since the last
+  // build is gone before anything is counted.
+  var d = new Date();
+  var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  [].slice.call(track.children).forEach(function (s) {
+    if (s.getAttribute('data-ends') < today) track.removeChild(s);
+  });
   var slides = track.children.length;
+  if (!slides) { root.parentNode.parentNode.hidden = true; return; }
   var dotsBox = root.querySelector('.carousel-dots');
   var idx = 0, timer = null;
   for (var i = 0; i < slides; i++) {
@@ -1579,6 +1715,48 @@ def root_page(towns_with_pages, places, base):
     return out
 
 
+def page_problems(rel, text):
+    """Regressions that have shipped before, looked for in the finished HTML."""
+    bad = []
+    ids = re.findall(r'\sid="([^"]+)"', re.sub(r'(?s)<script.*?</script>', '', text))
+    for i in sorted({i for i in ids if ids.count(i) > 1}):
+        bad.append('%s: id="%s" appears %d times' % (rel, i, ids.count(i)))
+    for ends in re.findall(r'data-ends="([^"]+)"', text):
+        if ends < today_iso():
+            bad.append('%s: lists something that ended %s' % (rel, ends))
+    listed = [json.loads(m) for m in re.findall(r'(?m)^var (?:CAL_)?EVENTS = (.*);$', text)]
+    listed += [json.loads(m) for m in
+               re.findall(r'(?s)<script type="application/ld\+json">\n(\[.*?\])\n</script>', text)]
+    for e in (e for block in listed for e in block):
+        if e.get('@type') in (None, 'Event'):
+            why = unavailable({'title': e.get('title') or e.get('name'), 'unavailable': e.get('unavailable'),
+                               'blurb': e.get('blurb') or e.get('description')})
+            if why:
+                bad.append('%s: lists %r as an event (%s)' % (rel, e.get('title') or e.get('name'), why))
+    if 'id="clTotal"' in text:
+        n = text.count('<article class="class-card"')
+        if text.count('>%s</span>' % class_count(n)) != 1 or 'all %s<' % class_count(n) not in text:
+            bad.append('%s: printed class count does not match its %d cards' % (rel, n))
+    return bad
+
+
+def check_output(urls):
+    """Abort if a generated page has a known regression. The nightly job is
+    set -e, so an abort here means nothing is pushed."""
+    bad = []
+    for u in urls:
+        rel = u[len(BASE_URL):] + 'index.html'
+        bad += page_problems(rel, read(rel))
+    sac = read('sacramento/index.html')
+    for g in re.findall(r'href="sacramento/#([^"]+)"', read('index.html')):
+        if 'id="%s"' % g not in sac:
+            bad.append('index.html: slide links to missing sacramento/#%s' % g)
+    if not re.search(r'\.post-body a\b[^{}]*\{[^}]*text-decoration:\s*underline', read('assets/style.css')):
+        bad.append('assets/style.css: links in blog posts are not underlined')
+    if bad:
+        raise SystemExit('build aborted:\n  ' + '\n  '.join(bad))
+
+
 def main():
     check_js_scope_contract()
     towns = load('towns.json')
@@ -1611,12 +1789,19 @@ def main():
                 return re.sub(r'\s+', ' ', (s or '').strip().lower())
             key = (e.get('date'), _norm(e.get('time')),
                    _norm(e.get('title')), _norm(e.get('venue')))
-            if key in seen_dated:
+            # A copy marked full must get through, so it can take the others with it.
+            if key in seen_dated and not e.get('unavailable'):
                 print('dated-dedup: dropped duplicate %r on %s at %r from %s' % (
                     e.get('title'), e.get('date'), e.get('venue'), f))
                 continue
             seen_dated.add(key)
             dated.append(e)
+    dated = drop_unavailable(dated)
+    # A weekly program that is out of season has nothing to show this week.
+    today = datetime.date.today()
+    week = [today + datetime.timedelta(days=i) for i in range(7)]
+    events = [e for e in drop_unavailable(events) if any(
+        weekly_runs(dict(e, skip=()), d) for d in week)]
     base = BASE_URL
 
     keep, skipped = [], []
@@ -1651,18 +1836,18 @@ def main():
                 open(os.path.join(fp_dir, 'index.html'), 'w', encoding='utf-8').write(page_html)
 
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(
-        root_page(towns_with_pages, places, base))
+        root_page(towns_with_pages, places, carousel_slides(dated), base))
 
     # Classes page — standalone, not per-city.
     cp = classes_page(base)
-    if cp:
-        cls_dir = os.path.join(ROOT, 'classes')
-        os.makedirs(cls_dir, exist_ok=True)
-        open(os.path.join(cls_dir, 'index.html'), 'w', encoding='utf-8').write(cp)
-        open(os.path.join(cls_dir, '.generated'), 'w').write('written by build.py\n')
+    cls_dir = os.path.join(ROOT, 'classes')
+    os.makedirs(cls_dir, exist_ok=True)
+    open(os.path.join(cls_dir, 'index.html'), 'w', encoding='utf-8').write(cp)
+    open(os.path.join(cls_dir, '.generated'), 'w').write('written by build.py\n')
 
     # Places page — standalone, every place in one list.
-    pp = places_page(base, places)
+    # places.json still carries Bay Area entries from the earlier scope.
+    pp = places_page(base, [p for p in places if not FOCUS_REGION or p['region'] == FOCUS_REGION])
     if pp:
         pl_dir = os.path.join(ROOT, 'places')
         os.makedirs(pl_dir, exist_ok=True)
@@ -1695,8 +1880,7 @@ def main():
             fpath = os.path.join(ROOT, s, fp['slug'], 'index.html')
             if os.path.exists(fpath):
                 urls.append('%s%s/%s/' % (base, s, fp['slug']))
-    if cp:
-        urls.append('%sclasses/' % base)
+    urls.append('%sclasses/' % base)
     if pp:
         urls.append('%splaces/' % base)
     urls.append('%sblog/' % base)
@@ -1709,6 +1893,7 @@ def main():
     open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8').write(
         'User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n' % base)
 
+    check_output(urls)
     print('built %d city pages' % len(towns_with_pages))
     if skipped:
         print('skipped (fewer than %d places within %d mi):' % (MIN_PLACES, MAX_MILES))

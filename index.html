@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/style.css?v=94d11db956" />
+<link rel="stylesheet" href="assets/style.css?v=db0dc7735b" />
 <script>document.documentElement.className += ' js';</script>
 
 <script type="application/ld+json">
@@ -59,25 +59,25 @@
       <div class="carousel" id="seasonCarousel" aria-roledescription="carousel" aria-label="Seasonal highlights">
         <div class="carousel-viewport">
           <div class="carousel-track">
-            <a class="carousel-slide" href="sacramento/#california-state-railroad-museum" aria-label="California Dreams Community Event, California State Railroad Museum">
+            <a class="carousel-slide" href="sacramento/#california-state-railroad-museum" data-ends="2027-01-03" aria-label="California Dreams Community Event, California State Railroad Museum">
               <img src="assets/photos/california-state-railroad-museum.webp" alt="Museum staff and a Southern Pacific locomotive at the California State Railroad Museum" width="980" height="490" fetchpriority="high" />
               <span class="carousel-cap"><strong>California Dreams Community Event</strong><span>California State Railroad Museum &middot; Jan 3</span></span>
             </a>
-            <a class="carousel-slide" href="sacramento/#effie-yeaw-nature-center" aria-label="Meet the Cranes!, Effie Yeaw Nature Center">
+            <a class="carousel-slide" href="sacramento/#effie-yeaw-nature-center" data-ends="2027-01-10" aria-label="Meet the Cranes!, Effie Yeaw Nature Center">
               <img src="assets/photos/effie-yeaw-nature-center.webp" alt="Quail on the ground at Effie Yeaw Nature Center" width="980" height="490" loading="lazy" />
               <span class="carousel-cap"><strong>Meet the Cranes!</strong><span>Effie Yeaw Nature Center &middot; Jan 10</span></span>
             </a>
-            <a class="carousel-slide" href="sacramento/#smud-museum-of-science-and-curiosity" aria-label="Homeschool Day: Engineering, Museum of Science and Curiosity">
+            <a class="carousel-slide" href="sacramento/#smud-museum-of-science-and-curiosity" data-ends="2027-01-13" aria-label="Homeschool Day: Engineering, Museum of Science and Curiosity">
               <img src="assets/photos/smud-museum-of-science-and-curiosity.webp" alt="The Museum of Science and Curiosity building in Sacramento" width="980" height="490" loading="lazy" />
               <span class="carousel-cap"><strong>Homeschool Day: Engineering</strong><span>Museum of Science and Curiosity &middot; Jan 13</span></span>
             </a>
-            <a class="carousel-slide" href="sacramento/#fairytale-town" aria-label="Kinder Ready Club Kickoff, Fairytale Town">
+            <a class="carousel-slide" href="sacramento/#fairytale-town" data-ends="2027-01-16" aria-label="Kinder Ready Club – Kickoff, Fairytale Town">
               <img src="assets/photos/fairytale-town.webp" alt="The stone entrance gate at Fairytale Town" width="980" height="490" loading="lazy" />
-              <span class="carousel-cap"><strong>Kinder Ready Club Kickoff</strong><span>Fairytale Town &middot; Jan 16</span></span>
+              <span class="carousel-cap"><strong>Kinder Ready Club – Kickoff</strong><span>Fairytale Town &middot; Jan 16</span></span>
             </a>
-            <a class="carousel-slide" href="sacramento/#sacramento-children-rsquo-s-museum" aria-label="Sock Skating, Sacramento Children&rsquo;s Museum">
+            <a class="carousel-slide" href="sacramento/#sacramento-children-rsquo-s-museum" data-ends="2027-01-31" aria-label="Sock Skating, Sacramento Children’s Museum">
               <img src="assets/photos/sacramento-children-rsquo-s-museum.webp" alt="A child playing with colorful blocks" width="980" height="490" loading="lazy" />
-              <span class="carousel-cap"><strong>Sock Skating</strong><span>Sacramento Children&rsquo;s Museum &middot; Jan 23&ndash;31</span></span>
+              <span class="carousel-cap"><strong>Sock Skating</strong><span>Sacramento Children’s Museum &middot; Jan 23 &ndash; 31</span></span>
             </a>
           </div>
         </div>
@@ -112,7 +112,15 @@
   var root = document.getElementById('seasonCarousel');
   if (!root) return;
   var track = root.querySelector('.carousel-track');
+  // Slides carry their event's last date, so one that ended since the last
+  // build is gone before anything is counted.
+  var d = new Date();
+  var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  [].slice.call(track.children).forEach(function (s) {
+    if (s.getAttribute('data-ends') < today) track.removeChild(s);
+  });
   var slides = track.children.length;
+  if (!slides) { root.parentNode.parentNode.hidden = true; return; }
   var dotsBox = root.querySelector('.carousel-dots');
   var idx = 0, timer = null;
   for (var i = 0; i < slides; i++) {

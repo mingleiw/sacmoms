@@ -4,8 +4,11 @@
 Fetches the museum's program pages and keeps the hand-added weekly SCM entries
 in data/events.json (tagged origin="scm") in sync. Verifies each program page
 still describes a weekly recurrence; updates day/time if the museum changed the
-schedule. If a program page is gone or no longer weekly, exits nonzero and
-leaves events.json untouched so a human can look.
+schedule. Programs can be seasonal ("This August, September, October, and
+November, every Tuesday"): the months the page names are stored on the entry and
+build.py lists it only in those. A page that loads but no longer describes a
+weekly program gets an empty month list, which hides it until the page says
+otherwise. An unreachable page exits nonzero and leaves events.json untouched.
 """
 import json
 import os
@@ -30,6 +33,25 @@ WEEKDAY = {"monday": 1, "tuesday": 2, "wednesday": 3, "thursday": 4,
            "friday": 5, "saturday": 6, "sunday": 0}
 
 
+MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December"]
+
+
+def program_months(text, weekly):
+    """Month numbers the weekly program runs in; None = all year, [] = not weekly."""
+    hits = list(re.finditer(weekly, text, re.I))
+    if not hits:
+        return []
+    named = []
+    for m in hits:
+        # Only the sentence making the weekly promise, so a date elsewhere on
+        # the page isn't read as the season. Case matters: "may" is also a verb.
+        before = re.split(r"[.!?]", text[max(0, m.start() - 200):m.start()])[-1]
+        after = re.split(r"[.!?]", text[m.end():m.end() + 200])[0]
+        named += re.findall(r"\b(%s)\b" % "|".join(MONTHS), before + " " + after)
+    return sorted({MONTHS.index(n) + 1 for n in named}) or None
+
+
 def fetch(url):
     return subprocess.run(
         ["curl", "-sL", "--max-time", "30", "-A", UA, url],
@@ -47,11 +69,17 @@ def main():
         if not html or len(html) < 1000:
             problems.append(f"{title}: program page unreachable")
             continue
-        text = re.sub(r"<[^>]+>", " ", html)
+        # Scripts first: the SEO metadata says "every Tuesday" with no season.
+        text = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", html)
+        text = re.sub(r"<[^>]+>", " ", text)
         text = re.sub(r"\s+", " ", text)
-        if not re.search(spec["weekly"], text, re.I):
-            problems.append(f"{title}: page no longer describes a weekly recurrence")
-            continue
+        months = program_months(text, spec["weekly"])
+        if title in by_title:
+            if months is None:
+                by_title[title].pop("months", None)
+            else:
+                by_title[title]["months"] = months
+            print(f"  {title}: months {'all year' if months is None else months or 'none, hidden'}")
         m = re.search(r"every (monday|tuesday|wednesday|thursday|friday|saturday|sunday)",
                       text, re.I)
         if m and title in by_title:

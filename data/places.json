@@ -423,7 +423,7 @@
   "name": "Elk Grove Regional Park",
   "where": "Elk Grove",
   "desc": "Over 120 acres with playgrounds, a bike park and a lake you can fish in. The default local morning out.",
-  "note": "Big enough to fill a whole morning without driving anywhere else. Valley summers are genuinely hot — go early and bring more water than you think you need.",
+  "note": "Big enough to fill a whole morning without driving anywhere else. Open sunrise to an hour after sunset.",
   "cta": "Map &amp; directions",
   "mapq": "Elk+Grove+Regional+Park+Elk+Grove+CA",
   "icon": "i-park",
@@ -438,18 +438,22 @@
   "arealabel": "Sacramento area",
   "url": "https://www.cosumnescsd.gov/574/Elk-Grove-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "toddler": "Good for toddlers",
    "visit": "Full morning"
+  },
+  "notice": {
+   "text": "The bike park is closed for maintenance through Jan 4.",
+   "until": "2027-01-04"
   }
  },
  {
   "name": "Oasis Park",
   "where": "Elk Grove",
-  "desc": "Twenty acres with modern play equipment and a splash park — the one small kids ask to go back to.",
-  "note": "The splash park is the draw and it runs seasonally, so check before you drive over. Towels and a full change of clothes, not optional.",
+  "desc": "Twenty acres with modern play equipment, plus a splash park in the warm months.",
+  "note": "The splash park is off for winter and runs May to September. The playground is open sunrise to an hour after sunset.",
   "cta": "Map &amp; directions",
   "mapq": "Oasis+Park+Elk+Grove+CA",
   "icon": "i-play",
@@ -464,7 +468,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.cosumnescsd.gov/1219/Oasis-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "toddler": "Good for toddlers"
@@ -474,7 +478,7 @@
   "name": "Wackford Aquatic Complex",
   "where": "Elk Grove",
   "desc": "Pools, slides and an interactive splash playground for the little ones.",
-  "note": "Open swim runs in sessions and by season rather than all day — worth confirming the times before you load the car.",
+  "note": "Recreation swim is a summer thing: weekends and holidays from May 29 to September 6, plus weekdays from June 1 to August 11.",
   "cta": "Map &amp; sessions",
   "mapq": "Wackford+Aquatic+Complex+Elk+Grove+CA",
   "icon": "i-wave",
@@ -487,20 +491,22 @@
   "ages": "3 and up",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.elkgrovecity.org/recreation/aquatics/wackford-aquatic-complex",
-  "status": "open",
-  "last_checked": "2026-09-17",
+  "url": "https://www.cosumnescsd.gov/262/Recreation-Swim",
+  "status": "closed",
+  "last_checked": "2026-12-28",
   "spec": {
    "toddler": "Ages 3+",
-   "price": "$8 ages 5+, $5 ages 2–4",
+   "price": "$8 ages 5+, $5 ages 2–4, under 2 free",
    "tickets_url": "https://www.cosumnescsd.gov/262/Recreation-Swim"
-  }
+  },
+  "reopens": "2027-05-29",
+  "reopens_label": "recreation swim returns May 29, 2027"
  },
  {
   "name": "The Alley",
   "where": "Elk Grove",
   "desc": "Bowling, arcade and an indoor playground under one roof.",
-  "note": "The reliable answer on a rainy day or a 100&deg;F one, which around here is most of July. Busiest late afternoon.",
+  "note": "A solid rainy-day answer, but plan around the days: open Wednesday to Sunday, from 4 pm on weekdays and noon on weekends. The indoor playground is for ages 2–12.",
   "cta": "Map &amp; hours",
   "mapq": "The+Alley+Elk+Grove+CA",
   "icon": "i-play",
@@ -515,16 +521,17 @@
   "arealabel": "Sacramento area",
   "url": "https://www.thealleyeg.com",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
-   "toddler": "Ages 3+"
+   "toddler": "Ages 3+",
+   "price": "Bowling: $5/game + $4 shoes Wed; $25–$57 per lane per hour Thu–Sun"
   }
  },
  {
   "name": "Fairytale Town",
   "where": "William Land Park, Sacramento",
   "desc": "Storybook sets built at child scale — Jack and Jill&rsquo;s hill, Captain Hook&rsquo;s ship, farm animals to meet.",
-  "note": "It shares William Land Park with the zoo and Funderland, so you could chain all three. With small kids, don&rsquo;t — pick one and leave happy.",
+  "note": "On winter hours through February: Thursday to Sunday, 10 am to 4 pm, weather permitting. Daily hours return in March. It shares William Land Park with the zoo.",
   "cta": "Map, hours &amp; tickets",
   "mapq": "Fairytale+Town+Sacramento+CA",
   "icon": "i-play",
@@ -539,18 +546,22 @@
   "arealabel": "Sacramento area",
   "url": "https://www.fairytaletown.org/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "toddler": "Good for toddlers",
    "price": "$10 ages 2+, under 2 free",
    "tickets_url": "https://www.fairytaletown.org/plan-your-visit/"
+  },
+  "notice": {
+   "text": "Open New Year’s Day. On Dec 31 the gate closes at 2 pm.",
+   "until": "2027-01-01"
   }
  },
  {
   "name": "Funderland",
   "where": "William Land Park, Sacramento",
   "desc": "A small amusement park running since 1946, with rides scaled for the youngest riders in the family.",
-  "note": "Several rides have height minimums, so check them before you promise anything to a three-year-old.",
+  "note": "Closed December and January, and due back Friday, Feb 5, weather permitting. Several rides have height minimums, so check them before you promise anything to a three-year-old.",
   "cta": "Map, hours &amp; tickets",
   "mapq": "Funderland+Amusement+Park+Sacramento+CA",
   "icon": "i-play",
@@ -564,18 +575,19 @@
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
   "url": "https://www.funderlandpark.com/",
-  "status": "open",
-  "last_checked": "2026-09-17",
+  "status": "closed",
+  "last_checked": "2026-12-28",
   "spec": {
    "toddler": "Good for toddlers · check height minimums",
-   "price": "Kids $25, adults $18, seniors $10"
-  }
+   "price": "Kids 34\" and over $25, under 34\" free, adults $18, seniors $10"
+  },
+  "reopens": "2027-02-05"
  },
  {
   "name": "Sacramento Zoo",
   "where": "William Land Park, Sacramento",
   "desc": "More than 140 species in a shaded park setting, next door to Fairytale Town.",
-  "note": "Heat is the limiting factor for most of the year. A morning visit is a different experience from an afternoon one.",
+  "note": "Last entry is 3 pm and the grounds close at 4, so go in the morning. Prices change by date and are lower if you plan ahead.",
   "cta": "Map, hours &amp; tickets",
   "mapq": "Sacramento+Zoo",
   "icon": "i-zoo",
@@ -590,7 +602,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.saczoo.org/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "shade": "Shaded",
    "toddler": "Good for toddlers",
@@ -603,7 +615,7 @@
   "name": "California State Railroad Museum",
   "where": "Old Sacramento",
   "desc": "Restored locomotives and carriages you can walk through, on the Old Sacramento waterfront.",
-  "note": "There are engines parked outside you can look at without a ticket, which is a decent warm-up while you decide whether to go in.",
+  "note": "Open daily 10 am to 5 pm, last entry 4:30. There are engines parked outside you can look at without a ticket, which is a decent warm-up while you decide whether to go in.",
   "cta": "Map, hours &amp; tickets",
   "mapq": "California+State+Railroad+Museum+Sacramento",
   "icon": "i-science",
@@ -618,11 +630,15 @@
   "arealabel": "Sacramento area",
   "url": "https://www.californiarailroad.museum/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
-   "price": "$6 ages 6–17, adults $12",
+   "price": "Adults $12, ages 6–17 $6, 5 and under free",
    "toddler": "Ages 3+",
    "tickets_url": "https://www.californiarailroad.museum/visit/general-information"
+  },
+  "notice": {
+   "text": "Closed New Year’s Day. Open only 11 am to 3 pm on Jan 3.",
+   "until": "2027-01-03"
   }
  },
  {
@@ -644,11 +660,15 @@
   "arealabel": "Sacramento area",
   "url": "https://www.calautomuseum.org/",
   "status": "open",
-  "last_checked": "2026-09-18",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Adults $14, youth 6-17 $8, 5 and under free",
    "toddler": "Ages 3+",
    "tickets_url": "https://www.calautomuseum.org/visit"
+  },
+  "notice": {
+   "text": "Closed New Year’s Day.",
+   "until": "2027-01-01"
   }
  },
  {
@@ -670,18 +690,18 @@
   "arealabel": "Sacramento area",
   "url": "https://www.aerospaceca.org/plan-your-visit",
   "status": "open",
-  "last_checked": "2026-09-22",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Adults $18, youth 3-17 $15, 2 and under free",
    "toddler": "Ages 3+",
-   "tickets_url": "https://www.aerospaceca.org/purchase/p/adult-general-admission"
+   "tickets_url": "https://www.aerospaceca.org/plan-your-visit"
   }
  },
  {
   "name": "SMUD Museum of Science and Curiosity",
   "where": "400 Jibboom St, Sacramento",
   "desc": "100+ hands-on STEAM exhibits in a renovated 1912 power station, plus the UC Davis Multiverse Theater planetarium with a 46-foot dome. Pilot a Mars rover in Destination Space or tinker in the Design Lab.",
-  "note": "Open 7 days a week: 10am–4pm weekdays, 10am–5pm weekends. $6/day city parking lot (pay at the kiosk or ParkMobile, code 6848). Timed-entry tickets available online.",
+  "note": "Closed Tuesdays. Open 10am–4pm other weekdays and 10am–5pm weekends. $6/day city parking lot (pay at the kiosk or ParkMobile, code 6848).",
   "cta": "Map, hours & tickets",
   "mapq": "SMUD+Museum+of+Science+and+Curiosity+Sacramento",
   "icon": "i-science",
@@ -696,18 +716,18 @@
   "arealabel": "Sacramento area",
   "url": "https://visitmosac.org/",
   "status": "open",
-  "last_checked": "2026-09-18",
+  "last_checked": "2026-12-28",
   "spec": {
-   "price": "Timed-entry tickets; free and discounted rates offered",
+   "price": "Adults $19.95, ages 2–17 $16.95, under 2 free",
    "toddler": "All ages",
-   "tickets_url": "https://visitmosac.org/visit/"
+   "tickets_url": "https://visitmosac.org/visit/tickets/"
   }
  },
  {
   "name": "Sacramento Children&rsquo;s Museum",
   "where": "Rancho Cordova",
   "desc": "Hands-on water tables, air tubes and a pint-sized grocery store to play shop in. Built for birth to about eight.",
-  "note": "Older kids run out of things quickly, so it suits the under-eights. It isn&rsquo;t open every day of the week — check before you drive.",
+  "note": "Closed Mondays. Tuesday to Friday 10 am to 3 pm, weekends 10 am to 4 pm. Older kids run out of things quickly, so it suits the under-eights.",
   "cta": "Map, hours &amp; tickets",
   "mapq": "Sacramento+Children%27s+Museum+Rancho+Cordova",
   "icon": "i-craft",
@@ -722,11 +742,15 @@
   "arealabel": "Sacramento area",
   "url": "https://sackids.org/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "toddler": "Good for toddlers",
    "price": "$10 ages 1+, under 1 free",
    "tickets_url": "https://sackids.org/tickets/"
+  },
+  "notice": {
+   "text": "Closed New Year’s Day.",
+   "until": "2027-01-01"
   }
  },
  {
@@ -746,9 +770,9 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.cityofsacramento.org/ParksandRec/Parks/Park-Directory/Central-City/McKinley-Park",
+  "url": "https://www.cityofsacramento.gov/ypce/parks/park-directory/w-x/william-mckinley-park.html",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "parking": "Fills up on weekends",
    "price": "Free",
@@ -761,7 +785,7 @@
   "name": "Bertha Henschel Park",
   "where": "East Sacramento",
   "desc": "Tot lot plus an adventure playground under a shade structure — and a free shallow wading pool with a mushroom fountain in summer.",
-  "note": "The wading pool is closed for the 2026 season and back May 2027; the playground is still worth the trip.",
+  "note": "The wading pool is summer only. The city planned to finish replacing the restroom building by late October 2026; we could not confirm it is open, so plan ahead.",
   "cta": "Map & directions",
   "mapq": "Bertha+Henschel+Park+Sacramento+CA",
   "icon": "i-play",
@@ -774,9 +798,9 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.cityofsacramento.org/ParksandRec/Parks/Park-Directory/North-Sacramento/Bertha-Henschel-Park",
+  "url": "https://www.cityofsacramento.gov/ypce/parks/park-directory/a-b/bertha-henschel-park.html",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "shade": "Shaded",
@@ -787,7 +811,7 @@
   "name": "Sacramento Adventure Playground",
   "where": "Sacramento",
   "desc": "Free adventure playground run by Fairytale Town: kids build forts, climb, use real tools and help care for animals.",
-  "note": "After-school hours only — Wed–Fri 2:15–6:30pm, Sat 11–4. Ages 6–15 with a 5 & under area; registration required.",
+  "note": "After-school hours only: Wed–Fri 2:15–6:30pm, Sat 11–4. Ages 6–15 with a 5 & under area; registration required.",
   "cta": "Map & directions",
   "mapq": "Sacramento+Adventure+Playground+Sacramento+CA",
   "icon": "i-play",
@@ -800,19 +824,23 @@
   "ages": "Ages 6–15",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.cityofsacramento.org/ParksandRec/Parks/Park-Directory/South-Area/William-Land-Regional-Park",
+  "url": "https://sacadventureplay.org/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "toddler": "Ages 6+ · under-5 area"
+  },
+  "notice": {
+   "text": "Closed Jan 1. Extra play day on Monday, Jan 4.",
+   "until": "2027-01-04"
   }
  },
  {
   "name": "Heron Landing Community Park",
   "where": "Rancho Cordova",
   "desc": "Separate toddler and big-kid playgrounds, a rare built-in trampoline, huge sand area, web swing and a big interactive splash pad.",
-  "note": "Almost no shade — it’s full sun out there. Go early or late.",
+  "note": "The splash pad is off for winter and expected back Memorial Day weekend. Almost no shade in summer.",
   "cta": "Map & directions",
   "mapq": "Heron+Landing+Community+Park+Rancho+Cordova+CA",
   "icon": "i-play",
@@ -825,9 +853,9 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.cityofranchocordova.org/government/community-services/parks-recreation/parks",
+  "url": "https://www.cordovarpd.gov/286/Heron-Landing-Community-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "shade": "No shade",
@@ -837,8 +865,8 @@
  {
   "name": "White Rock Community Splash Park",
   "where": "Rancho Cordova",
-  "desc": "The region’s only public splash pad with water slides — free spray area plus two slides at $1 a ride.",
-  "note": "Seasonal: Memorial Day through end of August. Off-season it’s just a park.",
+  "desc": "A big splash park with a dump bucket, water jets and slides. The spray area is free.",
+  "note": "The slides need a wristband and a minimum height: 42 inches for the small one, 46 for the long one.",
   "cta": "Map & directions",
   "mapq": "White+Rock+Community+Park+Rancho+Cordova+CA",
   "icon": "i-wave",
@@ -851,19 +879,21 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.cityofranchocordova.org/government/community-services/parks-recreation/parks",
-  "status": "open",
-  "last_checked": "2026-09-17",
+  "url": "https://www.cordovarpd.gov/187/White-Rock-Splash-Park",
+  "status": "closed",
+  "last_checked": "2026-12-28",
   "spec": {
-   "price": "Free · $1/slide",
+   "price": "Free spray area; slides need a paid wristband",
    "toddler": "Good for toddlers"
-  }
+  },
+  "reopens": "2027-05-29",
+  "reopens_label": "expected back Memorial Day weekend 2027"
  },
  {
   "name": "Folsom Kids’ Castle Park",
-  "where": "Phillip C. Cohn Park, Folsom",
+  "where": "Next to Phillip C. Cohn Park, Folsom",
   "desc": "Castle-themed playground rebuilt in 2026 with modern, durable materials in the original castle theme — plus a little-kids area, obstacle course, tire swing and a nature trail to a pond.",
-  "note": "The new castle reopened in summer 2026 after the full community rebuild. Confirm current hours with the City of Folsom before you go.",
+  "note": "The rebuilt castle reopened June 30, 2026. The city posts no hours, so check before a late visit.",
   "cta": "Map & directions",
   "mapq": "Kids+Castle+Park+Folsom+CA",
   "icon": "i-play",
@@ -876,9 +906,9 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.folsom.ca.us/government/parks-recreation/parks-trails/parks",
+  "url": "https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/68/375",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "toddler": "Toddler area"
@@ -888,7 +918,7 @@
   "name": "Folsom City Lions Park",
   "where": "Folsom",
   "desc": "Western-town play structures with a wheelchair-accessible ‘Play for All’ toddler zone and shade — next to the zoo sanctuary, library and miniature train.",
-  "note": "Pair it with the Folsom Zoo Sanctuary next door; same parking lot, easy half day.",
+  "note": "Open 7 am to an hour after sunset. Pair it with the Folsom Zoo Sanctuary next door; same parking lot, easy half day.",
   "cta": "Map & directions",
   "mapq": "Folsom+City+Lions+Park+Folsom+CA",
   "icon": "i-play",
@@ -901,9 +931,9 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.folsom.ca.us/government/parks-recreation/parks-trails/parks",
+  "url": "https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/67/375",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "parking": "Shared lot with the zoo",
    "price": "Free",
@@ -928,10 +958,10 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "note": "The giant ground-level slide is the headline — arrive before the birthday-party rush on weekends.",
-  "url": "https://www.folsom.ca.us/government/parks-recreation/parks-trails/parks",
+  "note": "Open 7 am to an hour after sunset. The giant ground-level slide is the headline — arrive before the birthday-party rush on weekends.",
+  "url": "https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/62/375",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "restrooms": "Yes",
@@ -957,7 +987,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.sunriseparks.com/tempo-community-park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "restrooms": "Yes",
@@ -984,7 +1014,7 @@
   "note": "Big park and spread out — the two playgrounds sit on opposite sides, so pick your parking accordingly.",
   "url": "https://www.sunriseparks.com/rusch-community-park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "parking": "Playgrounds on opposite sides — park near your pick",
    "price": "Free",
@@ -1008,10 +1038,10 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "note": "The musical splash pad runs seasonally; the instruments play year-round.",
+  "note": "The musical splash pad is off for winter and runs May to September; the instruments play year-round.",
   "url": "https://www.cosumnescsd.gov/877/Kammerer-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "toddler": "Toddler area"
@@ -1020,8 +1050,8 @@
  {
   "name": "George Park",
   "where": "Elk Grove",
-  "desc": "Dinosaur-themed playground with a zipline, slack line, fossil footprints and a fenced sprayground.",
-  "note": "Sprayground runs May–September, 10am–8pm.",
+  "desc": "Dinosaur-themed playground with a zipline, slack line and fossil footprints, plus a fenced sprayground in the warm months.",
+  "note": "The sprayground is off for winter. It runs May–September, 10am–8pm.",
   "cta": "Map & directions",
   "mapq": "George+Park+Elk+Grove+CA",
   "icon": "i-play",
@@ -1036,7 +1066,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.cosumnescsd.gov/828/George-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "toddler": "Good for toddlers"
@@ -1046,7 +1076,7 @@
   "name": "Enchanted Elk Grove",
   "where": "Elk Grove",
   "desc": "Indoor playground with a trampoline, toddler areas and imaginative play — the rainy-day answer in Elk Grove.",
-  "note": "4.7 stars on Yelp; check open-play hours before you go, parties can take over weekends.",
+  "note": "Open play Monday to Saturday, but only until 12:30 pm on Saturdays. Sundays are private parties.",
   "cta": "Map & directions",
   "mapq": "Enchanted+Elk+Grove+CA",
   "icon": "i-play",
@@ -1061,10 +1091,10 @@
   "arealabel": "Sacramento area",
   "url": "https://www.enchantedindoorplayground.com/elkgrove",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "toddler": "Toddler area",
-   "price": "$15/child, $12 additional",
+   "price": "$15 first child, $12 additional, under 1 $7",
    "tickets_url": "https://www.enchantedindoorplayground.com/elkgrove"
   }
  },
@@ -1072,7 +1102,7 @@
   "name": "Enchanted Natomas",
   "where": "Natomas, Sacramento",
   "desc": "Space-themed indoor playground with a 2-story climber, zip line, twin ball pits and a toddler trampoline.",
-  "note": "Ages 0–8, around $15 admission; known for being spotless.",
+  "note": "For ages 0–7. Open play Monday to Saturday; Sundays are private parties.",
   "cta": "Map & directions",
   "mapq": "Enchanted+Natomas+Sacramento+CA",
   "icon": "i-play",
@@ -1082,14 +1112,14 @@
   "env": "indoor",
   "lat": 38.625102,
   "lon": -121.498551,
-  "ages": "Ages 0–8",
+  "ages": "Ages 0–7",
   "envlabel": "Indoors",
   "arealabel": "Sacramento area",
   "url": "https://www.enchantedindoorplayground.com/natomas",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
-   "price": "$15/child, $12 additional",
+   "price": "$15/child",
    "toddler": "Toddler area",
    "tickets_url": "https://www.enchantedindoorplayground.com/natomas"
   }
@@ -1098,7 +1128,7 @@
   "name": "Urban Air Trampoline and Adventure Park",
   "where": "Arden, Sacramento",
   "desc": "Wall-to-wall trampolines, Sky Rider, warrior course — the big-energy burn-off.",
-  "note": "Passes from about $12; grip socks required, buy online to skip the line.",
+  "note": "Their own grip socks are required ($4.99 if you need a pair).",
   "cta": "Map & directions",
   "mapq": "Urban+Air+Trampoline+Park+Sacramento+CA",
   "icon": "i-play",
@@ -1113,9 +1143,9 @@
   "arealabel": "Sacramento area",
   "url": "https://www.urbanair.com/california-sacramento/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
-   "price": "$34.99 Unlimited Play ticket",
+   "price": "$34.99 Unlimited Play (+$1.99 online fee per order)",
    "toddler": "Ages 3+",
    "tickets_url": "https://www.urbanair.com/california-sacramento/"
   }
@@ -1139,10 +1169,10 @@
   "arealabel": "Sacramento area",
   "url": "https://www.rebounderz.com/city/sacramento/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "toddler": "Ages 2+",
-   "price": "$19.99–$34.99 (+3% fee)",
+   "price": "$19.99 ages 5 and under, others from $24.99 (+3% fee)",
    "tickets_url": "https://www.rebounderz.com/city/sacramento/"
   }
  },
@@ -1165,7 +1195,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.kidsempire.com/store-locator/kids-empire-rancho-cordova",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "toddler": "All ages",
    "visit": "All day",
@@ -1192,7 +1222,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.peekaboofactory.com/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "toddler": "Toddler area",
    "price": "$20/child+adult",
@@ -1203,7 +1233,7 @@
   "name": "Wacky Tacky",
   "where": "Rancho Cordova",
   "desc": "Slides, tunnels and multi-level play structures plus themed attractions like Jungle Bungle and ball-shooting zones.",
-  "note": "Inexpensive and open 7 days — the easy last-minute option.",
+  "note": "Open 7 days: 10 am to 6 pm on weekdays, 11:30 am to 5:30 pm on weekends.",
   "cta": "Map & directions",
   "mapq": "Wacky+Tacky+Rancho+Cordova+CA",
   "icon": "i-play",
@@ -1218,9 +1248,9 @@
   "arealabel": "Sacramento area",
   "url": "https://rancho.wackytacky.net/open-play/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
-   "price": "$20/child",
+   "price": "$18/child, under 12 months $10",
    "toddler": "Good for toddlers",
    "tickets_url": "https://rancho.wackytacky.net/open-play/"
   }
@@ -1229,7 +1259,7 @@
   "name": "WonderPlay Zone",
   "where": "Folsom",
   "desc": "Jungle safari-themed structures and an ocean soft-play zone, with a parent co-working space.",
-  "note": "Ages 0–7; opened March 2026, so everything is still new.",
+  "note": "Open play daily, 9 am to 4 pm. Kids need grip socks, and grown-ups need socks too.",
   "cta": "Map & directions",
   "mapq": "WonderPlay+Zone+Folsom+CA",
   "icon": "i-play",
@@ -1239,21 +1269,23 @@
   "env": "indoor",
   "lat": 38.657762,
   "lon": -121.129986,
-  "ages": "Ages 0–7",
+  "ages": "5 months to 7 years",
   "envlabel": "Indoors",
   "arealabel": "Sacramento area",
   "url": "https://mywonderplay.com",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
-   "toddler": "Ages 0–7"
+   "toddler": "5 months to 7 years",
+   "price": "$19.50 first child, $14 additional, under 6 months free with a paid sibling",
+   "tickets_url": "https://mywonderplay.com/adventure-playtime/"
   }
  },
  {
   "name": "Ely’s Play House",
   "where": "Citrus Heights",
   "desc": "6,000 sq ft with a two-level jungle gym, toddler zone and pretend kitchen and store.",
-  "note": "Ages 0–8; popular party venue, so check open-play hours.",
+  "note": "Ages 0–8. Hours vary by day and it hosts parties, so check open-play hours.",
   "cta": "Map & directions",
   "mapq": "Elys+Play+House+Citrus+Heights+CA",
   "icon": "i-play",
@@ -1268,16 +1300,17 @@
   "arealabel": "Sacramento area",
   "url": "https://www.elysplayhouse.com/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
-   "toddler": "Ages 0–8"
+   "toddler": "Ages 0–8",
+   "price": "One child $14 up to 2 hours or $20 all day, one adult included; ages 9–12 months $8; extra adult $6"
   }
  },
  {
   "name": "Space To Play",
   "where": "Elk Grove",
   "desc": "Indoor playground plus children’s art studio — sensory toys, gel floor tiles, open play and parties.",
-  "note": "The art studio sets it apart — good for kids who bounce between active and creative.",
+  "note": "Weekdays only, 9 am to 7 pm. Socks required. There is a separate soft-play area for under-twos.",
   "cta": "Map & directions",
   "mapq": "Space+To+Play+Elk+Grove+CA",
   "icon": "i-play",
@@ -1292,9 +1325,11 @@
   "arealabel": "Sacramento area",
   "url": "https://www.spacetoplayeg.com/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
-   "toddler": "Good for toddlers"
+   "toddler": "Good for toddlers",
+   "price": "$17/child with one adult, $15 additional sibling, under 1 $5; extra adult $5",
+   "tickets_url": "https://www.spacetoplayeg.com/pricing-and-plans"
   }
  },
  {
@@ -1316,7 +1351,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.cosumnescsd.gov/610/Oneto-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "parking": "Residential streets",
    "price": "Free",
@@ -1327,7 +1362,7 @@
   "name": "Miwok Park",
   "where": "Elk Grove",
   "desc": "Elk Grove’s only all-wooden, community-built park — towering castle structures and wooden canoes that invite hours of imaginative play.",
-  "note": "Built by Elk Grove residents; the wood gets hot in afternoon sun, so mornings are the move in summer.",
+  "note": "Built by Elk Grove residents. Open sunrise to an hour after sunset.",
   "cta": "Map &amp; directions",
   "mapq": "Miwok+Park+Elk+Grove+CA",
   "icon": "i-play",
@@ -1342,7 +1377,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.cosumnescsd.gov/640/Miwok-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "toddler": "Good for toddlers",
@@ -1368,7 +1403,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.cosumnescsd.gov/661/Machado-Dairy-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "shade": "Some shade",
@@ -1395,7 +1430,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.cosumnescsd.gov/620/Kloss-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "toddler": "Good for toddlers"
@@ -1404,8 +1439,8 @@
  {
   "name": "Morse Community Park",
   "where": "Elk Grove",
-  "desc": "Playgrounds for all ages plus a splash park for summer, with plenty of shade and grassy areas for a full-day hangout.",
-  "note": "The splash pad runs seasonally and outdoor concerts happen here in summer — check the CSD schedule.",
+  "desc": "Playgrounds for all ages with plenty of shade and grassy areas, plus a splash park in the warm months.",
+  "note": "The splash park is off for winter and runs May to September.",
   "cta": "Map &amp; directions",
   "mapq": "Morse+Community+Park+Elk+Grove+CA",
   "icon": "i-play",
@@ -1420,7 +1455,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.cosumnescsd.gov/651/Morse-Community-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "shade": "Shaded",
@@ -1432,7 +1467,7 @@
   "name": "Derr-Okamoto Community Park",
   "where": "Elk Grove",
   "desc": "Multiple playgrounds for different ages plus a water play area — family-friendly and popular for parties and events.",
-  "note": "The water play area runs in the warmer months only; bring towels and a change of clothes.",
+  "note": "The water play area is off for winter and runs May to September.",
   "cta": "Map &amp; directions",
   "mapq": "Derr-Okamoto+Community+Park+Elk+Grove+CA",
   "icon": "i-play",
@@ -1447,7 +1482,7 @@
   "arealabel": "Sacramento area",
   "url": "https://www.cosumnescsd.gov/590/Derr-Okamoto-Park",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "toddler": "Good for toddlers"
@@ -1456,8 +1491,8 @@
  {
   "name": "River Fox Train",
   "where": "West Sacramento",
-  "desc": "Pedal-powered railbikes on century-old tracks along the Sacramento River — 10 miles round trip through Yolo farmland, with electric assist when your legs give out. The same depot also runs themed train rides (beer, boba, murder mystery, holiday trains).",
-  "note": "Seated riders must be 3+ (under 3 in a front-facing carrier; no lap seating). Weekday railbikes $68.90/rider — a full bike for two is $137.80; weekends currently list the seasonal Pumpkin Patch railbike from $91.80. Check in 30–40 min early; closed-toe shoes required. Non-refundable, rides run rain or shine. Book ahead.",
+  "desc": "Guided railbike rides beside the Sacramento River and through Yolo farmland, about an hour, with electric assist when your legs give out. The same depot also runs themed train rides.",
+  "note": "Kids need to be 3 to have their own seat; under 3 rides in a front carrier. Drivers must be 16+. Check in 30 minutes early and wear closed-toe shoes. Non-refundable. Book ahead.",
   "cta": "Map, hours & tickets",
   "mapq": "River+Fox+Train+West+Sacramento",
   "icon": "i-park",
@@ -1470,11 +1505,11 @@
   "ages": "Ages 3+",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.riverfoxtrain.com/experiences/railbikes/",
+  "url": "https://www.riverfoxtrain.com/railbikes/",
   "status": "open",
-  "last_checked": "2026-09-30",
+  "last_checked": "2026-12-28",
   "spec": {
-   "price": "Weekday railbikes $68.90/rider ($137.80 full bike for two); weekend Pumpkin Patch railbike from $91.80",
+   "price": "From $137.80 per two-seat railbike",
    "toddler": "Ages 3+ seated riders",
    "tickets_url": "https://fareharbor.com/embeds/book/sacramentorivertrain/"
   }

@@ -146,6 +146,28 @@ rebuild; `CNAME` holds the domain for Pages. Never hand-edit generated HTML to
 change URLs, and never overwrite `build.py` wholesale from an older copy —
 that is exactly how the drift above happened.
 
+## Things that end must leave by themselves
+
+Nobody retires stale entries by hand, so the build does it. `check_output()`
+aborts if any of this regresses, and the nightly job then pushes nothing.
+
+- **Closures and full sessions are not events.** `drop_unavailable()` runs before
+  any page, payload or JSON-LD. A scraper that knows a session is full writes
+  `"unavailable": "<why>"` on it instead of skipping it, so the build can also
+  drop a hand-added copy of the same event.
+- **Weekly events** take `months` (a program that runs part of the year, set from
+  the museum's page by `refresh_scm_events.py`) and `skip` (dates the venue says
+  it is closed). `weekly_runs()` in `build.py`, `runsOn()` in `app.js` and
+  `weeklyOn()` in `calendar.js` are the same rule; change them together.
+- **Classes** need a session ending in a full date (`Jan 5 – Jan 26, 2027`) or
+  `Ongoing enrollment`. Ended ones drop off the page and its count.
+- **Homepage slides** live in `data/carousel.json` and carry no dates. They name
+  a curated event by `group` and `title`, and expire with it.
+- **Seasons** are read off the date. Only holidays (`HOLIDAYS`) keep their label.
+- **Places**: `status: "closed"` with `reopens` for a seasonal closure, `notice`
+  with `until` for a dated one. Only change `last_checked` after actually
+  checking the official site.
+
 ## Why there are thresholds in build.py
 
 `MIN_PLACES` (4) and `MAX_MILES` (25) decide whether a city gets a page at all.
@@ -168,7 +190,8 @@ page*.
 
 ## Verify before pushing
 
-No test suite. What has caught real bugs:
+`python3 -m unittest discover tests` covers the expiry rules above with made-up
+dates. There is no CI. What else has caught real bugs:
 
 - Horizontal overflow at 320px — the header has broken twice this way.
 - A city page other than the first one (orders and descriptions must differ).

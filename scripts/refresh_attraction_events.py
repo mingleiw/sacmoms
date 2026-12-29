@@ -244,7 +244,8 @@ def refresh_zoo(today):
 
 # ------------------------------------------------------------ fairytale
 FT_API = "https://www.fairytaletown.org/wp-json/tribe/events/v1/events"
-FT_SKIP = re.compile(r"volunteer|orientation|staff|board meeting", re.I)
+# "Closed for Winter Hours" is a calendar entry on their side, not an event.
+FT_SKIP = re.compile(r"volunteer|orientation|staff|board meeting|\bclos(ed|ure)\b", re.I)
 # Fairytale Town's own description for this event is stale ("every Tuesday
 # morning this Spring") while it actually runs Thursdays in the fall; don't
 # republish the wrong weekday/season.
@@ -337,6 +338,25 @@ EYNC_EXCLUDE = re.compile(
     re.I)
 
 
+def eync_unavailable(event_json):
+    """'' if the event takes sign-ups, else why not; None if it doesn't say.
+
+    Wix registration.status: 1 closed, 2 closed by hand, 3 open RSVP, 4 RSVP
+    waitlist only, 5 open tickets, 6 external. type 1 is RSVP, 2 is ticketed.
+    RSVP events always carry soldOut:true, so that only counts for tickets."""
+    m = re.search(r'"registration":\{"type":(\d+),"status":(\d+)', event_json)
+    if not m:
+        return None
+    kind, status = m.groups()
+    if status in ("1", "2"):
+        return "registration closed"
+    if status == "4":
+        return "waitlist only"
+    if kind == "2" and '"soldOut":true' in event_json:
+        return "sold out"
+    return ""
+
+
 def eync_to_24h(h, m, ap):
     h = int(h) % 12
     if ap.lower().startswith("p"):
@@ -348,10 +368,13 @@ def refresh_effieyeaw(today):
     html_doc = fetch(EYNC_URL)
     if len(html_doc) < 50000:
         raise RuntimeError("events-list page unreachable")
-    entries, skipped = [], []
+    entries, skipped, unknown = [], [], []
     seen = set()
-    for m in re.finditer(r'"startDate":"(\d{4}[^"]+)"', html_doc):
+    starts = list(re.finditer(r'"startDate":"(\d{4}[^"]+)"', html_doc))
+    for i, m in enumerate(starts):
         win = html_doc[m.start():m.start() + 4000]
+        # The whole record, up to the next event: registration comes late in it.
+        record = html_doc[m.start():starts[i + 1].start() if i + 1 < len(starts) else None]
         tm = re.search(r'"title":"((?:[^"\\]|\\.){1,120})"', win)
         sm = re.search(r'"slug":"([^"]+)"', win)
         fm = re.search(r'"formatted":"((?:[^"\\]|\\.){0,90})"', win)
@@ -393,10 +416,23 @@ def refresh_effieyeaw(today):
         am = re.search(r"[Aa]ges?\s+(\d+)\s*(?:-|–|to|through)\s*(\d+)", desc)
         ages = "Ages %s\u2013%s" % (am.group(1), am.group(2)) if am else "All ages"
         source = EYNC_DETAIL + sm.group(1) if sm else EYNC_URL
-        entries.append(entry(d.isoformat(), title, "Effie Yeaw Nature Center",
-                             "Carmichael", source, desc[:220], t0, t1, ages))
+        e = entry(d.isoformat(), title, "Effie Yeaw Nature Center",
+                  "Carmichael", source, desc[:220], t0, t1, ages)
+        # Kept in the file with a flag, not skipped: build.py hides it, along
+        # with any hand-added copy of the same event.
+        why = eync_unavailable(record)
+        if why is None:
+            unknown.append(title)
+        if why:
+            e["unavailable"] = why
+            print("  effieyeaw unavailable: %s %s (%s)" % (d, title[:60], why))
+        entries.append(e)
     if not entries:
         raise RuntimeError("no effie yeaw kid/family events parsed; skipped=%r" % skipped)
+    if len(unknown) == len(entries):
+        raise RuntimeError("no registration status on any effie yeaw event; page layout changed?")
+    for t in unknown:
+        print("  effieyeaw WARNING: no registration status for %s; listed as open" % t[:60])
     for t, why in skipped:
         print("  effieyeaw skipped: %s (%s)" % (t[:60], why))
     write_source("effieyeaw", entries)
