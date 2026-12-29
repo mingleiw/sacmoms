@@ -180,9 +180,9 @@ class Local(unittest.TestCase):
         with on('2027-01-05'):
             page = build.calendar_page(self.TOWN, build.load('places.json'), [], dated, 'https://x/')
         self.assertEqual(page.count('<h1>'), 1)
-        self.assertEqual(re.findall('<h4>(.*?)</h4>', page), ['Tale &amp; Song', 'Elsewhere'])
-        self.assertIn('10:30 am – 11 am', page)
-        self.assertIn('Folsom · All ages · Free', page)
+        self.assertEqual(re.findall('<h4><a [^>]*>(.*?)</a></h4>', page), ['Tale &amp; Song', 'Elsewhere'])
+        self.assertIn('10:30–11 am', page)
+        self.assertIn('Nature Center\u00a0· All\u00a0ages\u00a0· Free', page)
         self.assertEqual(page.count('"@type": "Event"'), 2)
 
 

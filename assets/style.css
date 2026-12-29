@@ -220,8 +220,7 @@ section[id], #seasonal { scroll-margin-top: 80px; }
 .zip-error { color: #b3261e; font-size: 13px; line-height: 1.5; margin: 8px 0 0; max-width: 46ch; }
 .zip-error a { font-weight: 600; text-decoration: underline; }
 
-/* ---------- City intro, place groups, plain link rows ---------- */
-.city-intro { max-width: 68ch; }
+/* ---------- Place groups, plain link rows ---------- */
 .more-links { margin: 0 0 16px; font-size: 15px; color: var(--ink-2); }
 .more-links a, .home-about a { color: var(--sea); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .place-group + .place-group { margin-top: 40px; }
@@ -790,14 +789,14 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .cal-section:has(+ .day-list) { padding-bottom: 40px; }
 .day-list { padding: 40px 0 64px; background: var(--sky-2); }
 .day-list h2 { font-size: 26px; }
-.day-group h3 { margin: 28px 0 8px; font-size: 20px; }
-.day-group li { display: flex; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); }
-.day-group p { margin: 0; font-size: 14px; color: var(--ink-2); }
-.day-group .day-when { flex: none; width: 150px; font-weight: 600; color: var(--sea); }
-.day-group h4 { margin: 0; font-size: 16px; line-height: 1.35; }
-.day-group a { display: inline-block; padding: 4px 0; font-size: 14px; font-weight: 600; color: var(--sea); text-decoration: underline; text-underline-offset: 2px; }
-.day-list .more-links { margin: 32px 0 0; }
-@media (max-width: 560px) { .day-group li { flex-direction: column; } .day-group .day-when { width: auto; } }
+.day-group h3 { margin: 20px 0 4px; font-size: 18px; }
+.day-group li { display: flex; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); line-height: 1.4; }
+.day-group p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.day-group .day-when { flex: none; width: 104px; line-height: 21px; font-weight: 600; }
+.day-group h4 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.day-group a { color: var(--sea); }
+.day-group a:hover { text-decoration: underline; }
+.day-list .more-links { margin: 28px 0 0; }
 
 /* Calendar CTA on city page */
 .cal-cta {
@@ -826,7 +825,10 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .home-about { padding: 0 0 56px; }
 .home-about h2 { font-size: 26px; margin-bottom: 12px; }
 .home-about p { margin: 0 0 12px; max-width: 68ch; }
-.home-links li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.home-links { max-width: 480px; }
+.home-links li { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--line); font-size: 15px; }
+.home-links span { flex: 1; font-weight: 600; }
+.home-links a { padding: 8px; text-decoration: none; }
 
 /* ---------- Homepage: carousel hero, headline, city cards ---------- */
 .home-seasonal { padding: 20px 0 0; }
@@ -944,7 +946,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
    the row reads as scrollable), and each event filter row on one line that
    scrolls sideways instead of wrapping onto three or four lines. ---- */
 @media (max-width: 560px) {
-  .week { padding-top: 28px; }
+  .week { padding-top: 20px; }
+  /* Name before photo, so the first event can be read on the first screen. */
+  .week .ev-media { order: 1; margin-top: 4px; }
   .week .section-head { margin-bottom: 16px; }
   .week .section-sub { margin-top: 4px; }
   .daystrip { margin-bottom: 16px; }
