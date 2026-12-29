@@ -6,11 +6,13 @@ One page per city. Pick a city, get the places near it sorted by distance, with
 the parking and weather notes that decide whether it's worth the drive.
 
 ```
-/                    city picker — dropdown plus a crawlable list of every city
-/sacramento/         places near Sacramento, closest first
-/elk-grove/          places near Elk Grove, closest first
+/                    what's on this week, kinds of places, every city
+/sacramento/         today's events and the places near Sacramento, closest first
+/elk-grove/          the same, near Elk Grove
 /folsom/  /rancho-cordova/  /citrus-heights/
 ```
+
+How it looks and why is at the end of `DESIGN.md`.
 
 `FOCUS_REGION` at the top of `build.py` is what limits this to five pages. It is
 set to `'sac'`, so only Sacramento-region towns are generated, even though `data/`
@@ -22,14 +24,17 @@ guards that are supposed to make extra pages safe do not currently bite.
 
 ```
 build.py             generates every page — run this after editing data
-data/places.json     30 destinations (9 in the Sacramento region)
-data/events.json     51 recurring weekly events (7 in the Sacramento region)
-data/towns.json      46 towns with coordinates (5 in the Sacramento region)
+data/places.json     places to go
+data/events.json     recurring weekly events
+data/towns.json      towns with coordinates
 templates/           shared fragments (icon sprite, "Before you go")
 assets/style.css     styles, shared by every page
-assets/app.js        client script, shared by every city page
+assets/app.js        the one client script; blog and contact pages do without it
+assets/photos/       <place, venue or event group>.webp, about 640px wide
+assets/fonts/        National Park, the lettering (SIL Open Font License)
 index.html           GENERATED — do not edit
 <city-slug>/         GENERATED — do not edit
+places/  classes/  blog/  contact/   GENERATED — do not edit
 sitemap.xml          GENERATED
 ```
 
@@ -117,10 +122,9 @@ its own city's page, and on others it is among the closest to.
 }
 ```
 
-`age` and `env` must match the filter buttons' `data-v` values exactly
-(`0-2` `3-5` `6-9` `10+`, and `indoor` `outdoor`) or the card can never be
-filtered to. `cat` is one of `science` `animals` `outdoors` `play` `making`
-`water` and only sets the icon colour.
+`age` and `env` must match the filter's values exactly (`0-2` `3-5` `6-9` `10+`,
+and `indoor` `outdoor`) or the place can never be filtered to. `cat` and `cta`
+are not shown anywhere today.
 
 **Coordinates are the important field.** They decide which city pages the place
 appears on, in what order, and what distance is printed. The current ones are
@@ -143,14 +147,14 @@ Add to `data/events.json`. Events show on city pages whose region matches.
   "venue": "Laguna Gateway Center", "city": "Elk Grove",
   "region": "sac", "ages": "All ages",
   "blurb": "Year-round Saturday market…",
-  "price": "Free",              // OPTIONAL. Only what the source says; shown in
-                                // the calendar page's day-by-day list
+  "price": "Free",              // OPTIONAL. Only what the source says. "Free"
+                                // shows on the tile, a price in its details
   "source": "https://…"         // REQUIRED
 }
 ```
 
-**`source` is not optional.** Every listing renders a "Where this came from"
-link, so a parent can verify it in one tap. No source, no listing.
+**`source` is not optional.** Every listing links to it ("Official listing" in
+the details), so a parent can verify it. No source, no listing.
 
 **`time` is optional, and that is deliberate.** A confirmed day at a confirmed
 venue is worth listing even when the hour isn't known; a guessed clock time is
@@ -203,9 +207,9 @@ through the library's public LibCal calendar:
   to the Sacramento region, and events match on `region`, so the Marin files are
   kept warm for a future scope widening and nothing more.
 
-- `build.py` folds the next 7 days of dated events into each town page of the
-  matching region alongside the weekly events. `assets/app.js` matches them by
-  date (`e.date`) while weekly events keep matching by day-of-week (`e.day`).
+- `build.py` writes the coming days of dated and weekly events into each town page
+  of the matching region, as HTML. `assets/app.js` only shows, hides and sorts
+  what is there.
 - Closures, cancellations and full sessions that venues publish as calendar
   entries are dropped by `drop_unavailable()` in `build.py`, for every source.
 - A daily cron (`scripts/daily_refresh.sh`) runs the scrapers, rebuilds, commits
@@ -230,8 +234,8 @@ Grove used to see a storytime in North Highlands with nothing to say it was a
 long drive — while every place card beside it showed a distance badge.
 
 `scripts/geocode_venues.py` resolves each distinct (venue, city) once and writes
-`data/venues.json`; `build.py` joins that onto events and bakes a per-town
-`dist` into the page JSON, the same way place distances are baked.
+`data/venues.json`; `build.py` joins that onto events and bakes the distance from
+the town into each tile, the same way place distances are baked.
 
 ```sh
 python3 scripts/geocode_venues.py            # fill in what is missing
@@ -261,31 +265,32 @@ did before — the join is optional at every step.
 
 This is also what finally makes the five city pages differ in substance: the
 same storytime is 3 miles from Sacramento and 34 from Elk Grove, so each page
-now ships its own event payload instead of a byte-identical copy.
+leads with different events instead of a byte-identical copy.
 
 ## Event details
 
-Cards clamp their blurb to three lines and every card opens a details dialog
-(click the card, or the **Details** button; `Esc`, the close button or the
-backdrop shuts it). The dialog carries the full date, time, venue, the whole
-blurb, ages, a map link and the source link.
+A tile shows the time, title, venue, distance and ages. Tapping it opens a dialog
+with the rest: the full date, the blurb, directions, the source link, "Add to
+calendar" and "Share". `Esc`, the close button, the backdrop or Back shuts it.
+Places work the same way.
 
-Opening one puts `#event=<key>` in the URL, so a listing can be linked and the
-back button works. The key is derived from date (or weekday) plus title and
-venue, so it survives a rebuild. A key that no longer matches anything — the
-event has passed — opens the page normally rather than erroring.
+Opening one puts `#event=<key>` in the URL, so a listing can be linked. The key is
+the date plus title and venue (`town_days()` in `build.py`), so it survives a
+rebuild. A key that has passed opens the next date of the same event if there is
+one, and otherwise the page as usual. Older links to weekly events
+(`#event=w6-...`) work too.
 
 **Why a dialog and not a page per event.** Dated storytimes rotate daily, so
 generated pages would be created and deleted every morning and anything indexed
 would 404 within the week. Each would also carry a venue, a time and about two
 lines of text, which is exactly the thin content `MIN_PLACES` and `LIST_MILES`
-exist to keep off this domain. Search engines already receive every event as
-`Event` JSON-LD on the city page, which is the crawlable surface that does not
-rot. If durable event pages are ever wanted, the honest candidates are the seven
+exist to keep off this domain. Search engines already receive every event in the
+HTML and `Event` JSON-LD of the city and calendar pages, which is the crawlable
+surface that does not rot. If durable event pages are ever wanted, the honest candidates are the seven
 *recurring weekly* events, which have no expiry date — not the scraped instances.
 
-With JavaScript off there is no dialog, so the **Details** button is hidden and
-the blurb is not clamped: the full text renders in the card.
+With JavaScript off there is no dialog: the tile links to the source, and the
+details (`.more`) show in the tile.
 
 ## Editorial rule
 
@@ -299,9 +304,8 @@ survive a venue redesigning its website.
 
 ## Ads
 
-Two comment markers sit where an ad unit would go — one on the root page between
-the picker and the city index, one on each city page above the shortlist. Search
-for `ad slot` in `build.py`.
+A comment marker on each city page, under the day's events, sits where an ad unit
+would go. Search for `ad slot` in `build.py`.
 
 If ads happen, the SEO notes above stop being theoretical: revenue tracks traffic,
 traffic tracks whether these pages are worth indexing, and that is exactly what
@@ -310,13 +314,14 @@ traffic tracks whether these pages are worth indexing, and that is exactly what
 ### Structured data
 
 Each city page carries schema.org `Event` markup (`events_jsonld` in `build.py`)
-for the same 7-day window it renders, and each calendar page for the 14 days it
+for the 7 days it shows, and each calendar page for the 14 days it
 lists, so storytimes and markets are eligible for
 event rich results. Two rules keep it from becoming a liability, because
 structured data that disagrees with the visible page is worse than none:
 
 - **It describes only what the page already lists.** Same event set, same window.
-  It can never advertise more than a visitor would see.
+  It can never advertise more than a visitor would see. (A city page's HTML holds
+  `SPARE_DAYS` more, for the day after a build. The markup leaves those out.)
 - **Nothing is invented to satisfy the schema.** An event with no sourced hour
   gets a date-only `startDate` instead of a guessed time, and **no UTC offset is
   emitted at all** — Sacramento moves between PDT and PST, and a hardcoded offset
@@ -329,26 +334,25 @@ a page* problem, not a structured-data problem.
 
 ## Implementation notes — don't remove these
 
-- `[hidden] { display: none !important; }` is **load-bearing**. Cards are
-  `display:flex`, which would otherwise override the `hidden` attribute and break
+- `[hidden] { display: none !important; }` is **load-bearing**. Some tiles are
+  `display:grid`, which would otherwise override the `hidden` attribute and break
   filtering entirely.
-- Distances are baked into `data-dist` at build time. `app.js` never computes
-  geography — it re-ranks using those numbers.
+- Distances from the town are baked into `data-mi` at build time. `app.js` only
+  works out others once a visitor gives a zip or their location.
+- `.wait` in `style.css` keeps what `app.js` fills in out of sight until it has
+  run, because it decides which day to open on. Without it the page jumps after
+  first paint. If the script never arrives, everything shows after three seconds.
+- The day a page opens on comes from the visitor's clock, not the build's. The
+  nightly build runs in the evening, so its first day is over by morning.
 - Weather is an enhancement, never a dependency. A blocked request, bad status,
   unexpected shape or 4s timeout all leave it unknown, and the shortlist ranks on
   distance alone while claiming nothing about the sky.
 - `localStorage` access is wrapped in `try/catch` — private browsing throws, and
   the site must still work.
-- Event text is escaped before insertion, so an apostrophe or `&` in a venue name
-  can't break the markup.
-- The nav link has a short form (`Cities`) below 420px, because "Change city"
-  plus the brand overflows a 320px screen.
-- The brand tagline ("Where to take the kids") **stays visible on phones**. It
-  used to be `display: none` under 560px, which was fine when it read
-  "Northern California" — but it now carries what the site is for, and that
-  matters most on the small screen. It costs nearly all the slack: at 320px the
-  city-page header leaves about 44px between the brand and the nav pill. Any
-  change to header text, font size or padding must be re-measured at 320px.
+- Event text is escaped by `build.py`, and `app.js` only ever sets `textContent`, so
+  an apostrophe or `&` in a venue name can't break the markup.
+- The header has no slack at 320px. Any change to its links, font size or padding
+  must be re-measured there.
 
 ## Possible next steps
 
@@ -361,5 +365,4 @@ a page* problem, not a structured-data problem.
       is published
 - [ ] The hour for the A Seat at the Table Books storytime, which is listed
       without one
-- [ ] An age filter on the weekly events (`ages` is display-only today)
 - [ ] Per-city `<title>` tuning if search traffic ever becomes the goal
