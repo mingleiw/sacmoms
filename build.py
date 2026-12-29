@@ -1471,25 +1471,25 @@ def root_page(towns_with_pages, places, base):
       <div class="carousel" id="seasonCarousel" aria-roledescription="carousel" aria-label="Seasonal highlights">
         <div class="carousel-viewport">
           <div class="carousel-track">
-            <a class="carousel-slide" href="sacramento/#house-of-bread" aria-label="A Night in Bethlehem, House of Bread Church">
-              <img src="assets/photos/house-of-bread.webp" alt="A Night in Bethlehem at House of Bread Church" width="980" height="490" fetchpriority="high" />
-              <span class="carousel-cap"><strong>A Night in Bethlehem</strong><span>House of Bread Church &middot; Dec 10&ndash;13</span></span>
+            <a class="carousel-slide" href="sacramento/#california-state-railroad-museum" aria-label="California Dreams Community Event, California State Railroad Museum">
+              <img src="assets/photos/california-state-railroad-museum.webp" alt="Museum staff and a Southern Pacific locomotive at the California State Railroad Museum" width="980" height="490" fetchpriority="high" />
+              <span class="carousel-cap"><strong>California Dreams Community Event</strong><span>California State Railroad Museum &middot; Jan 3</span></span>
             </a>
-            <a class="carousel-slide" href="sacramento/#seasonal" aria-label="Family Program: Branching Out, Effie Yeaw Nature Center">
-              <img src="assets/photos/effie-yeaw-nature-center.webp" alt="Branching Out at Effie Yeaw Nature Center" width="980" height="490" loading="lazy" />
-              <span class="carousel-cap"><strong>Family Program: Branching Out</strong><span>Effie Yeaw Nature Center &middot; Nov 27</span></span>
+            <a class="carousel-slide" href="sacramento/#effie-yeaw-nature-center" aria-label="Meet the Cranes!, Effie Yeaw Nature Center">
+              <img src="assets/photos/effie-yeaw-nature-center.webp" alt="Quail on the ground at Effie Yeaw Nature Center" width="980" height="490" loading="lazy" />
+              <span class="carousel-cap"><strong>Meet the Cranes!</strong><span>Effie Yeaw Nature Center &middot; Jan 10</span></span>
             </a>
-            <a class="carousel-slide" href="sacramento/#seasonal" aria-label="EYNC Annual Holiday Market, Effie Yeaw Nature Center">
-              <img src="assets/photos/effie-yeaw-nature-center.webp" alt="Holiday market at Effie Yeaw Nature Center" width="980" height="490" loading="lazy" />
-              <span class="carousel-cap"><strong>EYNC Annual Holiday Market</strong><span>Effie Yeaw Nature Center &middot; Nov 28</span></span>
+            <a class="carousel-slide" href="sacramento/#smud-museum-of-science-and-curiosity" aria-label="Homeschool Day: Engineering, Museum of Science and Curiosity">
+              <img src="assets/photos/smud-museum-of-science-and-curiosity.webp" alt="The Museum of Science and Curiosity building in Sacramento" width="980" height="490" loading="lazy" />
+              <span class="carousel-cap"><strong>Homeschool Day: Engineering</strong><span>Museum of Science and Curiosity &middot; Jan 13</span></span>
             </a>
-            <a class="carousel-slide" href="sacramento/#seasonal" aria-label="Species in the Spotlight, Sacramento Zoo">
-              <img src="assets/photos/sacramento-zoo.webp" alt="Species in the Spotlight at the Sacramento Zoo" width="980" height="490" loading="lazy" />
-              <span class="carousel-cap"><strong>Species in the Spotlight</strong><span>Sacramento Zoo &middot; Nov 29</span></span>
+            <a class="carousel-slide" href="sacramento/#fairytale-town" aria-label="Kinder Ready Club Kickoff, Fairytale Town">
+              <img src="assets/photos/fairytale-town.webp" alt="The stone entrance gate at Fairytale Town" width="980" height="490" loading="lazy" />
+              <span class="carousel-cap"><strong>Kinder Ready Club Kickoff</strong><span>Fairytale Town &middot; Jan 16</span></span>
             </a>
-            <a class="carousel-slide" href="sacramento/#seasonal" aria-label="Winter Wonderland, Fairytale Town">
-              <img src="assets/photos/fairytale-town.webp" alt="Winter Wonderland at Fairytale Town" width="980" height="490" loading="lazy" />
-              <span class="carousel-cap"><strong>Winter Wonderland</strong><span>Fairytale Town &middot; Dec 5&ndash;6</span></span>
+            <a class="carousel-slide" href="sacramento/#sacramento-children-rsquo-s-museum" aria-label="Sock Skating, Sacramento Children&rsquo;s Museum">
+              <img src="assets/photos/sacramento-children-rsquo-s-museum.webp" alt="A child playing with colorful blocks" width="980" height="490" loading="lazy" />
+              <span class="carousel-cap"><strong>Sock Skating</strong><span>Sacramento Children&rsquo;s Museum &middot; Jan 23&ndash;31</span></span>
             </a>
           </div>
         </div>
