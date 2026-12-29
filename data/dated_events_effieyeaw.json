@@ -9,7 +9,8 @@
   "ages": "Ages 6–11",
   "blurb": "This camp is all about patterns in nature and is for children ages 6-11.",
   "source": "https://www.effieyeawnature.org/event-details/animals-by-design-ages-6-11",
-  "until": "15:00"
+  "until": "15:00",
+  "unavailable": "registration closed"
  },
  {
   "date": "2026-12-29",
@@ -21,7 +22,8 @@
   "ages": "Ages 8–11",
   "blurb": "This camp is all about brumation and is for children ages 8-11.",
   "source": "https://www.effieyeawnature.org/event-details/brumation-station-ages-8-11",
-  "until": "15:00"
+  "until": "15:00",
+  "unavailable": "registration closed"
  },
  {
   "date": "2026-12-29",
@@ -33,7 +35,8 @@
   "ages": "Ages 6–7",
   "blurb": "This camp is all about animals who bask in the sun and is for children ages 6-7.",
   "source": "https://www.effieyeawnature.org/event-details/sun-seeking-critters-ages-6-7",
-  "until": "15:00"
+  "until": "15:00",
+  "unavailable": "registration closed"
  },
  {
   "date": "2026-12-29",
@@ -45,7 +48,8 @@
   "ages": "All ages",
   "blurb": "Join us on a guided walk and explore the fascinating world of the fungus among us.",
   "source": "https://www.effieyeawnature.org/event-details/mushroom-exploration-walk",
-  "until": "16:00"
+  "until": "16:00",
+  "unavailable": "registration closed"
  },
  {
   "date": "2026-12-30",
@@ -81,7 +85,8 @@
   "ages": "All ages",
   "blurb": "Come and enjoy an evening out finding wild owls at Effie Yeaw Nature Center. Your guide will be naturalist/wildlife photographer Erik Johnson. He will teach you how to find Great Horned Owls on the American River Parkway",
   "source": "https://www.effieyeawnature.org/event-details/owling-adventure-2",
-  "until": "17:30"
+  "until": "17:30",
+  "unavailable": "registration closed"
  },
  {
   "date": "2027-01-10",

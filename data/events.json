@@ -16,37 +16,6 @@
   }
  },
  {
-  "time": "09:00",
-  "until": "13:00",
-  "title": "Old Town Elk Grove Farmers Market",
-  "venue": "Old Town Elk Grove",
-  "city": "Elk Grove",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Sunday morning market in Old Town, running year-round.",
-  "source": "https://ilovemyfarmersmarket.com/",
-  "day": 0,
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
-  "day": 6,
-  "title": "Saturday Storytime at A Seat at the Table Books",
-  "venue": "A Seat at the Table Books",
-  "city": "Elk Grove",
-  "region": "sac",
-  "ages": "Under 8",
-  "blurb": "Community members read stories and run a craft at Elk Grove's family-run bookshop and cafe. There is a play area and a quiet room if it gets much.",
-  "source": "https://withfriends.co/a_seat_at_the_table_books/events",
-  "timeLabel": "Mornings",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
   "time": "10:00",
   "until": "15:00",
   "title": "Tiny Tuesday",
@@ -61,25 +30,16 @@
   "_jev": {
    "verdict": "ERROR",
    "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
+  },
+  "months": [
+   8,
+   9,
+   10,
+   11
+  ]
  },
  {
-  "time": "17:00",
-  "title": "Board Game Night at the Bookstore",
-  "venue": "A Seat at the Table Books",
-  "city": "Elk Grove",
-  "region": "sac",
-  "ages": "Ages 5+",
-  "blurb": "Weekly board game night at Elk Grove's family-run bookshop and cafe. Free; bring the whole crew.",
-  "source": "https://www.eventbrite.com/o/33385319729",
-  "day": 3,
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
-  "time": "08:00",
+  "time": "09:00",
   "until": "13:00",
   "title": "Midtown Farmers Market",
   "venue": "Midtown Farmers Market",
@@ -118,13 +78,14 @@
   "region": "sac",
   "ages": "2-5",
   "blurb": "Every Monday at 11am: railroad-themed story time for ages 2-5, a different railroad book each month plus a hands-on activity. Included with museum admission ($12 adults, $6 youth 6-17, 5 & under free).",
-  "source": "https://www.californiarailroad.museum/events/all-aboard-for-story-time/113430",
+  "source": "https://www.californiarailroad.museum/events/all-aboard-for-story-time",
   "day": 1,
   "origin": "railroad-museum",
   "_jev": {
    "verdict": "ERROR",
    "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
+  },
+  "until": "11:30"
  },
  {
   "time": "14:15",
@@ -158,7 +119,10 @@
   "_jev": {
    "verdict": "ERROR",
    "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
+  },
+  "skip": [
+   "2026-12-31"
+  ]
  },
  {
   "time": "14:15",
@@ -175,37 +139,10 @@
   "_jev": {
    "verdict": "ERROR",
    "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
-  "day": 3,
-  "time": "10:00",
-  "title": "Wednesday Family Storytime at A Seat at the Table Books",
-  "venue": "A Seat at the Table Books",
-  "city": "Elk Grove",
-  "region": "sac",
-  "ages": "Under 8",
-  "blurb": "Midweek storytime at Elk Grove's family-run bookshop and cafe. Free; all ages welcome.",
-  "source": "https://www.eventbrite.com/o/a-seat-at-the-table-books-33385319729",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
- },
- {
-  "day": 2,
-  "time": "18:00",
-  "title": "Queer's Gambit Chess Club at A Seat at the Table Books",
-  "venue": "A Seat at the Table Books",
-  "city": "Elk Grove",
-  "region": "sac",
-  "ages": "Ages 5+",
-  "blurb": "Weekly chess club night at Elk Grove's family-run bookshop and cafe. Free and all are welcome.",
-  "source": "https://www.eventbrite.com/o/a-seat-at-the-table-books-33385319729",
-  "_jev": {
-   "verdict": "ERROR",
-   "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
-  }
+  },
+  "skip": [
+   "2027-01-01"
+  ]
  },
  {
   "time": "10:30",
@@ -549,5 +486,16 @@
    "verdict": "ERROR",
    "error": " = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "
   }
+ },
+ {
+  "day": 0,
+  "time": "12:00",
+  "title": "Sunday Storytime at the Indie Bookstore",
+  "venue": "A Seat at the Table Books",
+  "city": "Elk Grove",
+  "region": "sac",
+  "ages": "All ages",
+  "blurb": "Volunteers read favorite picture books and lead a craft or activity, every Sunday at noon at Elk Grove's family-run bookshop and cafe. All ages and abilities welcome; sign up on Eventbrite.",
+  "source": "https://www.eventbrite.com/e/sunday-storytime-at-the-indie-bookstore-tickets-2002921837132"
  }
 ]

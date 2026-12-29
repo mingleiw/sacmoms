@@ -1,17 +1,5 @@
 [
  {
-  "date": "2026-12-28",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-7/",
-  "until": "16:00"
- },
- {
   "date": "2026-12-31",
   "time": "11:00",
   "title": "Story Time in the Story Center",
@@ -24,18 +12,6 @@
   "until": "11:30"
  },
  {
-  "date": "2027-01-04",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-9/",
-  "until": "16:00"
- },
- {
   "date": "2027-01-08",
   "time": "11:00",
   "title": "Homeschool Clubhouse: Art History",
@@ -46,18 +22,6 @@
   "blurb": "Register Now! Looking for engaging learning experiences to add to your homeschool routine? Homeschool Clubhouse brings families together at Fairytale Town for hands-on, educator-led workshops designed to inspire curiosit",
   "source": "https://www.fairytaletown.org/calendar/homeschool-clubhouse-art-history/2027-01-08/",
   "until": "11:45"
- },
- {
-  "date": "2027-01-11",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-10/",
-  "until": "16:00"
  },
  {
   "date": "2027-01-15",
@@ -96,18 +60,6 @@
   "until": "14:00"
  },
  {
-  "date": "2027-01-18",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-11/",
-  "until": "16:00"
- },
- {
   "date": "2027-01-22",
   "time": "11:00",
   "title": "Homeschool Clubhouse: Fairytales of the World",
@@ -144,30 +96,6 @@
   "until": "14:00"
  },
  {
-  "date": "2027-01-25",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-12/",
-  "until": "16:00"
- },
- {
-  "date": "2027-02-01",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-13/",
-  "until": "16:00"
- },
- {
   "date": "2027-02-05",
   "time": "11:00",
   "title": "Homeschool Clubhouse: Art History",
@@ -178,18 +106,6 @@
   "blurb": "Register Now! Looking for engaging learning experiences to add to your homeschool routine? Homeschool Clubhouse brings families together at Fairytale Town for hands-on, educator-led workshops designed to inspire curiosit",
   "source": "https://www.fairytaletown.org/calendar/homeschool-clubhouse-art-history/2027-02-05/",
   "until": "11:45"
- },
- {
-  "date": "2027-02-08",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-14/",
-  "until": "16:00"
  },
  {
   "date": "2027-02-13",
@@ -214,18 +130,6 @@
   "blurb": "Introducing Kinder Ready Club at Fairytale Town! Get ready for kindergarten with Kinder Ready Club, a new program designed to help upcoming kindergartners build the confidence and skills they need for a successful start ",
   "source": "https://www.fairytaletown.org/calendar/kinder-ready-club-shape-builders/2027-02-13/2/",
   "until": "14:00"
- },
- {
-  "date": "2027-02-15",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-15/",
-  "until": "16:00"
  },
  {
   "date": "2027-02-19",
@@ -262,18 +166,6 @@
   "blurb": "Introducing Kinder Ready Club at Fairytale Town! Get ready for kindergarten with Kinder Ready Club, a new program designed to help upcoming kindergartners build the confidence and skills they need for a successful start ",
   "source": "https://www.fairytaletown.org/calendar/kinder-ready-club-number-explorers/2027-02-20/2/",
   "until": "14:00"
- },
- {
-  "date": "2027-02-22",
-  "time": "10:00",
-  "title": "Closed for Winter Hours",
-  "venue": "Fairytale Town",
-  "city": "Sacramento",
-  "region": "sac",
-  "ages": "All ages",
-  "blurb": "Fairytale Town will be closed on Monday, Tuesday, and Wednesday now through February for our winter hours.",
-  "source": "https://www.fairytaletown.org/calendar/closed-for-winter-hours-16/",
-  "until": "16:00"
  },
  {
   "date": "2027-03-05",
