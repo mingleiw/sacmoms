@@ -506,7 +506,7 @@
   "name": "The Alley",
   "where": "Elk Grove",
   "desc": "Bowling, arcade and an indoor playground under one roof.",
-  "note": "A solid rainy-day answer, but plan around the days: open Wednesday to Sunday, from 4 pm on weekdays and noon on weekends.",
+  "note": "A solid rainy-day answer, but plan around the days: open Wednesday to Sunday, from 4 pm on weekdays and noon on weekends. The indoor playground is for ages 2–12.",
   "cta": "Map &amp; hours",
   "mapq": "The+Alley+Elk+Grove+CA",
   "icon": "i-play",
@@ -523,7 +523,8 @@
   "status": "open",
   "last_checked": "2026-12-28",
   "spec": {
-   "toddler": "Ages 3+"
+   "toddler": "Ages 3+",
+   "price": "Bowling: $5/game + $4 shoes Wed; $25–$57 per lane per hour Thu–Sun"
   }
  },
  {
@@ -578,7 +579,7 @@
   "last_checked": "2026-12-28",
   "spec": {
    "toddler": "Good for toddlers · check height minimums",
-   "price": "Kids 34\" and over $25, adults $18, seniors $10"
+   "price": "Kids 34\" and over $25, under 34\" free, adults $18, seniors $10"
   },
   "reopens": "2027-02-05"
  },
@@ -890,9 +891,9 @@
  },
  {
   "name": "Folsom Kids’ Castle Park",
-  "where": "Phillip C. Cohn Park, Folsom",
+  "where": "Next to Phillip C. Cohn Park, Folsom",
   "desc": "Castle-themed playground rebuilt in 2026 with modern, durable materials in the original castle theme — plus a little-kids area, obstacle course, tire swing and a nature trail to a pond.",
-  "note": "The new castle reopened in summer 2026 after the full community rebuild. Confirm current hours with the City of Folsom before you go.",
+  "note": "The rebuilt castle reopened June 30, 2026. The city posts no hours, so check before a late visit.",
   "cta": "Map & directions",
   "mapq": "Kids+Castle+Park+Folsom+CA",
   "icon": "i-play",
@@ -905,9 +906,9 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.folsom.ca.us/government/parks-recreation/parks-trails/parks",
+  "url": "https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/68/375",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "toddler": "Toddler area"
@@ -917,7 +918,7 @@
   "name": "Folsom City Lions Park",
   "where": "Folsom",
   "desc": "Western-town play structures with a wheelchair-accessible ‘Play for All’ toddler zone and shade — next to the zoo sanctuary, library and miniature train.",
-  "note": "Pair it with the Folsom Zoo Sanctuary next door; same parking lot, easy half day.",
+  "note": "Open 7 am to an hour after sunset. Pair it with the Folsom Zoo Sanctuary next door; same parking lot, easy half day.",
   "cta": "Map & directions",
   "mapq": "Folsom+City+Lions+Park+Folsom+CA",
   "icon": "i-play",
@@ -930,9 +931,9 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "url": "https://www.folsom.ca.us/government/parks-recreation/parks-trails/parks",
+  "url": "https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/67/375",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "parking": "Shared lot with the zoo",
    "price": "Free",
@@ -957,10 +958,10 @@
   "ages": "Under 12",
   "envlabel": "Outdoors",
   "arealabel": "Sacramento area",
-  "note": "The giant ground-level slide is the headline — arrive before the birthday-party rush on weekends.",
-  "url": "https://www.folsom.ca.us/government/parks-recreation/parks-trails/parks",
+  "note": "Open 7 am to an hour after sunset. The giant ground-level slide is the headline — arrive before the birthday-party rush on weekends.",
+  "url": "https://www.folsom.ca.us/Home/Components/FacilityDirectory/FacilityDirectory/62/375",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
    "price": "Free",
    "restrooms": "Yes",
@@ -1268,14 +1269,14 @@
   "env": "indoor",
   "lat": 38.657762,
   "lon": -121.129986,
-  "ages": "Ages 0–7",
+  "ages": "5 months to 7 years",
   "envlabel": "Indoors",
   "arealabel": "Sacramento area",
   "url": "https://mywonderplay.com",
   "status": "open",
   "last_checked": "2026-12-28",
   "spec": {
-   "toddler": "Ages 0–7",
+   "toddler": "5 months to 7 years",
    "price": "$19.50 first child, $14 additional, under 6 months free with a paid sibling",
    "tickets_url": "https://mywonderplay.com/adventure-playtime/"
   }
@@ -1284,7 +1285,7 @@
   "name": "Ely’s Play House",
   "where": "Citrus Heights",
   "desc": "6,000 sq ft with a two-level jungle gym, toddler zone and pretend kitchen and store.",
-  "note": "Ages 0–8; popular party venue, so check open-play hours.",
+  "note": "Ages 0–8. Hours vary by day and it hosts parties, so check open-play hours.",
   "cta": "Map & directions",
   "mapq": "Elys+Play+House+Citrus+Heights+CA",
   "icon": "i-play",
@@ -1299,9 +1300,10 @@
   "arealabel": "Sacramento area",
   "url": "https://www.elysplayhouse.com/",
   "status": "open",
-  "last_checked": "2026-09-17",
+  "last_checked": "2026-12-28",
   "spec": {
-   "toddler": "Ages 0–8"
+   "toddler": "Ages 0–8",
+   "price": "One child $14 up to 2 hours or $20 all day, one adult included; ages 9–12 months $8; extra adult $6"
   }
  },
  {
@@ -1325,7 +1327,9 @@
   "status": "open",
   "last_checked": "2026-12-28",
   "spec": {
-   "toddler": "Good for toddlers"
+   "toddler": "Good for toddlers",
+   "price": "$17/child with one adult, $15 additional sibling, under 1 $5; extra adult $5",
+   "tickets_url": "https://www.spacetoplayeg.com/pricing-and-plans"
   }
  },
  {
