@@ -60,6 +60,17 @@
   "source": "nominatim.openstreetmap.org"
  },
  {
+  "venue": "Capitol Park",
+  "city": "Sacramento",
+  "lat": 38.575781765,
+  "lon": -121.490599602,
+  "query": "hand-pinned",
+  "matched": "hand-pinned (locked)",
+  "resolved": "2026-12-29",
+  "source": "California State Parks event coordinates",
+  "locked": true
+ },
+ {
   "venue": "Central Library",
   "city": "Sacramento",
   "lat": 38.581631,
@@ -131,6 +142,17 @@
   "source": "nominatim.openstreetmap.org"
  },
  {
+  "venue": "Delta Meadows",
+  "city": "Walnut Grove",
+  "lat": 38.247494169,
+  "lon": -121.508806453,
+  "query": "hand-pinned",
+  "matched": "hand-pinned (locked)",
+  "resolved": "2026-12-29",
+  "source": "California State Parks event coordinates",
+  "locked": true
+ },
+ {
   "venue": "District 56",
   "city": "Elk Grove",
   "lat": null,
@@ -139,6 +161,17 @@
   "matched": "no confident match",
   "resolved": "2026-11-02",
   "source": "nominatim.openstreetmap.org"
+ },
+ {
+  "venue": "Downtown Sacramento Ice Rink",
+  "city": "Sacramento",
+  "lat": 38.5800947,
+  "lon": -121.4976145,
+  "query": "hand-pinned",
+  "matched": "hand-pinned (locked)",
+  "resolved": "2026-12-29",
+  "source": "Nominatim: 701 K Street, Downtown Sacramento 95814",
+  "locked": true
  },
  {
   "venue": "Effie Yeaw Nature Center",
@@ -271,6 +304,17 @@
   "source": "nominatim.openstreetmap.org"
  },
  {
+  "venue": "Historic Folsom Ice Rink",
+  "city": "Folsom",
+  "lat": 38.6767147,
+  "lon": -121.1806311,
+  "query": "hand-pinned",
+  "matched": "hand-pinned (locked)",
+  "resolved": "2026-12-29",
+  "source": "Nominatim: 905 Leidesdorff St, Folsom",
+  "locked": true
+ },
+ {
   "venue": "Historic Folsom Plaza",
   "city": "Folsom",
   "lat": 38.6759589,
@@ -394,6 +438,17 @@
   "source": "nominatim.openstreetmap.org"
  },
  {
+  "venue": "Old Sacramento Waterfront",
+  "city": "Sacramento",
+  "lat": 38.5824865,
+  "lon": -121.5062528,
+  "query": "hand-pinned",
+  "matched": "hand-pinned (locked)",
+  "resolved": "2026-12-29",
+  "source": "Nominatim: western end of K Street, Old Sacramento, near Front Street (approximate)",
+  "locked": true
+ },
+ {
   "venue": "Old Town Elk Grove",
   "city": "Elk Grove",
   "lat": 38.4089911,
@@ -475,6 +530,17 @@
   "source": "nominatim.openstreetmap.org"
  },
  {
+  "venue": "Sacramento History Museum",
+  "city": "Sacramento",
+  "lat": 38.584835,
+  "lon": -121.5049737,
+  "query": "hand-pinned",
+  "matched": "hand-pinned (locked)",
+  "resolved": "2026-12-29",
+  "source": "Nominatim: 101 I Street, Sacramento",
+  "locked": true
+ },
+ {
   "venue": "Sacramento Zoo",
   "city": "Sacramento",
   "lat": 38.5391873,
@@ -513,6 +579,17 @@
   "matched": "no confident match",
   "resolved": "2026-11-02",
   "source": "nominatim.openstreetmap.org"
+ },
+ {
+  "venue": "Sutter's Fort State Historic Park",
+  "city": "Sacramento",
+  "lat": 38.572769952,
+  "lon": -121.471699269,
+  "query": "hand-pinned",
+  "matched": "hand-pinned (locked)",
+  "resolved": "2026-12-29",
+  "source": "California State Parks event coordinates",
+  "locked": true
  },
  {
   "venue": "Sylvan Oaks Library",

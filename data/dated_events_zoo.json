@@ -1,13 +1,15 @@
 [
  {
   "date": "2026-12-31",
+  "time": "11:00",
   "title": "Noon Year's Eve",
   "venue": "Sacramento Zoo",
   "city": "Sacramento",
   "region": "sac",
   "ages": "All ages",
   "blurb": "Kid-friendly New Year's countdown at noon.",
-  "source": "https://www.saczoo.org/special-events"
+  "source": "https://www.saczoo.org/special-events",
+  "until": "12:00"
  },
  {
   "date": "2027-01-09",
