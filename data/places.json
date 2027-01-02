@@ -1517,5 +1517,31 @@
    "toddler": "Ages 3+ seated riders",
    "tickets_url": "https://fareharbor.com/embeds/book/sacramentorivertrain/"
   }
+ },
+ {
+  "name": "Roseville Utility Exploration Center",
+  "where": "Roseville",
+  "desc": "Free, compact hands-on utility and science center run by the City of Roseville. Kids can climb inside a trash truck and pretend to drive, plus interactive exhibits and toys — built for toddlers, preschoolers and young kids.",
+  "note": "Next to Martha Riley Library, with a park right behind the building, so it is easy to make one outing of all three. Compact enough for about an hour. Hours change, so check the city page before you drive over.",
+  "cta": "Map &amp; directions",
+  "mapq": "Roseville+Utility+Exploration+Center+Roseville+CA",
+  "icon": "i-science",
+  "cat": "science",
+  "age": "0-2 3-5 6-9",
+  "region": "sac",
+  "env": "indoor",
+  "lat": 38.767086,
+  "lon": -121.331749,
+  "ages": "Under 10",
+  "envlabel": "Indoors",
+  "arealabel": "Sacramento area",
+  "url": "https://www.roseville.ca.us/explore",
+  "status": "open",
+  "last_checked": "2027-01-02",
+  "spec": {
+   "price": "Free",
+   "toddler": "Good for toddlers",
+   "visit": "About 1 hour"
+  }
  }
 ]
