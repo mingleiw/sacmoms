@@ -510,6 +510,17 @@
   "locked": true
  },
  {
+  "venue": "Roseville Utility Exploration Center",
+  "city": "Roseville",
+  "lat": 38.767086,
+  "lon": -121.331749,
+  "query": "hand-pinned",
+  "matched": "hand-pinned (locked)",
+  "resolved": "2027-01-02",
+  "source": "Nominatim: Roseville Utility Exploration Center, 1501 Pleasant Grove Boulevard, Roseville, CA 95747",
+  "locked": true
+ },
+ {
   "venue": "Sacramento Adventure Playground",
   "city": "Sacramento",
   "lat": 38.5195621,
